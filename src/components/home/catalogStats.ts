@@ -1,0 +1,16 @@
+// Skill counts come from the repo's skills/catalog.json, bundled at build time.
+import catalog from '../../../skills/catalog.json';
+
+interface CatalogFile { total_skills?: number; categories?: string[]; skills?: { category: string }[] }
+
+const file = catalog as CatalogFile;
+const skills = file.skills ?? [];
+
+export const SKILL_TOTAL = skills.length || file.total_skills || 0;
+export const SKILL_CATEGORIES = new Set(skills.map((s) => s.category)).size || (file.categories?.length ?? 0);
+export const CATALOG_UPDATED: string | null = (catalog as { last_updated?: string }).last_updated ?? null;
+
+export function skillsIn(category: string): number {
+  const c = category.toLowerCase();
+  return skills.filter((s) => s.category.toLowerCase() === c).length;
+}

@@ -1,30 +1,42 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errMsg } from '../lib/api';
-import { Spinner, ErrorBox, ModePill, Toasts, useToasts, btnPrimary, btnSecondary } from '../components/ui';
+import { ErrorBox, Toasts, useToasts } from '../components/ui';
 import { useAuth } from '../contexts/AuthContext';
-
-interface StatusData {
-  build: string; time: string;
-  counts: Record<string, number>;
-  integrations: { name: string; provider: string; mode: string; last_check_at: string | null; last_result: string | null }[];
-  recentActivity: { id: number; actor: string; action: string; entity_type: string; entity_id: string | null; created_at: string }[];
-  diagnostics: { check_name: string; status: string; checked_at: string }[];
-}
+import type { PendingApproval, ScheduleRow, StatusData } from '../components/home/types';
+import HeroCard from '../components/home/HeroCard';
+import ApprovalsCard from '../components/home/ApprovalsCard';
+import TelegramBento from '../components/home/TelegramBento';
+import ConversationCard from '../components/home/ConversationCard';
+import { AllSkillsBar, BrandGallery } from '../components/home/SkillsAndGallery';
+import { IntegrationsCard, JobQueueCard, RecentMemoryCard, SafetyLimitsCard, SchedulerCard } from '../components/home/SideCards';
+import Composer from '../components/home/Composer';
+import { honeycombDark } from '../components/home/shared';
 
 export default function Overview() {
   const [data, setData] = useState<StatusData | null>(null);
+  const [pending, setPending] = useState<PendingApproval[] | null>(null);
+  const [schedules, setSchedules] = useState<ScheduleRow[] | null>(null);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
   const [ticking, setTicking] = useState(false);
+  const composerRef = useRef<HTMLInputElement>(null);
   const { toasts, notify } = useToasts();
   const { role } = useAuth();
   const canOperate = role === 'admin' || role === 'operator';
 
-  const load = async () => {
-    try { setError(''); setData(await api<StatusData>('/api/status')); }
-    catch (e) { setError(errMsg(e)); }
-  };
-  useEffect(() => { load(); }, []);
+  const load = useCallback(async () => {
+    setLoading(true);
+    const [st, ap, sc] = await Promise.allSettled([
+      api<StatusData>('/api/status'),
+      api<PendingApproval[]>('/api/approvals?status=pending'),
+      api<ScheduleRow[]>('/api/schedules'),
+    ]);
+    if (st.status === 'fulfilled') { setData(st.value); setError(''); } else setError(errMsg(st.reason));
+    setPending(ap.status === 'fulfilled' && Array.isArray(ap.value) ? ap.value : null);
+    setSchedules(sc.status === 'fulfilled' && Array.isArray(sc.value) ? sc.value : null);
+    setLoading(false);
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
   const tick = async () => {
     setTicking(true);
@@ -36,72 +48,60 @@ export default function Overview() {
     finally { setTicking(false); }
   };
 
-  if (error && !data) return <ErrorBox message={error} onRetry={load} />;
-  if (!data) return <Spinner label="Loading live status" />;
-  const c = data.counts;
-  const cards = [
-    { label: 'Agents', value: `${c.agentsActive ?? 0} / ${c.agents ?? 0} active`, to: '/agents' },
-    { label: 'Open tasks', value: String(c.tasksOpen ?? 0), to: '/tasks' },
-    { label: 'Jobs pending', value: String(c.jobsPending ?? 0), to: '/queue' },
-    { label: 'Jobs running', value: String(c.jobsRunning ?? 0), to: '/queue' },
-    { label: 'Dead jobs', value: String(c.jobsDead ?? 0), to: '/queue' },
-    { label: 'Approvals pending', value: String(c.approvalsPending ?? 0), to: '/approvals' },
-    { label: 'Schedules on', value: `${c.schedulesOn ?? 0} / ${c.schedules ?? 0}`, to: '/schedules' },
-    { label: 'Catalog live', value: `${c.catalogLive ?? 0} / ${c.catalog ?? 0}`, to: '/catalog' },
-  ];
+  const decide = async (id: number, decision: 'approved' | 'denied') => {
+    if (!confirm(`${decision === 'approved' ? 'Approve' : 'Deny'} request #${id}?`)) return;
+    try { await api('/api/approvals', { method: 'POST', body: { action: 'decide', id, decision } }); notify('ok', `Request ${decision}.`); load(); }
+    catch (e) { notify('err', errMsg(e)); }
+  };
+
+  const createDraft = async (text: string) => {
+    try {
+      const title = text.split('\n')[0].slice(0, 200);
+      const t = await api<{ id: number }>('/api/tasks', { method: 'POST', body: { title, description: text } });
+      notify('ok', `Draft task #${t.id} created. Open Tasks to queue it.`);
+      load();
+      return true;
+    } catch (e) { notify('err', errMsg(e)); return false; }
+  };
+
+  const focusComposer = () => {
+    composerRef.current?.focus();
+    composerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  };
+
+  const approvals = <ApprovalsCard pending={pending} canDecide={canOperate} onDecide={decide} />;
 
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="page-title">Overview</h1>
-          <p className="page-sub">Live database state · {data.build} · updated {new Date(data.time).toLocaleString()}</p>
+    <div className="relative pb-36 sm:pb-40">
+      {/* honeycomb accents at the page edges, desktop only */}
+      <div aria-hidden className="pointer-events-none absolute -right-8 top-[46%] hidden h-72 w-24 rounded-l-[48px] bg-[#0b0b0b] opacity-90 xl:block" style={{ backgroundImage: honeycombDark, backgroundSize: '28px 48px' }} />
+
+      {error && <div className="mb-4"><ErrorBox message={`Live status unavailable: ${error}`} onRetry={load} /></div>}
+
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <HeroCard onNewMessage={focusComposer} />
+          <div className="lg:hidden">{approvals}</div>
+          <TelegramBento />
+          <ConversationCard data={data} loading={loading} onRefresh={load} />
+          <AllSkillsBar />
+          <BrandGallery />
         </div>
-        <div className="flex gap-2">
-          <button onClick={load} className={btnSecondary}>Refresh</button>
-          {canOperate && <button onClick={tick} disabled={ticking} className={btnPrimary}>{ticking ? 'Ticking…' : 'Run worker tick'}</button>}
-        </div>
+        <aside className="flex min-w-0 flex-col gap-4" aria-label="Status">
+          <div className="hidden lg:block">{approvals}</div>
+          <RecentMemoryCard />
+          <SchedulerCard data={data} schedules={schedules} canOperate={canOperate} ticking={ticking} onTick={tick} />
+          <JobQueueCard data={data} />
+          <SafetyLimitsCard />
+          <IntegrationsCard data={data} />
+          {data && <p className="px-2 text-[11px] text-[#77716a]">Live database state · {data.build} · {new Date(data.time).toLocaleString()}</p>}
+        </aside>
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {cards.map((k) => (
-          <Link key={k.label} to={k.to} className="card hover:shadow-md transition-shadow" aria-label={`${k.label}: ${k.value}`}>
-            <p className="text-xs font-bold uppercase tracking-wide text-[#77716a]">{k.label}</p>
-            <p className="mt-1 text-2xl font-black">{k.value}</p>
-          </Link>
-        ))}
+
+      <Composer ref={composerRef} canCreate={canOperate} onSubmit={createDraft} />
+      <div className="fixed inset-x-0 bottom-28 z-[60] h-0" style={{ transform: 'translateZ(0)' }}>
+        <Toasts toasts={toasts} />
       </div>
-      <div className="mt-5 grid gap-4 lg:grid-cols-2">
-        <section className="card" aria-label="Integrations">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-extrabold">Integrations</h2>
-            <Link to="/integrations" className="text-sm font-bold underline">Manage</Link>
-          </div>
-          <ul className="flex flex-col gap-2">
-            {data.integrations.map((i) => (
-              <li key={i.provider} className="flex items-center justify-between gap-2 rounded-xl bg-[#FAF6F0] px-3 py-2">
-                <span className="text-sm font-semibold">{i.name}</span>
-                <ModePill mode={i.mode} />
-              </li>
-            ))}
-            {data.integrations.length === 0 && <li className="text-sm text-[#77716a]">No integrations configured.</li>}
-          </ul>
-        </section>
-        <section className="card" aria-label="Recent activity">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-extrabold">Recent activity</h2>
-            <Link to="/activity" className="text-sm font-bold underline">View all</Link>
-          </div>
-          <ul className="flex flex-col gap-2">
-            {data.recentActivity.map((a) => (
-              <li key={a.id} className="text-sm">
-                <span className="font-bold">{a.action}</span> <span className="text-[#77716a]">by {a.actor} · {new Date(a.created_at).toLocaleString()}</span>
-              </li>
-            ))}
-            {data.recentActivity.length === 0 && <li className="text-sm text-[#77716a]">No activity yet. Actions you take will appear here.</li>}
-          </ul>
-        </section>
-      </div>
-      <Toasts toasts={toasts} />
     </div>
   );
 }
