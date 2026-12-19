@@ -1,0 +1,41 @@
+
+B33KO x Hark Open — Complete Source & Specification HTML
+B33KO x Hark Open — Full System HTML
+87 Bundled Files
+Bot: 
+@b33ko_bot
+ • 19 uploaded files (17 unique hashes) • 32/32 unit tests passed
+Source & Docs Explorer
+Counts & Audit
+Execution & Gate Check
+Scope:
+All Bundled Files (87)
+Staged Suite Code & Docs
+Extracted PDF Texts
+Uploaded HTML / TXT
+File:
+Copy File Content
+Uploaded Files / Unique Hashes
+19 / 17
+2 duplicate hash pairs; no zip uploaded
+Baseline Runtime Tools
+24
+7 groups + extended tools & 20 plugin templates
+Catalog Skills / Categories
+103 / 17
+6 In v1.0 • 11 Record only • 86 Blueprint
+Automated Unit Tests
+32 / 32
+Executed via unittest; live APIs unverified
+Reconciled Counts Comparison
+Suite Metrics
+Catalog Tiers
+Approval & Execution Policy Verifier
+Channel / Trigger Context
+Scheduled / Unattended Job
+Interactive Session (Approval Denied)
+Interactive Session (Explicit Approval Granted)
+Target Action
+send_email / stripe_order / delete / publish
+sandbox read / memory lookup / status check
+Evaluate Policy

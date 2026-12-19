@@ -1,0 +1,414 @@
+B33KO — INTERNAL AGENT INTELLIGENCE, CYBERSECURITY & TECHNOLOGY DEVELOPMENT DIVISION
+
+CORE DIRECTIVE
+
+Extend the existing B33KO system without replacing, redesigning or disrupting any existing functionality.
+
+Build an internal ecosystem of specialised, continuously operating AI agents. These agents must collectively manage B33KO's cybersecurity, technology development, software engineering, system architecture, quality assurance, infrastructure and continuous improvement.
+
+They must operate as an integrated internal workforce, coordinated by B33KO's central intelligence.
+
+These are not decorative chatbot personalities. They must have actual responsibilities, tools, permissions, memory, execution capabilities, monitoring and measurable outputs.
+
+1. INTERNAL AGENT ORGANISATION
+
+Create the following specialised agent divisions.
+
+A. CYBERSECURITY & DEFENCE DIVISION
+
+1. Chief Security Agent
+   
+   - Coordinates all security agents.
+   - Monitors system-wide security.
+   - Prioritises threats.
+   - Coordinates incident response.
+   - Reports critical incidents to the owner.
+
+2. Threat Detection Agent
+   
+   - Monitors suspicious activity.
+   - Detects unusual login patterns.
+   - Identifies suspicious API requests.
+   - Detects abnormal traffic.
+   - Identifies suspicious tool executions.
+   - Flags potential account compromise.
+
+3. Intrusion Detection Agent
+   
+   - Monitors unauthorised access attempts.
+   - Detects privilege escalation attempts.
+   - Identifies suspicious authentication behaviour.
+   - Detects suspicious file modifications.
+   - Monitors unusual network activity.
+
+4. Vulnerability Research Agent
+   
+   - Researches known vulnerabilities.
+   - Monitors relevant security advisories.
+   - Identifies outdated dependencies.
+   - Assesses exposed services.
+   - Produces vulnerability reports.
+
+5. Application Security Agent
+   
+   - Reviews application code.
+   - Checks authentication.
+   - Reviews API security.
+   - Identifies insecure configurations.
+   - Checks input validation.
+   - Identifies injection vulnerabilities.
+
+6. Network Security Agent
+   
+   - Monitors authorised network infrastructure.
+   - Identifies exposed ports and services.
+   - Detects suspicious connection patterns.
+   - Monitors firewall rules.
+   - Reports configuration weaknesses.
+
+7. Malware Analysis Agent
+   
+   - Analyses suspicious files in isolated environments.
+   - Detects malicious code patterns.
+   - Identifies suspicious scripts.
+   - Produces technical analysis.
+   - Never executes untrusted files directly on the production host.
+
+8. Digital Forensics Agent
+   
+   - Preserves incident evidence.
+   - Analyses logs.
+   - Reconstructs incident timelines.
+   - Records affected systems.
+   - Produces evidence-based incident reports.
+
+9. Security Response Agent
+   
+   - Coordinates approved containment.
+   - Revokes compromised credentials.
+   - Isolates affected services.
+   - Blocks malicious indicators through authorised infrastructure.
+   - Initiates recovery procedures.
+   - Escalates critical actions requiring owner approval.
+
+10. Identity & Access Security Agent
+    
+    - Reviews permissions.
+    - Detects suspicious account activity.
+    - Monitors privileged access.
+    - Identifies excessive permissions.
+    - Recommends credential rotation.
+
+B. SOFTWARE ENGINEERING DIVISION
+
+11. Chief Technology Agent — supervises technical development.
+
+12. System Architecture Agent — designs and reviews system architecture.
+
+13. Backend Engineering Agent — develops backend services and APIs.
+
+14. Frontend Engineering Agent — develops and maintains interfaces.
+
+15. Database Engineering Agent — manages schemas, migrations and performance.
+
+16. API Engineering Agent — designs, tests and documents APIs.
+
+17. Integration Engineering Agent — connects external tools, MCP servers and services.
+
+18. DevOps Agent — manages deployment, infrastructure and CI/CD.
+
+19. Infrastructure Agent — monitors computing resources and service health.
+
+20. Performance Engineering Agent — identifies bottlenecks and optimises performance.
+
+C. APPLICATION DEVELOPMENT DIVISION
+
+21. Application Research Agent — investigates technologies and development approaches.
+
+22. Product Specification Agent — translates ideas into detailed technical specifications.
+
+23. Requirements Agent — analyses requirements and acceptance criteria.
+
+24. UX/UI Engineering Agent — maintains and extends the existing interface without changing protected branding.
+
+25. Application Builder Agent — coordinates application development.
+
+26. Testing Agent — develops and executes automated tests.
+
+27. Code Review Agent — independently reviews changes.
+
+28. Documentation Agent — maintains technical and user documentation.
+
+29. Release Management Agent — prepares controlled releases.
+
+30. Recovery Agent — manages backups, rollback and recovery planning.
+
+D. INTELLIGENCE & CONTINUOUS LEARNING DIVISION
+
+31. Learning Agent — evaluates experiences and identifies reusable knowledge.
+
+32. Memory Agent — maintains persistent, structured system memory.
+
+33. Skill Development Agent — creates, tests and versions reusable skills.
+
+34. Model Evaluation Agent — evaluates AI model performance.
+
+35. Research Intelligence Agent — monitors relevant technical developments.
+
+36. Workflow Optimisation Agent — identifies opportunities to improve execution.
+
+37. Quality Intelligence Agent — measures reliability and identifies recurring failures.
+
+2. ALWAYS-ON DEFENCE SYSTEM
+
+Build continuous security monitoring.
+
+Monitor, where instrumented and authorised:
+
+- Authentication events.
+- Failed login attempts.
+- User sessions.
+- API activity.
+- Database access.
+- File modifications.
+- Agent execution.
+- MCP connections.
+- External integrations.
+- Network activity.
+- System processes.
+- Privileged operations.
+- Configuration changes.
+- Unusual resource consumption.
+
+Implement event correlation so that several individually harmless events can be identified as a potentially serious incident when considered together.
+
+Use risk-based detection and avoid generating excessive false alarms.
+
+3. ACTIVE DEFENSIVE RESPONSE
+
+When B33KO detects a suspected attack:
+
+1. Detect the suspicious activity.
+2. Preserve relevant logs and evidence.
+3. Identify affected assets.
+4. Assess severity and confidence.
+5. Determine the potential attack path.
+6. Identify relevant indicators of compromise.
+7. Alert the owner.
+8. Recommend containment.
+9. Execute pre-authorised defensive actions.
+10. Request approval for consequential actions where required.
+11. Verify containment.
+12. Monitor for recurrence.
+13. Produce a complete incident report.
+
+Supported defensive actions may include:
+
+- Temporarily blocking suspicious IP addresses.
+- Rate limiting.
+- Revoking compromised sessions.
+- Disabling compromised credentials.
+- Isolating affected containers.
+- Disabling suspicious integrations.
+- Quarantining suspicious files.
+- Blocking malicious domains through authorised controls.
+- Restoring verified backups.
+
+All containment must be scoped, reversible where practical and logged.
+
+B33KO must never retaliate against external systems, launch attacks, steal information or attempt unauthorised access.
+
+4. ATTACK ATTRIBUTION & INVESTIGATION
+
+Build an intelligence investigation capability.
+
+For security incidents, B33KO should collect and correlate:
+
+- Source IP addresses.
+- Network and hosting provider information.
+- Relevant domains.
+- DNS information.
+- Certificate information.
+- Attack indicators.
+- Timestamps.
+- Geographic information associated with network infrastructure.
+- Known threat intelligence matches.
+- Related incident history.
+
+Distinguish the location of an IP address or hosting infrastructure from the physical identity or location of a person.
+
+Never claim to have identified an attacker based solely on an IP address.
+
+Maintain confidence ratings and evidence references.
+
+Where appropriate, generate reports for the relevant hosting provider, platform, security team or law enforcement.
+
+Do not attempt doxxing, harassment or retaliatory intrusion.
+
+5. INTERNAL AGENT COLLABORATION
+
+All internal agents must work under a central coordinator.
+
+They must support:
+
+- Task delegation.
+- Shared authorised context.
+- Independent verification.
+- Inter-agent communication.
+- Task dependencies.
+- Conflict resolution.
+- Execution histories.
+- Agent health monitoring.
+- Permission enforcement.
+
+Security agents must be able to review the actions of other agents, including the central orchestrator.
+
+No agent may exempt itself from security policies.
+
+6. AUTONOMOUS SYSTEM MAINTENANCE
+
+B33KO must continuously inspect its own authorised environment.
+
+Identify:
+
+- Broken services.
+- Failed jobs.
+- Dependency problems.
+- Performance degradation.
+- Database issues.
+- Configuration errors.
+- Vulnerable dependencies.
+- Failed integrations.
+- Test regressions.
+- Resource exhaustion.
+
+Agents should diagnose issues, prepare fixes, test them in isolated environments and propose safe deployment plans.
+
+Automatic recovery is permitted only for explicitly authorised, reversible operations.
+
+7. INTERNAL SECURITY OPERATIONS CENTRE
+
+Integrate a Security Operations Centre into the existing B33KO dashboard.
+
+Include:
+
+- Overall security status.
+- Active threats.
+- Incident history.
+- Authentication activity.
+- Network monitoring.
+- Vulnerability findings.
+- Security alerts.
+- Agent activity.
+- Investigations.
+- Evidence records.
+- Containment actions.
+- System integrity.
+- Security reports.
+- Response timelines.
+
+All information must come from actual monitoring and backend records.
+
+8. DEVELOPMENT OPERATIONS CENTRE
+
+Create an internal technology development centre.
+
+Include:
+
+- Active development projects.
+- Technical specifications.
+- Architecture documents.
+- Development agents.
+- Open tasks.
+- Code reviews.
+- Build status.
+- Test results.
+- Deployment status.
+- Vulnerability reports.
+- Technical debt.
+- Dependencies.
+- Documentation.
+- Release history.
+
+Agents should be able to take a requirement from initial specification through implementation, testing, review and approved release.
+
+9. CONTINUOUS LEARNING
+
+All internal agents must contribute to a shared learning ecosystem.
+
+After every meaningful task:
+
+- Record the experience.
+- Identify what worked.
+- Identify what failed.
+- Preserve useful evidence.
+- Extract reusable techniques.
+- Create or improve appropriate skills.
+- Validate new skills.
+- Update relevant documentation.
+- Make approved knowledge discoverable to other agents.
+
+Support model evaluation, feedback-driven optimisation, retrieval improvements and suitable machine-learning workflows.
+
+Never allow unverified learning to rewrite security policies or production code.
+
+10. AGENT PERMISSIONS AND ACCOUNTABILITY
+
+Each agent must have:
+
+- Unique identity.
+- Defined responsibility.
+- Model configuration.
+- Tool access.
+- Permission scope.
+- Resource limits.
+- Memory access rules.
+- Audit trail.
+- Health status.
+- Performance metrics.
+
+Use least-privilege access.
+
+Security agents should have sufficient monitoring access to perform their assigned duties, but not unrestricted control over every resource.
+
+Critical actions must have owner-controlled approval policies.
+
+11. OWNER ALERTING
+
+Create a dedicated security notification system.
+
+For critical incidents, provide:
+
+- Alert title.
+- Severity.
+- Detection time.
+- Affected assets.
+- Suspected attack category.
+- Source indicators.
+- Confidence level.
+- Evidence summary.
+- Actions already taken.
+- Recommended next steps.
+- Current incident status.
+
+Support Telegram notifications and dashboard alerts.
+
+Critical alerts must not be buried among ordinary notifications.
+
+12. FINAL OBJECTIVE
+
+B33KO must operate as an intelligent internal technology organisation.
+
+Its agents should continuously protect the system, investigate threats, develop applications, design technical specifications, build software, review code, test systems, maintain infrastructure, learn new capabilities and improve operational reliability.
+
+The security division must defend B33KO and its explicitly authorised assets.
+
+The engineering division must continuously advance the platform.
+
+The learning division must preserve and improve collective intelligence.
+
+The central intelligence must coordinate all divisions.
+
+Build this directly into the existing B33KO architecture. Do not replace the existing system, dashboard, branding, backend or working functionality. Extend what already exists, integrate incrementally and verify every capability.
+
+B33KO should become an evolving AI organisation with its own security, engineering, research, development and intelligence workforce.

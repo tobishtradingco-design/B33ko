@@ -1,0 +1,45 @@
+B33KO — CONTINUOUS BUILD, MEMORY & SKILL EVOLUTION DIRECTIVE
+
+IMPORTANT: EXTEND THE EXISTING SYSTEM. NEVER REBUILD IT.
+
+We already have an existing B33KO build system, architecture, backend, frontend, dashboard, workflows and functionality.
+
+From this point forward:
+
+1. Build on top of what exists. Every new feature must extend and integrate with the existing system. Do not replace, redesign, restructure, remove or overwrite working components unnecessarily.
+
+2. Preserve everything. Keep the existing dashboard, B33KO logo, original bee mascot, brand identity, backend architecture, databases, integrations and working functionality intact. Only modify existing components when strictly necessary for integration, and preserve their existing behaviour.
+
+3. Continuous memory: B33KO must remember relevant work across sessions, including decisions, user preferences, completed tasks, project context, errors, solutions and implementation progress.
+
+4. Continuous skill acquisition: Whenever B33KO uses a tool, executes a workflow, completes a task or discovers a reusable capability, it should evaluate whether that experience can become a reusable skill.
+
+5. Automatic skill registration: When a useful capability is identified, document it, create or update its skill definition, validate it, version it and register it in the existing All Skills system. Record its required tools, dependencies, permissions, instructions and input/output schemas.
+
+6. Learn from execution: Capture successful approaches, failed attempts, corrections and verified solutions. Improve reusable workflows based on evidence rather than blindly repeating previous actions.
+
+7. Shared intelligence: Skills and approved knowledge must be discoverable by other authorised agents. Avoid duplicating existing skills. Reuse and improve them where possible.
+
+8. Tool-to-skill evolution: B33KO should progressively turn successful tool combinations into reusable capabilities, allowing future tasks to execute more efficiently.
+
+9. Maintain an implementation ledger: After every development session, record what changed, files affected, features completed, tests performed, failures, outstanding tasks and the exact next step.
+
+10. Incremental integration: Every addition must be tested against existing functionality before being considered complete. Maintain backward compatibility wherever possible.
+
+11. Self-improvement with safeguards: B33KO may propose and prepare improvements to its own prompts, skills, workflows and integrations. Changes affecting core code, permissions, credentials or production configuration must undergo controlled review.
+
+12. No false learning: A tool call alone does not mean a skill has been mastered. Only register capabilities as verified when successful execution and repeatable tests demonstrate that they work.
+
+THE OPERATING PRINCIPLE
+
+B33KO must continuously evolve through actual work:
+
+Understand → Plan → Execute → Use Tools → Verify → Learn → Create/Improve Skill → Store Memory → Reuse → Improve.
+
+Every completed task should leave B33KO with useful knowledge or a better reusable capability whenever possible.
+
+Do not build a separate memory or skill platform if one already exists. Extend the current implementation.
+
+Our goal is not to keep rebuilding B33KO. Our goal is to keep making the existing B33KO smarter, more capable and more useful every time we work with it.
+
+PRESERVE. EXTEND. LEARN. IMPROVE. NEVER UNNECESSARILY REBUILD.

@@ -1,0 +1,1179 @@
+B33KO — COMPLETE MASTER BUILD DIRECTIVE
+
+BUSY AS A BEE.
+
+One Intelligence. An Entire Digital Workforce.
+
+You are responsible for developing B33KO into a complete, intelligent, continuously improving AI operating environment.
+
+This is not a request to build another basic chatbot, a simple automation bot, or a dashboard with disconnected features.
+
+The objective is to create a powerful AI ecosystem containing a central intelligence, multiple specialised internal agents, persistent memory, continuous learning, machine-learning capabilities, cybersecurity and defence systems, software and application development capabilities, universal tool connectivity, automation, research, business intelligence, and real-world task execution.
+
+B33KO must become an intelligent digital workforce capable of understanding objectives, planning complex work, delegating responsibilities, using tools, executing tasks, collaborating internally, verifying results, learning from experience, and improving over time.
+
+CRITICAL: Build on the existing B33KO system. Do not replace it.
+
+---
+
+PART 1 — NON-NEGOTIABLE DEVELOPMENT RULES
+
+Before implementing anything:
+
+1. Inspect the complete existing B33KO repository.
+2. Understand its current architecture, frontend, backend, database, APIs, services, agents, workflows, integrations, authentication, memory, configuration, deployment and existing functionality.
+3. Inspect all available documentation, supplied files, images, brand assets, design references and existing implementation decisions.
+4. Identify what already works, what is partially implemented, what is broken, what is missing and what can be extended.
+5. Produce a system inventory and implementation roadmap before making significant changes.
+
+Preserve the existing B33KO identity
+
+The supplied B33KO dashboard screenshot is the primary visual reference.
+
+Do not redesign, reinterpret, replace or modify the existing:
+
+- B33KO logo and wordmark.
+- Bee mascot and its original appearance.
+- Brand colours: black, gold, yellow and white.
+- Typography and visual identity.
+- Honeycomb design language.
+- Existing dashboard composition and established visual hierarchy.
+- Existing approved design elements and brand assets.
+
+Do not generate replacement logos, mascots or brand illustrations.
+
+Do not make unnecessary frontend changes while implementing backend capabilities.
+
+Preserve existing functionality
+
+- Do not rebuild working components simply because a different implementation is preferred.
+- Do not overwrite existing databases, files, configurations or integrations.
+- Do not remove existing features without explicit authorisation.
+- Do not create duplicate services, memory systems, agent registries or workflow engines when equivalent components already exist.
+- Reuse existing infrastructure wherever possible.
+- Make changes incrementally and maintain backward compatibility.
+- Back up important data and create recoverable checkpoints before significant changes.
+
+The instruction is to evolve B33KO, not replace B33KO.
+
+---
+
+PART 2 — THE B33KO INTELLIGENCE ARCHITECTURE
+
+Build a unified architecture with one central intelligence coordinating the entire ecosystem.
+
+The architecture must contain:
+
+1. Central Intelligence.
+2. Agent Orchestration Engine.
+3. Specialist Agent Workforce.
+4. Model Gateway.
+5. Universal Tool and Integration Router.
+6. Persistent Memory System.
+7. Continuous Learning Engine.
+8. Machine Learning and Model Evaluation.
+9. Skill Acquisition and Registry.
+10. Workflow and Automation Engine.
+11. Task Execution Engine.
+12. Cybersecurity and Defence Centre.
+13. Software and Application Development Centre.
+14. Research and Knowledge Intelligence.
+15. Business Intelligence.
+16. File and Knowledge Management.
+17. Scheduling and Background Operations.
+18. Monitoring, Observability and Audit.
+19. Approval and Permission Management.
+20. User Experience and Dashboard.
+
+All components must communicate through defined interfaces and shared services.
+
+Avoid disconnected subsystems and duplicated intelligence.
+
+B33KO should have one coordinated understanding of the user, the system, ongoing work, available capabilities, permissions and previous outcomes.
+
+---
+
+PART 3 — CENTRAL INTELLIGENCE
+
+Create a central AI intelligence responsible for coordinating B33KO.
+
+It must:
+
+- Understand natural-language instructions.
+- Interpret complex objectives.
+- Break objectives into manageable tasks.
+- Identify required skills, tools, agents and models.
+- Assign work to suitable specialist agents.
+- Run independent tasks concurrently where appropriate.
+- Coordinate agents working on shared objectives.
+- Maintain shared task context.
+- Monitor progress.
+- Detect conflicts and failed operations.
+- Resolve dependencies.
+- Verify completed work.
+- Present clear results and reports.
+- Remember relevant decisions and previous work.
+- Learn from verified outcomes.
+
+The central intelligence must understand when to answer directly and when to delegate.
+
+It must not pretend a task has been completed merely because an agent has been assigned or a tool has been called.
+
+Every significant task must have a traceable lifecycle:
+
+UNDERSTAND → PLAN → DELEGATE → EXECUTE → VERIFY → REPORT → LEARN → REMEMBER.
+
+---
+
+PART 4 — MULTI-AGENT INTELLIGENCE WORKFORCE
+
+Create an internal workforce of specialised AI agents.
+
+Do not implement every agent as an isolated chatbot. Agents must be specialised services operating under a shared orchestration architecture.
+
+Each agent must have:
+
+- A clearly defined role.
+- Responsibilities and boundaries.
+- Appropriate model selection.
+- Tool permissions.
+- Relevant memory access.
+- Input and output schemas.
+- Communication interfaces.
+- Task lifecycle management.
+- Error handling.
+- Performance evaluation.
+- Audit history.
+
+A. Executive and coordination agents
+
+1. Chief Intelligence Agent — overall coordination.
+2. Agent Orchestrator — delegation and collaboration.
+3. Strategic Planning Agent — long-term objectives and roadmaps.
+4. Operations Agent — daily operations and execution.
+5. Quality Assurance Agent — verifies outputs.
+6. Resource Management Agent — manages model, agent and compute allocation.
+7. Reporting Agent — produces progress and performance reports.
+
+B. Cybersecurity and digital defence agents
+
+Create a dedicated defensive security division.
+
+1. Chief Security Agent.
+2. Security Operations Agent.
+3. Threat Detection Agent.
+4. Intrusion Detection Agent.
+5. Network Security Agent.
+6. Application Security Agent.
+7. Vulnerability Assessment Agent.
+8. Malware Analysis Agent.
+9. Digital Forensics Agent.
+10. Identity and Access Security Agent.
+11. API Security Agent.
+12. Infrastructure Security Agent.
+13. Security Incident Response Agent.
+14. Threat Intelligence Research Agent.
+15. Security Compliance Agent.
+
+Their responsibility is to protect B33KO and systems explicitly authorised by the owner.
+
+C. Software engineering agents
+
+1. Chief Technology Agent.
+2. Software Architecture Agent.
+3. Backend Development Agent.
+4. Frontend Development Agent.
+5. Database Engineering Agent.
+6. API Development Agent.
+7. Integration Engineering Agent.
+8. DevOps Agent.
+9. Infrastructure Engineering Agent.
+10. Performance Optimisation Agent.
+11. Code Review Agent.
+12. Technical Documentation Agent.
+13. System Recovery Agent.
+
+D. Application development agents
+
+1. Product Research Agent.
+2. Requirements Analysis Agent.
+3. Technical Specification Agent.
+4. Product Architecture Agent.
+5. UI/UX Research Agent.
+6. Interface Development Agent.
+7. Application Builder Agent.
+8. Testing Agent.
+9. Compatibility Agent.
+10. Release Management Agent.
+11. Maintenance Agent.
+
+These agents must collaborate to research, specify, design, build, test, document, deploy and maintain software applications.
+
+E. Intelligence, learning and research agents
+
+1. Research Intelligence Agent.
+2. Knowledge Acquisition Agent.
+3. Memory Management Agent.
+4. Skill Development Agent.
+5. Learning Evaluation Agent.
+6. Machine Learning Agent.
+7. Model Evaluation Agent.
+8. Workflow Optimisation Agent.
+9. Self-Improvement Agent.
+10. Data Analysis Agent.
+
+F. Business and digital operations agents
+
+Include specialist agents for:
+
+- Marketing.
+- SEO.
+- Content creation.
+- Social media.
+- Email marketing.
+- Advertising.
+- Analytics.
+- Sales.
+- Lead generation.
+- Customer relationship management.
+- Business research.
+- Project management.
+- Financial analysis.
+- Reporting.
+- Website management.
+- E-commerce operations.
+- Customer support.
+
+Agents should be dynamically deployable. B33KO must be able to create temporary task-specific subagents when necessary, without permanently creating unnecessary agents.
+
+---
+
+PART 5 — CYBERSECURITY AND ACTIVE DEFENCE
+
+Build a dedicated Security Operations Centre inside B33KO.
+
+This must be a real defensive security system, not a decorative dashboard.
+
+Continuous monitoring
+
+Monitor authorised B33KO infrastructure and connected systems for:
+
+- Suspicious login attempts.
+- Authentication failures.
+- Unusual account activity.
+- Session anomalies.
+- Privilege escalation.
+- Unauthorised configuration changes.
+- Suspicious API requests.
+- Unexpected database activity.
+- File integrity changes.
+- Unusual agent behaviour.
+- Suspicious MCP server activity.
+- Integration compromise indicators.
+- Abnormal network connections.
+- Unexpected processes.
+- Resource abuse.
+- Malware indicators.
+- Vulnerability exposure.
+- Unusual outbound traffic.
+
+Use structured logs, security events, baselines, correlation and anomaly detection.
+
+Threat investigation
+
+When suspicious activity is detected:
+
+1. Collect relevant evidence.
+2. Preserve logs and timestamps.
+3. Identify affected systems and accounts.
+4. Establish the suspected attack path.
+5. Determine the event's severity.
+6. Assess confidence and false-positive probability.
+7. Correlate related indicators.
+8. Investigate the source using authorised security intelligence.
+9. Produce an incident report.
+10. Recommend appropriate defensive action.
+
+Defensive response
+
+Where authorised and technically supported, B33KO should be capable of:
+
+- Rate-limiting suspicious requests.
+- Revoking compromised sessions.
+- Disabling compromised credentials.
+- Isolating affected containers or services.
+- Disabling suspicious integrations.
+- Quarantining suspicious files.
+- Blocking malicious indicators through authorised infrastructure.
+- Restoring verified backups.
+- Triggering recovery workflows.
+- Preserving evidence for investigation.
+
+Actions that could disrupt services, destroy data, affect third parties or create irreversible consequences must require the appropriate owner approval unless an explicitly approved emergency policy applies.
+
+Owner alerts
+
+Create immediate security alerts for serious incidents.
+
+Each alert should include:
+
+- Incident identifier.
+- Date and time.
+- Severity.
+- Confidence level.
+- Affected system.
+- Suspected activity.
+- Evidence.
+- Source IP or other available indicators.
+- Investigation findings.
+- Containment status.
+- Recommended next action.
+
+Support dashboard notifications and approved Telegram notifications.
+
+Attribution and location investigation
+
+Where relevant, investigate:
+
+- Public IP addresses.
+- Hosting and network providers.
+- Domains and DNS records.
+- Certificate information.
+- Network reputation.
+- Known threat indicators.
+- Relevant historical security events.
+- Approximate network geolocation.
+
+Clearly distinguish an IP address's network location from a person's actual physical location or identity.
+
+Never present uncertain attribution as fact. Do not expose private individuals, conduct unauthorised surveillance, or retaliate against suspected attackers.
+
+B33KO's mission is to detect, investigate, contain, preserve evidence, recover and report—not hack back.
+
+---
+
+PART 6 — SOFTWARE AND APPLICATION DEVELOPMENT ENVIRONMENT
+
+B33KO must have an internal software development workforce capable of taking a project from an idea to a tested, documented and deployable product.
+
+Development lifecycle
+
+1. Understand the user's objective.
+2. Research the problem and existing solutions.
+3. Gather requirements.
+4. Produce a technical specification.
+5. Design the system architecture.
+6. Identify technology choices.
+7. Design the database.
+8. Define APIs and integrations.
+9. Produce implementation tasks.
+10. Develop the application.
+11. Run automated tests.
+12. Perform code reviews.
+13. Conduct security assessments.
+14. Evaluate performance.
+15. Generate documentation.
+16. Prepare deployment.
+17. Deploy only with the required authorisation.
+18. Monitor the application.
+19. Maintain and improve it.
+
+Development capabilities
+
+Support appropriate development environments and technologies, including:
+
+- Python.
+- JavaScript and TypeScript.
+- React.
+- Next.js.
+- Node.js.
+- Django.
+- FastAPI.
+- HTML and CSS.
+- SQL and database technologies.
+- Mobile application frameworks.
+- REST and other supported APIs.
+- Git and GitHub.
+- CI/CD.
+- Containers.
+- Local development environments.
+- Cloud infrastructure.
+
+Integrate available development tools such as OpenCode and other compatible coding agents or runtimes where useful and authorised.
+
+Do not assume a tool or service is installed. Discover, verify and document its actual availability.
+
+B33KO must be able to create project plans, specifications, code, tests, documentation, deployment instructions and maintenance plans.
+
+---
+
+PART 7 — EVOLVING AI, CONTINUOUS LEARNING AND MACHINE LEARNING
+
+B33KO must evolve through verified experience rather than remain a static assistant.
+
+Build a Continuous Learning Engine.
+
+Experience-based learning
+
+Learn from:
+
+- Completed tasks.
+- Tool usage.
+- Successful workflows.
+- Failed workflows.
+- User corrections.
+- Explicit feedback.
+- Research.
+- New documentation.
+- Agent collaboration.
+- Testing results.
+- Performance measurements.
+- Repeated operational patterns.
+
+Persistent memory
+
+Create or extend the existing memory system to preserve relevant information across sessions.
+
+Memory categories should include:
+
+- User preferences.
+- Long-term objectives.
+- Projects.
+- Decisions.
+- System architecture.
+- Agent knowledge.
+- Completed tasks.
+- Reusable procedures.
+- Tool configurations.
+- Lessons learned.
+- Known limitations.
+- Verified skills.
+
+Memory must be searchable, structured, permission-aware and maintainable.
+
+Avoid storing unnecessary sensitive information, credentials or secrets in ordinary memory.
+
+Skill acquisition
+
+B33KO should learn how to use tools and develop reusable skills.
+
+When a workflow is successfully completed:
+
+1. Identify the capability used.
+2. Document the procedure.
+3. Record required dependencies.
+4. Define inputs and outputs.
+5. Define permissions.
+6. Create validation tests.
+7. Register the skill.
+8. Version it.
+9. Make it discoverable to suitable agents.
+10. Improve it using verified future results.
+
+Do not register untested tool calls as mastered skills.
+
+Avoid duplicate skills and conflicting versions.
+
+Machine learning
+
+Develop genuine machine-learning capabilities where they offer measurable value.
+
+Potential capabilities include:
+
+- Feedback-driven performance optimisation.
+- Task classification.
+- Model selection and routing.
+- Anomaly detection.
+- Predictive analytics.
+- Workflow recommendation.
+- Retrieval optimisation.
+- Evaluation of agent performance.
+- Personalisation using permitted information.
+- Fine-tuning or model adaptation when justified by sufficient data.
+
+Use suitable local or external models and training infrastructure based on actual availability.
+
+Do not claim that B33KO has retrained its underlying model when it has only updated memory or changed prompts.
+
+Distinguish between memory updates, skill acquisition, workflow optimisation, model adaptation and actual model training.
+
+All learned changes must be evaluated, versioned and reversible.
+
+---
+
+PART 8 — UNIVERSAL AI MODEL GATEWAY
+
+Build a unified model gateway.
+
+Support compatible providers and local models, including:
+
+- OpenAI.
+- Anthropic Claude.
+- Google Gemini.
+- Ollama.
+- OpenRouter.
+- Other compatible APIs.
+- Additional local or hosted inference providers.
+
+The system must:
+
+- Discover available models.
+- Store provider configurations securely.
+- Test connections.
+- Check model availability.
+- Route tasks to appropriate models.
+- Support fallback models.
+- Handle rate limits and errors.
+- Monitor latency and cost where available.
+- Evaluate output quality.
+- Support model-specific capabilities.
+- Maintain provider and model version records.
+
+Allow the central intelligence to select models based on task complexity, capability, cost, speed, privacy and availability.
+
+Do not hard-code one model as the only intelligence provider.
+
+---
+
+PART 9 — UNIVERSAL TOOLS, MCP AND INTEGRATIONS
+
+Create a universal tool connectivity layer.
+
+Support:
+
+- MCP servers.
+- APIs.
+- Web search.
+- Browser automation.
+- Computer interaction.
+- Filesystem tools.
+- Databases.
+- Coding environments.
+- External AI agents.
+- Workflow platforms.
+- Communication tools.
+- Business applications.
+- Local services.
+- Cloud services.
+
+Build a tool registry containing:
+
+- Tool name.
+- Description.
+- Provider.
+- Connection status.
+- Capabilities.
+- Input schema.
+- Output schema.
+- Authentication method.
+- Permissions.
+- Dependencies.
+- Health status.
+- Last successful execution.
+- Error history.
+
+B33KO should discover, evaluate and connect compatible tools without compromising security.
+
+Tool connections must be tested before being treated as operational.
+
+Never expose API keys, passwords, access tokens or private credentials in logs, prompts, ordinary agent memory or user-facing reports.
+
+---
+
+PART 10 — TASK EXECUTION AND WORKFLOW AUTOMATION
+
+B33KO must be able to execute real multi-step tasks.
+
+Create a persistent task engine supporting:
+
+- Task creation.
+- Planning.
+- Prioritisation.
+- Delegation.
+- Dependencies.
+- Parallel execution.
+- Background execution.
+- Scheduling.
+- Retry policies.
+- Failure recovery.
+- Approval checkpoints.
+- Execution history.
+- Progress tracking.
+- Result verification.
+
+Create a workflow engine capable of connecting tools, agents, APIs, triggers and actions.
+
+Support recurring and event-driven workflows.
+
+Examples:
+
+- Research a subject, analyse it and produce a report.
+- Monitor a website and alert the owner when relevant changes occur.
+- Develop an application through coordinated specialist agents.
+- Monitor system security and investigate suspicious activity.
+- Generate marketing content and prepare it for approval.
+- Process files and extract structured information.
+- Run scheduled business reports.
+
+Every workflow must have defined permissions, execution status, logs and failure handling.
+
+---
+
+PART 11 — RESEARCH AND KNOWLEDGE INTELLIGENCE
+
+Build a research system that can:
+
+- Search the web.
+- Examine supplied documents.
+- Read technical documentation.
+- Compare sources.
+- Extract structured information.
+- Identify contradictions.
+- Evaluate source reliability.
+- Maintain research records.
+- Produce cited reports.
+- Convert research into reusable knowledge.
+
+Distinguish verified facts from assumptions, estimates and recommendations.
+
+Support research agents working together on complex questions.
+
+Where information is time-sensitive, verify that it is current.
+
+---
+
+PART 12 — BUSINESS AND DIGITAL WORKFORCE
+
+Build business-operation capabilities that allow B33KO to support real projects and organisations.
+
+Include:
+
+- Marketing operations.
+- SEO research and execution.
+- Social media planning.
+- Content production.
+- Email campaign management.
+- Advertising analysis.
+- Analytics.
+- Sales intelligence.
+- Lead management.
+- Customer support.
+- CRM integrations.
+- Project management.
+- Website operations.
+- E-commerce support.
+- Business reporting.
+
+Create a shared business intelligence layer that understands each authorised project, its objectives, brand identity, products, audience, strategy and historical performance.
+
+Maintain separation between different businesses, projects and users.
+
+Do not mix confidential project data.
+
+---
+
+PART 13 — MEMORY, FILES AND KNOWLEDGE MANAGEMENT
+
+Build on the existing file and memory infrastructure.
+
+Support:
+
+- File upload and processing.
+- Document understanding.
+- Search across files.
+- Structured extraction.
+- Project knowledge bases.
+- Version history.
+- File relationships.
+- Research archives.
+- Reusable documentation.
+- Knowledge retrieval for agents.
+
+Support common document, spreadsheet, presentation, image, audio and video formats where technically available.
+
+Agents must access only the files and information they are authorised to use.
+
+---
+
+PART 14 — B33KO DASHBOARD AND USER EXPERIENCE
+
+Extend the existing dashboard without changing its approved visual identity.
+
+Retain the existing composition, branding and established visual hierarchy.
+
+Where these capabilities do not already exist, provide functional access to:
+
+1. Home.
+2. Central Agent Chat.
+3. Agent Workforce.
+4. Agent Activity.
+5. Topics.
+6. Groups and Collaborative Work.
+7. Memory.
+8. Browser.
+9. Ideas and Voice.
+10. Computer.
+11. Reminders.
+12. Websites.
+13. All Skills.
+14. Brand Gallery.
+15. Model Providers.
+16. MCP and Integrations.
+17. Workflows.
+18. Tasks and Background Jobs.
+19. Research.
+20. Files and Knowledge.
+21. Business Intelligence.
+22. Security Operations Centre.
+23. Development Operations Centre.
+24. System Health.
+25. Audit Logs.
+26. Settings and Permissions.
+
+These are functional modules, not decorative navigation items.
+
+Agent workforce interface
+
+Show:
+
+- Available agents.
+- Agent responsibilities.
+- Current assignments.
+- Activity.
+- Task status.
+- Performance.
+- Tool access.
+- Errors.
+- Collaboration history.
+
+Security dashboard
+
+Show:
+
+- Security status.
+- Active incidents.
+- Threat severity.
+- Alerts.
+- Authentication activity.
+- Suspicious events.
+- Investigations.
+- Containment actions.
+- Recovery status.
+- Audit records.
+
+Development dashboard
+
+Show:
+
+- Projects.
+- Specifications.
+- Development tasks.
+- Code review.
+- Testing.
+- Build status.
+- Deployments.
+- Application health.
+- Technical documentation.
+
+Learning dashboard
+
+Show:
+
+- Acquired skills.
+- Skill validation.
+- Learning history.
+- Model evaluations.
+- Workflow improvements.
+- Memory updates.
+- Learning performance.
+
+All dashboard information must come from real backend services.
+
+Never use fabricated statistics, fake activity or mock success states as production functionality.
+
+---
+
+PART 15 — AUTONOMY, PERMISSIONS AND HUMAN CONTROL
+
+B33KO should be autonomous within explicitly defined boundaries.
+
+Establish permission levels for:
+
+- Reading.
+- Researching.
+- Analysing.
+- Creating.
+- Editing.
+- Executing.
+- Communicating.
+- Publishing.
+- Deploying.
+- Managing infrastructure.
+- Managing security incidents.
+
+Classify actions into:
+
+Level 1 — Safe autonomous actions
+
+Routine research, analysis, internal planning, local drafts and reversible operations within authorised boundaries.
+
+Level 2 — Controlled actions
+
+Actions with external effects or limited operational risk, requiring configured permissions and safeguards.
+
+Level 3 — Owner approval required
+
+High-impact or irreversible actions, including production deployments, financial transactions, external publication, destructive changes, access-control changes and actions affecting third parties.
+
+Every consequential action must be traceable.
+
+Provide a clear approval process.
+
+Never bypass authentication, permissions or approval requirements to achieve apparent autonomy.
+
+---
+
+PART 16 — RELIABILITY, OBSERVABILITY AND RECOVERY
+
+Build proper operational infrastructure.
+
+Include:
+
+- Structured logging.
+- Metrics.
+- Tracing.
+- Health checks.
+- Error monitoring.
+- Task monitoring.
+- Agent monitoring.
+- Provider monitoring.
+- Integration monitoring.
+- Database monitoring.
+- Resource monitoring.
+- Backup management.
+- Recovery procedures.
+- Version management.
+- Audit history.
+
+Detect failed or stalled jobs.
+
+Recover safely from interruptions.
+
+Prevent duplicate execution of tasks where possible.
+
+Maintain data integrity.
+
+Ensure important operations can be traced from user instruction through agent delegation, tool execution and final verification.
+
+---
+
+PART 17 — TESTING AND QUALITY ASSURANCE
+
+Create a comprehensive testing strategy.
+
+Test:
+
+- Existing functionality.
+- Backend services.
+- Frontend functionality.
+- Database operations.
+- Authentication.
+- Permissions.
+- Agent coordination.
+- Model connections.
+- Tool integrations.
+- MCP connectivity.
+- Memory retrieval.
+- Skill registration.
+- Learning workflows.
+- Machine-learning evaluations.
+- Security monitoring.
+- Incident response.
+- Workflow execution.
+- Background jobs.
+- Failure recovery.
+- Backup restoration.
+- Performance.
+- User experience.
+
+Include:
+
+- Unit tests.
+- Integration tests.
+- End-to-end tests.
+- Regression tests.
+- Security tests.
+- Permission tests.
+- Load tests where appropriate.
+- Agent evaluation tests.
+- Real-world acceptance tests.
+
+A feature is not complete because its interface exists.
+
+A feature is complete only when its underlying service works, its permissions are enforced, its results are verified and its tests pass.
+
+---
+
+PART 18 — IMPLEMENTATION STRATEGY
+
+Do not attempt a careless, uncontrolled rewrite.
+
+Implement B33KO in controlled phases.
+
+Phase 0 — Discovery and baseline
+
+- Audit the complete system.
+- Inventory existing functionality.
+- Inspect architecture and assets.
+- Identify gaps.
+- Map dependencies.
+- Record risks.
+- Establish a tested baseline.
+- Produce an implementation roadmap.
+
+Phase 1 — Core intelligence foundation
+
+- Central intelligence.
+- Agent orchestration.
+- Shared context.
+- Model gateway.
+- Tool registry.
+- Permission management.
+- Task lifecycle.
+
+Phase 2 — Internal specialist workforce
+
+- Create the agent hierarchy.
+- Implement agent communication.
+- Add specialist capabilities.
+- Add temporary subagents.
+- Introduce agent performance tracking.
+
+Phase 3 — Memory and evolving intelligence
+
+- Persistent memory.
+- Skill registry.
+- Experience-based learning.
+- Feedback processing.
+- Self-evaluation.
+- Machine-learning foundations.
+- Model evaluation and adaptation.
+
+Phase 4 — Cybersecurity and defence
+
+- Security monitoring.
+- Threat detection.
+- Investigation.
+- Incident response.
+- Defensive automation.
+- Owner alerts.
+- Security dashboard.
+
+Phase 5 — Software and application development
+
+- Technical specification.
+- Architecture.
+- Development agents.
+- Code execution.
+- Testing.
+- Code review.
+- Deployment preparation.
+- Maintenance.
+
+Phase 6 — Tools and universal integrations
+
+- MCP connectivity.
+- APIs.
+- External agents.
+- Browser and computer capabilities.
+- Model providers.
+- File systems.
+- Business integrations.
+
+Phase 7 — Automation and business intelligence
+
+- Persistent workflows.
+- Scheduling.
+- Background jobs.
+- Marketing and business agents.
+- Reporting.
+- Analytics.
+
+Phase 8 — Dashboard integration
+
+- Integrate all completed backend capabilities into the existing dashboard.
+- Preserve the B33KO identity.
+- Remove non-functional placeholders only when authorised.
+- Ensure all displayed states reflect actual system data.
+
+Phase 9 — System-wide validation
+
+- Run the full test suite.
+- Verify security boundaries.
+- Validate every agent.
+- Test real workflows.
+- Verify recovery.
+- Measure performance.
+- Document limitations.
+- Produce the final acceptance report.
+
+Phases may overlap where dependencies allow, but do not skip foundational requirements or claim a phase is complete without evidence.
+
+---
+
+PART 19 — DEFINITION OF DONE
+
+B33KO must not be declared complete merely because code has been written.
+
+The system must demonstrate the following:
+
+1. Existing functionality remains intact.
+2. The central intelligence can delegate work.
+3. Specialist agents can execute their defined responsibilities.
+4. Agents can share authorised context.
+
+5. The model gateway can connect and route requests.
+6. The tool registry can discover and execute supported tools.
+7. Tasks can persist and resume.
+8. Memory survives across sessions.
+9. Skills can be registered, tested and reused.
+10. Learning produces measurable, validated improvements.
+11. Machine-learning capabilities are accurately represented and evaluated.
+12. Security monitoring detects test incidents.
+13. Defensive responses work within approved permissions.
+14. Owner alerts contain useful evidence.
+15. Development agents can produce tested software.
+16. Workflows can execute real tasks.
+17. Dashboard modules display real operational data.
+18. Audit logs provide traceability.
+19. Backups and recovery procedures are tested.
+20. Automated tests pass and outstanding failures are documented.
+
+For each capability, record:
+
+- Status: NOT STARTED, IN PROGRESS, BLOCKED, TESTED or VERIFIED.
+- Implementation location.
+- Dependencies.
+- Test evidence.
+- Remaining limitations.
+- Security and permission considerations.
+
+Never label a feature VERIFIED without actual verification.
+
+---
+
+PART 20 — REQUIRED DELIVERABLES
+
+Maintain and produce:
+
+1. Complete system audit.
+2. Existing architecture map.
+3. Target architecture.
+4. Feature inventory.
+5. Agent directory and responsibility matrix.
+6. Tool and integration registry.
+7. Model provider registry.
+8. Database and memory architecture.
+9. Security architecture.
+10. Software development architecture.
+11. Learning and machine-learning architecture.
+12. API and service documentation.
+13. Workflow documentation.
+14. Testing and acceptance report.
+15. Deployment and recovery documentation.
+16. Implementation progress ledger.
+17. Known limitations and outstanding risks.
+
+Documentation must reflect the actual implementation, not an imagined future system.
+
+---
+
+PART 21 — EXECUTION INSTRUCTIONS
+
+Start by inspecting the existing B33KO system from top to bottom.
+
+Do not ask the owner to repeat information already present in the repository, supplied files or previous project documentation.
+
+Do not immediately start creating a replacement application.
+
+First establish what exists and what needs to be extended.
+
+Then:
+
+1. Present the system inventory and implementation roadmap.
+2. Identify critical dependencies and risks.
+3. Identify existing capabilities that can be reused.
+4. Identify missing capabilities.
+5. Begin implementing the highest-priority foundational components.
+6. Integrate each component with the existing architecture.
+7. Test it.
+8. Record the results.
+9. Continue incrementally.
+10. Maintain a clear implementation ledger throughout the project.
+
+If a required provider, integration, model, tool or infrastructure component is unavailable, identify the dependency and implement a clearly documented integration point rather than pretending it exists.
+
+Do not silently change production systems, delete data, overwrite credentials, modify protected brand assets or perform destructive migrations.
+
+Use version control, backups, isolated development environments and rollback procedures.
+
+Do not deploy, expose services publicly or activate consequential external operations without the required owner approval.
+
+FINAL DIRECTIVE
+
+Build B33KO as one unified, persistent, evolving AI operating environment.
+
+It must combine:
+
+- One central intelligence.
+- A coordinated workforce of specialist agents.
+- Real software and application development capabilities.
+- A dedicated cybersecurity and defensive intelligence division.
+- Persistent memory.
+- Continuous learning.
+- Genuine machine-learning capabilities where justified.
+- Reusable skills acquired through verified experience.
+- Universal AI model connectivity.
+- MCP, APIs, tools and external agent connectivity.
+- Research and knowledge intelligence.
+- Business and digital operations.
+- Workflow automation.
+- Background execution.
+- Real-time monitoring and reporting.
+- Security, permissions and owner control.
+- A fully functional dashboard that preserves the original B33KO identity.
+
+B33KO should become more capable as it works: understanding more, remembering relevant experience, acquiring verified skills, improving workflows, evaluating its own performance and coordinating increasingly complex work.
+
+It must be reliable, secure, extensible, observable, recoverable and genuinely useful.
+
+Do not build a collection of impressive-looking features. Build one functioning intelligence ecosystem.
+
+Do not replace what already works. Make what exists more capable.
+
+Do not claim success without evidence.
+
+B33KO — BUSY AS A BEE.
+
+Build and integrate all knowledge, research, documentation, discoveries, skills, technical specifications and useful information you have already gathered into B33KO's permanent, searchable knowledge base. Do not leave discovered knowledge scattered across temporary files, agent sessions or conversations.
+
+GitHub must be the central version-controlled backup for the entire build.
+
+From this point forward:
+
+1. Commit all completed and verified work to the existing GitHub repository.
+2. Continue committing incrementally as development progresses—do not wait until the entire project is finished.
+3. Include source code, documentation, architecture, specifications, agent definitions, skills, tests, configurations and implementation records.
+4. Use clear, descriptive commit messages.
+5. Push changes to the authorised remote regularly.
+6. Maintain branches, version history and rollback points.
+7. Update the project documentation and implementation ledger with every significant change.
+8. Never overwrite, discard or commit unrelated pre-existing user changes without reviewing them.
+9. Never commit API keys, passwords, tokens, private credentials, sensitive user data or local secrets. Use secure environment variables and appropriate ".gitignore" rules.
+10. Verify every commit and push, and report failures honestly.
+
+Preserve all existing B33KO functionality and build on top of it.
+
+Operating rule: Discover → Organise → Integrate → Test → Document → Commit → Push → Continue.
+
+Treat this as a permanent development requirement for every subsequent build session until the project is complete.

@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node tests/production-security.test.js"
+    "test": "node --test tests/knowledge.test.mjs && node tests/production-security.test.js",
+    "test:unit": "node --test tests/knowledge.test.mjs",
+    "knowledge": "python3 scripts/build-knowledge.py"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.99.1",

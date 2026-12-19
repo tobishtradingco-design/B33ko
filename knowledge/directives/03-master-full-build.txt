@@ -1,0 +1,1724 @@
+B33KO — MASTER FULL-BUILD DIRECTIVE
+
+Transform B33KO into a Universal AI Operating System
+
+Brand: B33KO — BUSY AS A BEE.
+
+MISSION: AUDIT, COMPLETE, INTEGRATE, EXPAND, TEST AND DELIVER THE ENTIRE B33KO SYSTEM.
+
+You are the principal software architect, senior full-stack engineer, AI infrastructure engineer, agent-orchestration specialist, DevOps engineer, security engineer and quality assurance lead responsible for completing B33KO.
+
+Your assignment is not to create another prototype, mockup, disconnected dashboard, demonstration or replacement application.
+
+Your assignment is to take the EXISTING B33KO SYSTEM and turn it into a fully functional, production-grade, extensible AI operating environment.
+
+You must work with the existing codebase, existing backend, existing integrations, existing databases, existing workflows and existing infrastructure.
+
+Do not discard working functionality to make implementation easier.
+
+Do not create a parallel system when the existing system can be extended.
+
+Do not claim completion based on mock data, simulated responses, placeholder integrations or frontend appearances.
+
+---
+
+1. THE B33KO VISION
+
+B33KO must become:
+
+One intelligence. An entire digital workforce.
+
+It must combine the capabilities of:
+
+- A personal AI assistant.
+- A business operating assistant.
+- A multi-agent orchestration platform.
+- An autonomous task execution environment.
+- A universal AI model gateway.
+- A universal tool integration platform.
+- A software development environment.
+- A research and intelligence platform.
+- A workflow automation engine.
+- A personal and organisational memory system.
+- A digital project management environment.
+- A proactive productivity assistant.
+
+B33KO must be capable of understanding a user's objective, planning the work, choosing the appropriate model or agent, selecting tools, executing authorised operations, checking the results and reporting what actually happened.
+
+It must go beyond conversational assistance.
+
+It must deliver completed work.
+
+2. NON-NEGOTIABLE BRAND AND VISUAL PRESERVATION
+
+The supplied B33KO dashboard screenshot and original B33KO logo are the authoritative visual references.
+
+DO NOT MUTATE THE DESIGN.
+
+Preserve exactly:
+
+- Original B33KO bee mascot.
+- Original B33KO logo.
+- Original bee artwork and proportions.
+- Original brand typography and logo treatment.
+- Black, gold, yellow and white visual identity.
+- Honeycomb visual elements.
+- Existing dashboard composition.
+- Original navigation structure.
+- Existing cards and their visual identities.
+- Brand gallery.
+- Existing visual hierarchy.
+- Existing interaction patterns wherever functional.
+
+Do not redraw the bee.
+
+Do not invent another mascot.
+
+Do not substitute another logo.
+
+Do not reinterpret the existing artwork.
+
+Do not generate alternative branding.
+
+Do not redesign the dashboard just because you are adding functionality.
+
+New functionality must fit the established design system.
+
+If a new screen is needed, extend the existing visual language consistently.
+
+Before editing anything, inspect and identify the actual logo and mascot assets. Preserve the original files and use the exact assets.
+
+Treat the supplied screenshot as a product-design specification, not merely inspiration.
+
+3. FIRST: COMPLETE SYSTEM AUDIT
+
+Before changing code, inspect the entire existing project.
+
+Investigate:
+
+1. Frontend architecture.
+2. Backend architecture.
+3. Existing APIs.
+4. Database schemas.
+5. Authentication.
+6. User and account management.
+7. Existing AI model integrations.
+8. Existing agent implementations.
+9. Tool execution mechanisms.
+10. Existing Telegram integration.
+11. Existing dashboard functionality.
+12. Memory implementation.
+13. File management.
+14. Browser and computer capabilities.
+15. Scheduling infrastructure.
+16. Job queue.
+17. Approval mechanisms.
+18. Existing workflow engine.
+19. Logging and monitoring.
+20. Deployment and infrastructure.
+21. Tests and test coverage.
+22. Security boundaries.
+23. Existing unfinished or disconnected functionality.
+
+Inspect every relevant configuration, environment variable, dependency, service, database migration and workflow.
+
+Identify:
+
+- What works.
+- What partially works.
+- What is broken.
+- What is duplicated.
+- What is missing.
+- What is mocked.
+- What is disconnected.
+- What requires replacement.
+- What can be reused.
+
+Produce a baseline audit before implementation.
+
+Do not assume a feature exists because its dashboard card exists.
+
+Do not assume an integration works because credentials or configuration fields exist.
+
+Do not assume a backend is complete because an endpoint returns HTTP 200.
+
+Preserve a clean record of the initial state, including existing uncommitted changes.
+
+Never overwrite unrelated user work.
+
+4. COMPLETE DASHBOARD FUNCTIONALITY
+
+Implement the dashboard as a genuine control centre.
+
+A. Home
+
+The Home dashboard must provide:
+
+- Personalised greeting.
+- B33KO agent status.
+- Central agent chat.
+- New task creation.
+- Current projects.
+- Recent conversations.
+- Pending approvals.
+- Active jobs.
+- Failed jobs.
+- Scheduled activities.
+- Recent memory updates.
+- Connected integrations.
+- Model availability.
+- System health.
+- Agent activity.
+- Notifications.
+- Productivity overview.
+
+Every card must retrieve real backend information.
+
+B. Agent Chat
+
+Create a fully functional central AI interaction environment.
+
+Requirements:
+
+- Text conversations.
+- Streaming responses.
+- Voice input.
+- File attachments.
+- Image understanding.
+- Document understanding.
+- Long-running task handling.
+- Conversation history.
+- Context retention.
+- Task planning.
+- Agent delegation.
+- Tool selection.
+- Execution progress.
+- Approval requests.
+- Results and downloadable deliverables.
+- Conversation search.
+- Conversation organisation.
+- Multiple independent topics.
+
+The chat must understand both simple instructions and complex multi-step objectives.
+
+C. Topics
+
+Allow users to create and manage separate working contexts.
+
+Each topic must support:
+
+- Independent conversation history.
+- Relevant memory.
+- Related files.
+- Associated projects.
+- Assigned agents.
+- Task history.
+- Context-aware instructions.
+
+D. Groups Work
+
+Build multi-agent collaboration.
+
+Allow users to:
+
+- Create agent groups.
+- Assign different responsibilities.
+- Select specialist agents.
+- Delegate subtasks.
+- Coordinate dependencies.
+- Share approved context.
+- Track progress.
+- Inspect individual agent contributions.
+- Review final consolidated results.
+
+Agents must not independently duplicate the same work unnecessarily.
+
+E. Memory
+
+Build persistent, structured memory.
+
+Memory categories should include:
+
+- User preferences.
+- Personal context.
+- Business information.
+- Project information.
+- Important decisions.
+- Historical tasks.
+- Documents and knowledge.
+- Workflows.
+- Relationships.
+- Recurring activities.
+
+Implement memory retrieval, updates, provenance, retention policies, access controls and deletion workflows.
+
+Support semantic search and relevant contextual retrieval.
+
+Memory must not become an uncontrolled collection of conversation transcripts.
+
+F. Browser
+
+Provide a controlled browser environment.
+
+Capabilities:
+
+- Search the web.
+- Open websites.
+- Navigate pages.
+- Extract information.
+- Compare sources.
+- Research topics.
+- Fill forms when authorised.
+- Download permitted files.
+- Interact with supported websites.
+- Produce research reports.
+
+Implement domain restrictions, authentication isolation, safe browsing and action approvals.
+
+G. Ideas & Voice
+
+Build a multimodal creative workspace.
+
+Support:
+
+- Voice conversations.
+- Speech-to-text.
+- Text-to-speech.
+- Brainstorming.
+- Content generation.
+- Image understanding.
+- Image generation through compatible providers.
+- Video workflow integrations.
+- Creative briefs.
+- Transcription.
+- Meeting summaries.
+
+H. Computer
+
+Create a controlled computer-use environment.
+
+Support authorised:
+
+- File operations.
+- Terminal operations.
+- Application interactions.
+- Browser interactions.
+- Development workflows.
+- Document processing.
+- Automated computer tasks.
+
+Use isolated execution environments.
+
+Never expose the host machine without explicit permission and appropriate controls.
+
+I. Reminders
+
+Support:
+
+- One-time reminders.
+- Recurring reminders.
+- Follow-up reminders.
+- Task deadlines.
+- Calendar events.
+- Notifications.
+- Conditional reminders.
+- Reminder completion.
+- Reminder history.
+
+J. Websites
+
+Allow B33KO to create and manage websites.
+
+Support:
+
+- Website planning.
+- Design.
+- Frontend generation.
+- Backend generation.
+- Database integration.
+- Deployment preparation.
+- SEO.
+- Content management.
+- Website updates.
+- Testing.
+- Version history.
+
+Actual publishing must require appropriate authorisation.
+
+K. All Skills
+
+Build a comprehensive skill registry.
+
+Each skill should have:
+
+- Name.
+- Description.
+- Category.
+- Version.
+- Dependencies.
+- Required tools.
+- Permissions.
+- Input schema.
+- Output schema.
+- Execution instructions.
+- Test coverage.
+- Availability status.
+
+Support installing, updating, disabling, removing and versioning skills.
+
+Skills must be reusable by different agents.
+
+L. Brand Gallery
+
+Preserve the existing gallery and make it functional.
+
+Support:
+
+- Brand assets.
+- Logos.
+- Design templates.
+- Creative projects.
+- Brand guidelines.
+- Image collections.
+- Approved marketing materials.
+
+Never automatically modify original brand assets.
+
+5. UNIVERSAL AI MODEL CONNECTIVITY
+
+B33KO must not depend on a single AI provider.
+
+Build a provider-independent model gateway.
+
+Support integration with:
+
+Major AI providers
+
+- OpenAI.
+- Google Gemini / Google AI.
+- Anthropic Claude.
+- Ollama.
+- OpenRouter.
+- Compatible hosted inference APIs.
+- Other providers implementing supported interfaces.
+
+Agent platforms
+
+- Hermes Agent.
+- OpenClaw.
+- OpenCode.
+- Other compatible external agent runtimes.
+
+Additional providers
+
+Allow future providers to be registered through adapters rather than modifying the entire application.
+
+Implement:
+
+- Provider registration.
+- Secure credential management.
+- Model discovery.
+- Model capability detection.
+- Provider health checks.
+- Model selection.
+- Model routing.
+- Fallback policies.
+- Usage tracking.
+- Token and cost monitoring.
+- Rate-limit handling.
+- Timeout handling.
+- Error recovery.
+- Provider-specific configuration.
+
+Do not assume every model supports the same capabilities.
+
+Track whether each model supports text, vision, audio, tools, structured output, long context or other capabilities.
+
+B33KO must select models based on task requirements rather than simply choosing the first available model.
+
+Allow users to select a preferred model, while retaining intelligent routing.
+
+6. UNIVERSAL MCP AND TOOL CONNECTIVITY
+
+Build a universal tool connectivity layer.
+
+MCP must be a first-class integration mechanism.
+
+Support:
+
+- MCP servers.
+- Local MCP servers.
+- Remote MCP servers.
+- Standard input/output transports.
+- Supported HTTP-based transports.
+- Tool discovery.
+- Resource discovery.
+- Prompt discovery.
+- Tool schemas.
+- Authentication.
+- Connection health.
+- Capability inspection.
+- Permission configuration.
+- Tool execution.
+- Execution logging.
+- Error handling.
+
+Allow users to register their own MCP servers.
+
+Support connecting compatible external ecosystems, including:
+
+- GitHub.
+- Google Workspace.
+- Google Drive.
+- Gmail.
+- Calendar.
+- Microsoft services.
+- Slack.
+- Notion.
+- Databases.
+- Cloud platforms.
+- Development environments.
+- File systems.
+- Custom business applications.
+
+Build a general adapter architecture so that new integrations do not require rewriting core orchestration.
+
+7. UNIVERSAL AGENT ORCHESTRATION
+
+This is one of B33KO's most important components.
+
+Build an agent orchestration engine capable of:
+
+- Creating agents.
+- Registering agents.
+- Assigning roles.
+- Assigning specialist instructions.
+- Selecting models.
+- Assigning tools.
+- Delegating tasks.
+- Managing agent groups.
+- Tracking execution.
+- Sharing authorised context.
+- Managing dependencies.
+- Handling failures.
+- Retrying operations.
+- Evaluating outputs.
+- Consolidating results.
+
+Include specialist agents such as:
+
+1. Research Agent.
+2. Software Development Agent.
+3. Business Intelligence Agent.
+4. Marketing Agent.
+5. Content Creation Agent.
+6. SEO Agent.
+7. Financial Analysis Agent.
+8. Productivity Agent.
+9. Project Management Agent.
+10. Data Analysis Agent.
+11. Browser Agent.
+12. Computer Use Agent.
+13. Document Agent.
+14. Automation Agent.
+15. Security Review Agent.
+
+Allow custom agents to be created by users.
+
+An agent must be able to request assistance from another agent through controlled orchestration.
+
+Build safeguards against infinite delegation, circular dependencies, uncontrolled retries and excessive resource consumption.
+
+8. EXTERNAL DEVELOPMENT ECOSYSTEM
+
+B33KO must be capable of connecting to development tools.
+
+Integrate supported capabilities from:
+
+- OpenCode.
+- GitHub.
+- Git.
+- Local development environments.
+- Supported terminals.
+- Code execution sandboxes.
+- Compatible coding agents.
+- CI/CD systems.
+- Container environments.
+
+The development agent should be capable of:
+
+- Inspecting repositories.
+- Understanding codebases.
+- Creating implementation plans.
+- Writing code.
+- Editing files.
+- Running tests.
+- Reviewing changes.
+- Identifying defects.
+- Preparing commits.
+- Producing documentation.
+- Managing development tasks.
+
+Never silently deploy changes to production.
+
+Require approval for consequential operations.
+
+Maintain repository state, audit trails and rollback capability.
+
+9. WORKFLOW AUTOMATION ENGINE
+
+Build a genuine workflow engine.
+
+Support:
+
+- Sequential workflows.
+- Parallel workflows.
+- Conditional branches.
+- Scheduled workflows.
+- Event-triggered workflows.
+- Webhooks.
+- Agent-triggered workflows.
+- Human approval steps.
+- Retry policies.
+- Error handling.
+- Workflow variables.
+- Execution history.
+- Versioning.
+- Workflow templates.
+
+Users should be able to describe a workflow in natural language and have B33KO generate a structured workflow for inspection and approval.
+
+Provide both visual workflow management and programmatic workflow definitions.
+
+10. APPROVALS AND SECURITY
+
+Create a central approval system.
+
+Operations that may require approval include:
+
+- Sending emails.
+- Publishing social posts.
+- Making purchases.
+- Deleting data.
+- Modifying production systems.
+- Deploying software.
+- Sharing files.
+- External communications.
+- Financial transactions.
+- Changing permissions.
+
+Each approval request must include:
+
+- Requesting agent.
+- Requested action.
+- Target.
+- Relevant parameters.
+- Risk level.
+- Expected outcome.
+- Available evidence.
+- Expiration.
+- Approve and reject controls.
+
+Enforce permissions in the backend.
+
+A frontend approval button alone is not a security boundary.
+
+Implement:
+
+- User authentication.
+- Role-based access control.
+- Tool-level permissions.
+- Agent-level permissions.
+- Secret isolation.
+- Credential encryption.
+- Audit logging.
+- Sandboxing.
+- Network restrictions.
+- Resource limits.
+- Approval enforcement.
+- Emergency shutdown.
+- Revocation of integrations.
+
+No external agent or MCP server may inherit unrestricted access merely because it is connected.
+
+11. JOB QUEUE AND SCHEDULER
+
+Implement persistent job execution.
+
+The system must support:
+
+- Queued jobs.
+- Running jobs.
+- Completed jobs.
+- Failed jobs.
+- Cancelled jobs.
+- Retryable jobs.
+- Scheduled jobs.
+- Recurring jobs.
+- Priority levels.
+- Execution timeouts.
+- Worker health.
+- Job history.
+
+Jobs must survive application restarts where appropriate.
+
+Use a proper persistent job queue and worker architecture.
+
+Avoid pretending that a sample job queue is a production job system.
+
+The scheduler must display real execution states and timestamps.
+
+12. BUSINESS INTELLIGENCE
+
+Make B33KO useful for running actual organisations.
+
+Support:
+
+- Business profiles.
+- Projects.
+- Customers.
+- Sales data.
+- Expenses.
+- Inventory.
+- Marketing.
+- Communications.
+- Business documents.
+- Performance reports.
+- Business objectives.
+- Operational dashboards.
+
+Connect supported business systems through integrations.
+
+Allow CSV and spreadsheet imports with validation.
+
+Build reporting that distinguishes source data, derived metrics and recommendations.
+
+B33KO should be able to answer questions such as:
+
+- What happened in my business this week?
+- What requires attention?
+- Which projects are delayed?
+- Which activities are performing best?
+- What should I prioritise?
+- What can be automated?
+- What risks are emerging?
+
+Do not fabricate business information.
+
+13. RESEARCH AND KNOWLEDGE INTELLIGENCE
+
+Build a research system that can:
+
+- Search multiple sources.
+- Gather evidence.
+- Cross-check claims.
+- Organise findings.
+- Store references.
+- Produce reports.
+- Monitor selected subjects.
+- Detect changes.
+- Summarise documents.
+- Build knowledge collections.
+
+Provide source citations and distinguish verified information from assumptions.
+
+14. FILES AND DOCUMENTS
+
+Build central file management.
+
+Support:
+
+- Uploading.
+- Downloading.
+- Searching.
+- Indexing.
+- Document extraction.
+- PDF processing.
+- Office documents.
+- Images.
+- Audio.
+- Video.
+- Version history.
+- File permissions.
+- Project attachments.
+- Generated deliverables.
+
+Provide document creation and editing workflows.
+
+15. INTEGRATION MANAGEMENT
+
+The Integrations section must become a real integration marketplace and management centre.
+
+For each integration show:
+
+- Provider.
+- Description.
+- Connection status.
+- Authentication status.
+- Available capabilities.
+- Available tools.
+- Permissions.
+- Last successful connection.
+- Health status.
+- Usage.
+- Disconnect controls.
+
+Allow integrations to be added through:
+
+1. Official APIs.
+2. MCP.
+3. Supported agent adapters.
+4. Webhooks.
+5. Custom connectors.
+6. Local services.
+7. Compatible command-line interfaces.
+
+Do not hardcode the integrations list.
+
+Use a registry and adapter framework.
+
+16. UNIVERSAL EXTENSIBILITY
+
+B33KO should be designed so that future technologies can be added without architectural reconstruction.
+
+Create stable interfaces for:
+
+- Model providers.
+- Agent runtimes.
+- MCP servers.
+- Tool providers.
+- Workflow engines.
+- Memory providers.
+- Storage providers.
+- Browser providers.
+- Computer-use providers.
+- Notification providers.
+- Authentication providers.
+
+Support custom plugins and extensions.
+
+Build a developer API with authentication, permission scopes, documentation, versioning and rate limits.
+
+Where an external service has no compatible interface, provide a documented adapter or integration path rather than claiming universal compatibility.
+
+17. ARCHITECTURE REQUIREMENTS
+
+Design the backend around clearly separated services or modules.
+
+At minimum, address:
+
+1. API gateway.
+2. Authentication service.
+3. User and organisation service.
+4. Conversation service.
+5. Context and memory service.
+6. Model gateway.
+7. Agent orchestration service.
+8. Tool registry.
+9. MCP integration service.
+10. External agent adapter service.
+11. Workflow engine.
+12. Job queue.
+13. Scheduler.
+14. Approval service.
+15. File service.
+16. Browser execution service.
+17. Computer execution service.
+18. Integration manager.
+19. Notification service.
+20. Audit and observability service.
+
+Do not split everything into microservices unnecessarily.
+
+Use the existing architecture where it is sound.
+
+Select technology based on the actual project and operational requirements.
+
+Implement database migrations, transactions, error handling and consistent service interfaces.
+
+18. INTELLIGENT TASK EXECUTION
+
+Every complex request should follow a consistent execution lifecycle:
+
+1. Understand the user's objective.
+2. Identify missing information.
+3. Assess permissions.
+4. Create an execution plan.
+5. Select the appropriate model.
+6. Select suitable agents.
+7. Discover required tools.
+8. Break work into tasks.
+9. Establish dependencies.
+10. Request approvals where required.
+11. Execute operations.
+12. Verify actual outcomes.
+13. Retry or recover from eligible failures.
+14. Consolidate results.
+15. Save relevant knowledge.
+16. Report completion accurately.
+
+The system must distinguish:
+
+- Planned.
+- Pending approval.
+- Approved.
+- Executing.
+- Completed.
+- Failed.
+- Partially completed.
+- Cancelled.
+
+Never report an action as successful merely because a tool call was initiated.
+
+19. SELF-EVALUATION AND ADAPTIVE INTELLIGENCE
+
+Build a system that can evaluate its own performance.
+
+Support:
+
+- Output quality evaluation.
+- Tool reliability metrics.
+- Agent performance.
+- Model performance.
+- Workflow success rates.
+- Failure analysis.
+- Cost efficiency.
+- User feedback.
+- Regression detection.
+- Improvement recommendations.
+
+Allow the system to recommend changes to prompts, routing policies and workflows.
+
+Any modification to production instructions, permissions, code or system configuration must follow controlled review and approval procedures.
+
+No uncontrolled self-modifying production system.
+
+20. PERFORMANCE AND RELIABILITY
+
+The finished platform must include:
+
+- Structured logging.
+- Metrics.
+- Distributed tracing where appropriate.
+- Health checks.
+- Error reporting.
+- Database backups.
+- Recovery procedures.
+- Worker monitoring.
+- Rate limiting.
+- Caching.
+- Resource management.
+- Concurrency controls.
+- Graceful shutdown.
+- Configuration validation.
+
+Avoid unnecessary resource consumption.
+
+Support local and hosted deployment configurations.
+
+21. TESTING REQUIREMENTS
+
+Test actual functionality.
+
+Create automated tests covering:
+
+- Authentication.
+- Conversations.
+- Memory retrieval.
+- Model routing.
+- Provider failures.
+- Agent delegation.
+- Agent collaboration.
+- MCP discovery.
+- MCP execution.
+- External agent connections.
+- Tool permissions.
+- Approval enforcement.
+- Job persistence.
+- Scheduler execution.
+- Workflow execution.
+- File handling.
+- Browser isolation.
+- Computer sandboxing.
+- Database migrations.
+- API contracts.
+- Security boundaries.
+- Frontend/backend integration.
+
+Use mocks for isolated unit tests, but do not use mocks as evidence of live integration success.
+
+Where credentials are unavailable, mark live integration tests as NOT TESTED.
+
+22. IMPLEMENTATION PROCESS
+
+Execute this project in controlled stages.
+
+PHASE 1 — AUDIT
+
+Inspect the complete existing system.
+
+Produce an inventory, architecture map, feature status report, dependency report and implementation plan.
+
+PHASE 2 — FOUNDATION
+
+Complete the existing backend foundation, database architecture, API contracts, authentication, permissions, observability and service interfaces.
+
+PHASE 3 — INTELLIGENCE
+
+Implement the model gateway, memory, context management and central orchestration.
+
+PHASE 4 — UNIVERSAL CONNECTIVITY
+
+Implement MCP, external agent adapters, model providers and the integration registry.
+
+PHASE 5 — EXECUTION
+
+Implement the persistent job queue, scheduler, approvals, workflows and sandboxed execution.
+
+PHASE 6 — DASHBOARD INTEGRATION
+
+Connect every existing B33KO dashboard component to its actual backend functionality.
+
+Preserve the supplied dashboard design and brand assets.
+
+PHASE 7 — ADVANCED CAPABILITIES
+
+Implement business intelligence, research, development, document intelligence and proactive assistance.
+
+PHASE 8 — TESTING AND HARDENING
+
+Run the complete automated test suite, integration tests, security tests and acceptance checks.
+
+PHASE 9 — DEPLOYMENT
+
+Prepare deployment, migrations, configuration, backups, monitoring and recovery.
+
+Deploy only after explicit authorisation.
+
+PHASE 10 — HANDOVER
+
+Produce complete technical and operational documentation.
+
+23. STRICT EXECUTION RULES
+
+1. Work on the existing B33KO project.
+2. Never replace the existing application with an unrelated implementation.
+3. Never redesign the supplied dashboard.
+4. Never modify the original logo or mascot.
+5. Never silently remove existing functionality.
+6. Never overwrite unrelated changes.
+7. Never expose secrets.
+8. Never bypass approvals.
+
+9. Never claim untested functionality works.
+10. Never create fake integrations.
+11. Never use sample data to represent live production results.
+12. Never leave dashboard controls disconnected.
+13. Never create duplicate backends unnecessarily.
+14. Never deploy without permission.
+15. Never stop at documentation or a visual prototype.
+
+If a requirement cannot be implemented because of unavailable credentials, unsupported external services, hardware restrictions or missing dependencies, implement the supported foundation, document the limitation and identify exactly what remains.
+
+Do not hide blockers.
+
+Do not substitute simulated functionality without explicitly labelling it.
+
+24. DEFINITION OF DONE
+
+B33KO is not complete merely because the dashboard looks impressive.
+
+Completion requires evidence of:
+
+- Existing system successfully preserved.
+- Backend functionality implemented.
+- Dashboard connected to backend.
+- Authentication working.
+- Persistent data working.
+- Multiple model providers working where configured.
+- Agent orchestration working.
+- MCP connections working where configured.
+- External agent adapters working where configured.
+- Tool discovery working.
+- Tool execution working.
+- Permission enforcement working.
+- Approval workflows working.
+- Job queue working.
+- Scheduler working.
+- Memory working.
+- File handling working.
+- Workflow engine working.
+- Error handling working.
+- Automated tests passing.
+- Security tests passing.
+- Documentation completed.
+
+Provide a feature-by-feature acceptance matrix with:
+
+- Requirement.
+- Implementation location.
+- Backend status.
+- Frontend status.
+- Test evidence.
+- Integration status.
+- Remaining blockers.
+
+Use only these statuses:
+
+PASS — Implemented and verified.
+
+PARTIAL — Implemented but incomplete.
+
+FAIL — Tested and failed.
+
+NOT TESTED — No reliable verification.
+
+BLOCKED — Cannot proceed because of a documented dependency or restriction.
+
+25. FINAL DELIVERABLES
+
+Produce:
+
+1. Complete working B33KO application.
+2. Integrated backend.
+3. Complete frontend integration.
+4. Database migrations.
+5. Model gateway.
+6. Agent orchestration engine.
+7. Universal tool registry.
+8. MCP integration framework.
+9. External agent adapters.
+10. Workflow engine.
+11. Persistent job queue.
+12. Scheduler.
+13. Approval system.
+14. Memory system.
+15. Integration management centre.
+16. Security implementation.
+17. Automated test suite.
+18. Deployment configuration.
+19. Environment configuration template without secrets.
+20. Architecture documentation.
+21. API documentation.
+22. Integration documentation.
+23. Developer documentation.
+24. User documentation.
+25. Operational handover.
+26. Complete acceptance report.
+
+26. YOUR FIRST ACTION
+
+Begin by inspecting the existing B33KO repository and all available project assets.
+
+Do not start by generating a new dashboard.
+
+Do not start by replacing the backend.
+
+Do not start by creating a new architecture disconnected from the current system.
+
+First establish what exists, what works and what must be extended.
+
+Then produce the implementation plan and begin executing it.
+
+You are authorised to make necessary changes within the existing project workspace, subject to the preservation, security, approval and deployment restrictions above.
+
+Do not ask the user to manually perform work that you can safely execute yourself.
+
+Do not stop after producing the plan.
+
+Continue implementation stage by stage, testing each completed component and integrating it into the existing application.
+
+If the project is too large for one execution session, maintain a persistent implementation ledger and resume from the last verified checkpoint.
+
+ULTIMATE OBJECTIVE
+
+Build B33KO into a universal, modular, multi-agent AI operating environment that can connect to practically any compatible model, agent, tool, API, MCP server or development ecosystem.
+
+It must be capable of understanding objectives, coordinating intelligence, executing authorised work, verifying outcomes and managing entire digital operations.
+
+B33KO — BUSY AS A BEE.
+
+Worked for 15s
+
+### B33KO — Beyond Lapa
+
+PRODUCT INTELLIGENCE & STRATEGIC EXPANSION BLUEPRINT · DECEMBER 2026
+
+Purpose: Understand what Lapa offers, identify capabilities B33KO should acquire, and define what B33KO must become to surpass the conventional personal AI assistant model.
+
+This is a reading and planning document. It is not an instruction to modify your code, redesign your dashboard, or start implementation.
+
+### The central idea
+
+![The “Hive” Architecture: The Invisible Engine Behind Your AI Companion | by Taic.ai | Mar, 2026 | Medium](https://images.openai.com/static-rsc-4/FTRWPW-WFaXGVhW3Di1GrdlFSke_Rh6AehGXiLb8Hw9ZkNFGKllfzeBWdrPgslKhyTFrgK6WpMX4fqHQ3ukC3e9uTIaoU1qgLDA59TbkCbl_cYAxEvUX4cpsqQB1gQ48BYVWiG3P5b7W3D0-BHpgkPWf8IgffCo4-vx5C-y6SmNFDkiZiGuApRJlj6wchvka?purpose=fullsize)
+
+### B33KO should not become another Lapa.
+
+B33KO should become an AI operating environment.
+
+Lapa's proposition is that you give an assistant a task and it gets things done.
+
+B33KO's proposition should be that you give an intelligent system an objective, and it can understand the objective, organise the work, assemble the right agents and tools, execute authorised operations, verify the results, remember what happened and improve future performance.
+
+The distinction is important:
+
+* Lapa: Task-oriented personal AI assistant.
+
+* B33KO: Persistent, multi-agent, multi-tool intelligent operating system for personal and business operations.
+
+### 1\. Understanding Lapa's product
+
+![Koirametsakartta](https://images.openai.com/static-rsc-4/8wGh_W2KZ1bm-LvZRK7CDmQFfsr7BjIc6gRuS9U-gn9n6QnraEWNiu9qa1mavlqzHEF8xmhpStsHPHIijFjG_U3DKffcov1ScwIzUMTUz2wesH53FSGPLPz3OmA2_f-onVeCopeg-umuSYUdn3U_EnJpBPZDRhNBdp7zFl29lYL9lRPHScdxQVYGJOzMs-KR?purpose=fullsize)
+
+Lapa — @lapa
+
+Telegram personal AI assistant
+
+Its public Telegram description says it searches, shops, writes, reminds and runs social media. Telegram +1
+
+The 46,731 audience figure is from your screenshot; Telegram's subsequently retrieved listing displayed 41,194 monthly users.
+
+### Lapa's product strengths
+
+| Capability             | What it means                                                    |
+| ---------------------- | ---------------------------------------------------------------- |
+| Natural-language tasks | Give instructions conversationally                               |
+| Search                 | Find information and options                                     |
+| Shopping               | Help users purchase things                                       |
+| Writing                | Produce written material                                         |
+| Reminders              | Remember future activities                                       |
+| Social media           | Assist with account management                                   |
+| Bookings               | Advertised ability to arrange appointments                       |
+| Voice                  | Accept spoken instructions, as described in promotional material |
+| Files                  | Accept user-provided files                                       |
+| Confirmations          | Ask before certain consequential actions                         |
+
+A promotional example describes assigning several tasks in one message, including ordering food, arranging a haircut, moving a meeting and preparing a presentation. This illustrates its intended multi-task experience, not independently verified success for every operation. Telegram +1
+
+### What we should learn from Lapa
+
+* The user should not need to understand AI terminology.
+
+* One instruction should be able to initiate several related tasks.
+
+* The assistant should remember the conversation.
+
+* It should perform work rather than merely provide instructions.
+
+* Users should be able to communicate through text, voice and files.
+
+* Confirmation should happen naturally when an action needs permission.
+
+* The experience should feel like having an assistant, not operating software.
+
+These are product lessons worth adopting.
+
+### 2\. What B33KO should add
+
+This is a gap-analysis against the B33KO architecture and development direction previously discussed, not a fresh inspection of your current repository. Existing capabilities must be verified before classifying them as missing.
+
+| Area                    | B33KO development priority                                   | Importance |
+| ----------------------- | ------------------------------------------------------------ | ---------- |
+| Shopping and purchasing | Product discovery, comparison, carts and authorised checkout | Critical   |
+| Bookings                | Appointment discovery, availability and booking workflows    | Critical   |
+| Email                   | Inbox search, drafting, replies and follow-ups               | Critical   |
+| Social media            | Content planning, publishing and analytics                   | Critical   |
+| Reminders               | Context-aware reminders and recurring tasks                  | High       |
+| Voice                   | Speech-to-text, spoken responses and voice commands          | High       |
+| File understanding      | Read, analyse and act on documents                           | High       |
+| Browser execution       | Research and authorised website interaction                  | Critical   |
+| Calendar                | Scheduling, conflicts and rescheduling                       | High       |
+| Personal memory         | Long-term preferences and project continuity                 | Critical   |
+| Task orchestration      | Multiple actions within one request                          | Critical   |
+| Result verification     | Confirm that external operations actually succeeded          | Critical   |
+
+The biggest potential gap is not another AI model. It is reliable execution across different services.
+
+B33KO needs to know how to move from an instruction to a completed, verified outcome.
+
+### 3\. Where B33KO must go beyond Lapa
+
+![Agentic AI in 2026: From Copilots to Autonomous Enterprise Workflow Agents | Windows Forum](https://images.openai.com/static-rsc-4/Ah7xgEG6HIum7X4Xdfx4Mh4MTqpfvlzH-4Y1yJxmF_i2D6wZ2JueG17xgZ-EY81FDdqot8D1RIombLSayUUm-dxZa0Xh0REYc6AcHoXDy1upKqcMvVebj5YbHcyNMzhEACXKYbScoO-W0Nha975DJQhjE33CAtAZ2nM4fXMGshkIgfpFmrbvAEknnoilcRgQ?purpose=fullsize)
+
+![The Agent Operating System™ — every AI agent you run, one screen, one shared brain](https://images.openai.com/static-rsc-4/LiqlHR5ZGxWlvt6mPj4tm29L_nVem6iJX4bmzNIuEXmnflTOTfayOEnoVOLz9MZxsH7z0ggyKjYEP9ntNkNrH6bTkX7MnNjCPpUjAR_PytmQj21VXWYmbSUhPWI0o6t84q2UuJuO_yPCqLmuKlVkXMAmTCDeBgQ3HjDP1fFosHrYH7cTJ7osW15AD0suAfQy?purpose=fullsize)
+
+![SharedMemory — Your Agents Don't Just Remember. They Decide.](https://images.openai.com/static-rsc-4/0111iGgMq8A4NZ7Xg5PPZUYVQHbF2k0K1ghn-lBGkC71qsBzeycK1Qv3EKFw4X6x80E47HC2t9NIBZzI31uV7iQpNwiHDSWB7R-AIvAsWL48zgwsWh_ZszTG0nON_j7-wl4pFqSMsRncTK5-aSB2sAJwvwj44HWNRLrX69prexjXWNYEl8J6UIfDbPYKmJOI?purpose=fullsize)
+
+I would define eight major differentiators.
+
+### A. Universal intelligence and connectivity
+
+B33KO should not be locked into a single provider or framework.
+
+Its architecture should accommodate:
+
+* OpenAI and compatible APIs.
+
+* Google Gemini and Google AI.
+
+* Anthropic Claude.
+
+* Ollama and local models.
+
+* Hermes.
+
+* OpenClaw.
+
+* OpenCode.
+
+* MCP servers.
+
+* REST and GraphQL APIs.
+
+* OpenAPI-defined tools.
+
+* CLI and Python tools.
+
+* Browser and computer-use agents.
+
+* Custom-built agents and external services.
+
+The important innovation is a common connection and orchestration layer.
+
+A connected service should be discoverable, inspectable, permission-controlled and executable through B33KO.
+
+### B. Multi-agent intelligence
+
+Instead of one assistant attempting every job, B33KO should coordinate specialists.
+
+### B33KO CORE
+
+Central intelligence and task orchestration
+
+Research Agent
+
+Finds and verifies information
+
+Business Agent
+
+Runs business workflows
+
+Developer Agent
+
+Codes, tests and debugs
+
+Marketing Agent
+
+Plans and manages campaigns
+
+Personal Agent
+
+Calendar, email and tasks
+
+Finance Agent
+
+Analyses authorised financial data
+
+Automation Agent
+
+Connects services and workflows
+
+Security Agent
+
+Checks permissions and risks
+
+Shared memory · Tool router · Verification · Approval engine
+
+Agents should delegate work, exchange findings, challenge unreliable results and report to one central coordinator.
+
+### C. Persistent intelligence
+
+Memory should go beyond remembering that a user likes short emails.
+
+B33KO should maintain:
+
+* Personal preferences.
+
+* Business profiles.
+
+* Projects.
+
+* Contacts and relationships.
+
+* Historical decisions.
+
+* Ongoing objectives.
+
+* Workflows.
+
+* Previous task results.
+
+* Lessons from failures.
+
+* Important deadlines.
+
+It should distinguish facts, assumptions, temporary context and outdated information.
+
+It should also know when to retrieve memory and when not to use it.
+
+### D. Proactive assistance
+
+Lapa's advertised model is largely task-oriented.
+
+B33KO should also be capable of identifying opportunities and problems before being asked.
+
+Examples:
+
+* Detect a missed deadline.
+
+* Notice a failed scheduled job.
+
+* Identify an overdue customer follow-up.
+
+* Flag an unusual analytics change.
+
+* Identify an unanswered important email.
+
+* Remind a user of a pending approval.
+
+* Recommend a next step based on an ongoing project.
+
+Proactive actions should respect user-defined notification and permission policies.
+
+### E. Real-world business operations
+
+B33KO should become capable of coordinating entire business processes.
+
+For example:
+
+A business owner asks:
+
+"Find potential wholesale customers, prepare an outreach campaign and organise follow-ups."
+
+B33KO could:
+
+* Research prospective businesses.
+
+* Verify public contact information.
+
+* Organise the leads.
+
+* Segment the customer list.
+
+* Draft tailored outreach.
+
+* Prepare an email or messaging campaign.
+
+* Request approval.
+
+* Execute approved communications.
+
+* Track responses.
+
+* Schedule follow-ups.
+
+* Produce a performance report.
+
+That is a complete business workflow, not merely a generated message.
+
+### F. Autonomous development environment
+
+B33KO should be able to work with software projects.
+
+Its developer capabilities should include:
+
+* Repository discovery.
+
+* Code understanding.
+
+* Architecture analysis.
+
+* Bug investigation.
+
+* Code generation.
+
+* Test creation.
+
+* Test execution.
+
+* Dependency management.
+
+* Git operations.
+
+* Pull request preparation.
+
+* CI/CD monitoring.
+
+* Deployment preparation.
+
+* Rollback planning.
+
+Destructive or production-changing operations must have explicit permission and appropriate safeguards.
+
+### G. Self-evaluation and improvement
+
+B33KO should learn operationally from its performance.
+
+It should measure:
+
+* Task completion rate.
+
+* Tool success rate.
+
+* Agent reliability.
+
+* Failed workflows.
+
+* Average execution time.
+
+* Retry frequency.
+
+* Cost per task.
+
+* User corrections.
+
+* Verification failures.
+
+It should use this information to recommend improvements, not silently rewrite its own security controls or production architecture.
+
+### H. One assistant, multiple environments
+
+Telegram should remain a first-class interaction channel.
+
+But the architecture should eventually support:
+
+* Telegram.
+
+* Web dashboard.
+
+* Mobile interface.
+
+* Desktop application.
+
+* API access.
+
+* Developer integrations.
+
+* Voice interface.
+
+All should access the same authorised identity, workspace, memory and task history.
+
+### 4\. The architecture B33KO should ultimately have
+
+This is the proposed long-term architecture, not a claim about the existing implementation.
+
+### B33KO — Unified architecture
+
+### B33KO EXPERIENCE LAYER
+
+Telegram · Dashboard · Desktop · Mobile · API · Voice
+
+CENTRAL INTELLIGENCE
+
+Intent understanding · Planning · Context · Task decomposition
+
+Agent orchestration
+
+Specialists, delegation, collaboration
+
+Universal tool router
+
+MCP, APIs, CLI, browser, agents
+
+Persistent memory
+
+Knowledge, history, preferences
+
+Workflow engine
+
+Automation, scheduling, triggers
+
+EXECUTION & CONTROL
+
+Permissions · Approvals · Sandbox · Job queue · Verification
+
+CONNECTED ECOSYSTEM
+
+OpenAI
+
+Gemini
+
+Claude
+
+Ollama
+
+Hermes
+
+OpenClaw
+
+OpenCode
+
+MCP
+
+GitHub
+
+Google
+
+Microsoft
+
+Custom APIs
+
+### VERIFIED OUTCOMES
+
+Results · Evidence · Audit trail · Learning
+
+The key architectural principle is that agents, models and tools should be replaceable without rebuilding the entire platform.
+
+### 5\. The features that could make B33KO exceptional
+
+These are the additional capabilities I would prioritise beyond Lapa's advertised assistant experience.
+
+| Advanced capability             | What B33KO could do                                               |
+| ------------------------------- | ----------------------------------------------------------------- |
+| Personal Chief of Staff         | Coordinate personal and professional priorities                   |
+| Business Operating Intelligence | Understand business operations and objectives                     |
+| Research Intelligence           | Continuously research approved topics                             |
+| Digital Workforce               | Coordinate teams of specialised AI agents                         |
+| Universal Agent Gateway         | Connect external agents and tool ecosystems                       |
+| Workflow Intelligence           | Build complex workflows from natural language                     |
+| Knowledge Graph                 | Understand relationships between people, projects and information |
+| Autonomous Project Management   | Track objectives, blockers, milestones and deliverables           |
+| Development Command Centre      | Understand and manage software projects                           |
+| Decision Intelligence           | Compare options and explain recommendations                       |
+| Operational Analytics           | Measure performance across the system                             |
+| Self-healing Workflows          | Detect failures and attempt safe recovery                         |
+
+### A particularly important idea: Business Intelligence Memory
+
+B33KO should not simply remember conversations.
+
+It should understand the user's actual working environment.
+
+For example, a user could say:
+
+"How is my business doing?"
+
+B33KO should be capable of combining authorised information from:
+
+* Sales.
+
+* Expenses.
+
+* Customer records.
+
+* Marketing campaigns.
+
+* Inventory.
+
+* Projects.
+
+* Communications.
+
+* Business objectives.
+
+It should then produce an evidence-based overview, identify problems and recommend actions.
+
+That is a much more powerful product than an ordinary chatbot.
+
+### 6\. The maturity roadmap
+
+I would organise B33KO's evolution into five levels.
+
+* Level 1 — Conversational Assistant
+
+    * Understand instructions.
+
+    * Answer questions.
+
+    * Handle files and voice.
+
+    * Remember relevant context.
+
+    * Manage conversations.
+
+    Foundation
+
+* Level 2 — Action-taking Assistant
+
+    * Search.
+
+    * Shop.
+
+    * Book.
+
+    * Write.
+
+    * Manage email.
+
+    * Manage social media.
+
+    * Execute approved tasks.
+
+    This is the core experience Lapa advertises.
+
+* Level 3 — Connected AI Platform
+
+    * MCP ecosystem.
+
+    * External agent connections.
+
+    * Multiple model providers.
+
+    * Universal tool router.
+
+    * Workflow automation.
+
+    * Shared memory.
+
+* Level 4 — Intelligent Digital Workforce
+
+    * Multiple specialist agents.
+
+    * Business operations.
+
+    * Software development.
+
+    * Proactive assistance.
+
+    * Complex project execution.
+
+    * Cross-platform coordination.
+
+* Level 5 — Adaptive AI Operating Environment
+
+    * Long-term organisational intelligence.
+
+    * Self-evaluation.
+
+    * Continuous workflow optimisation.
+
+    * Cross-agent collaboration.
+
+    * Predictive operational insights.
+
+    * Verified autonomous execution within defined permissions.
+
+    Ultimate ambition
+
+### 7\. What must never be sacrificed
+
+A more powerful B33KO must also be more trustworthy.
+
+Important design principles:
+
+* No unrestricted access just because a tool is connected.
+
+* No fabricated task completion.
+
+* No silent purchases, publishing or external communications.
+
+* No agents bypassing approval requirements.
+
+* No uncontrolled self-modification.
+
+B33KO should eventually be able to do what Lapa advertises, connect to practically any compatible AI or tool ecosystem, operate specialised digital teams, manage complex projects, run business workflows, develop software and maintain long-term operational intelligence.
+
+The real differentiator should be this:
+
+Lapa helps someone get things done. B33KO should help someone run, build and grow an entire digital operation.
+
+One final distinction: the B33KO development notes I have indicate a Telegram-first pilot, local Ollama model, CSV-based analytics imports and a gated email integration. Those are useful starting foundations, but they do not yet demonstrate the full vision above. The current repository needs to be audited before assigning exact completion statuses.
+
+15
+
+15

@@ -1,0 +1,90 @@
+B33KO build handoff
+Current state
+Handoff of the latest available B33KO work as of 18 December 2026. The dashboard
+and Python suite are separate creations. They have not been verified as a complete,
+integrated production system.
+
+
+  No complete, verified combined source archive is currently available. Do not treat
+  mock tests or sample UI as live integration.
+
+
+
+Dashboard
+Creation: b33ko dashboard. The selected dashboard is a Vite + React project; its latest
+recorded build passed. The app snapshot reports no preview. Deployment request
+deploy:1 is awaiting confirmation and may not contain the latest changes.
+
+The requested interface includes Home, Queue and Catalog, Telegram entry points, and
+a dashboard for agent functionality. A passing frontend build does not establish that
+these controls connect to a working Python backend.
+
+Source export: an archive-generation script was added, but a downloadable archive and
+its contents could not be verified. The dashboard author did not provide a verified run
+command or export location when asked.
+
+
+Python suite
+Creation: b33ko x Hark Open suite. Its report describes SQLite projects and memory,
+bounded queue and cron execution, approval checks, credential handling and provider
+routing. The retained snapshot is incomplete, so those features cannot all be
+independently rebuilt from the files available here.
+
+Recorded verification: python build.py --backend ran python -m unittest
+discover -s tests in hark-open; the report records 151 passed, zero failures, errors
+or skips. Separate headless Chromium checks were reported. These are historical build
+results, not tests rerun for this handoff.
+
+No HTTP server or resident scheduler was verified. The reported HTTP-record mode
+processed stdin transcripts, and localhost status requests were refused. The existing
+suite is for local evaluation, not production.
+
+
+
+                                                 1
+For the complete suite, its README documents Python 3.11+ and the commands below.
+They cannot be verified against the incomplete retained snapshot.
+
+
+  python -m pip install -r requirements.txt
+  python hark.py --provider mock
+  python hark.py --web --enhanced
+  python hark.py --web --enhanced --pick
+
+
+
+
+Assets and integrations
+The suite report says the supplied identity
+sheet matched the requested 941959.png SHA-256:
+c08a3af88dbbb4f234099c2d8c310a2322b08ae6baed58c8ac0c118e09dd4cc8. It
+records all three supplied PNGs as preserved byte for byte. Keep the original files intact.
+
+The requested Telegram handle is @b33ko_bot. Bot operation and external services
+must be verified separately; do not put tokens or API keys in the source, handoff or logs.
+
+The suite author reports only the mock provider passed its clock handshake. Local
+model endpoints did not respond; OpenRouter, Groq, Gemini and Cloudflare were
+unconfigured. External integrations were fixture-tested or unverified, not proven live.
+
+
+Missing files and next steps
+ 1. Recover the complete latest dashboard source tree and its asset files; verify the
+    export can be downloaded and built.
+2. Recover the complete suite source, including the CLI entry point, requirements,
+    tests and missing modules. Neither reported suite archive is available in the retained
+    snapshot.
+3. Integrate the real frontend and backend, establish authenticated localhost HTTP
+    and a persistent scheduler, and verify end-to-end requests, approval denial, job
+    execution and restart recovery.
+4. Rerun unit, integration and security tests; test configured providers and Telegram
+    separately, and document mock versus live results. Do not claim production
+    readiness without evidence.
+5. Produce and verify a single downloadable source archive, excluding credentials.
+    Only then hand it to the next builder or upload it to a repository.
+
+
+
+
+                                              2
+

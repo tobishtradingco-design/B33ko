@@ -1,0 +1,732 @@
+B33KO — COMPREHENSIVE KNOWLEDGE ACQUISITION, INTEGRATION & CONTINUOUS GITHUB DEVELOPMENT DIRECTIVE
+
+PRIMARY OBJECTIVE
+
+Build a complete, permanent and continuously evolving knowledge infrastructure inside B33KO.
+
+You must take everything you have already discovered, researched, analysed, learned, documented or identified during this project and turn it into organised, usable, searchable and reusable system knowledge.
+
+Do not leave valuable discoveries scattered across conversations, temporary agent memory, research notes, terminal outputs, downloaded documents, uncommitted files or disconnected repositories.
+
+Convert existing knowledge into an integrated intelligence resource that B33KO and its authorised specialist agents can access, understand, retrieve and use when performing tasks.
+
+At the same time, establish GitHub as the central version-controlled source repository for the ongoing B33KO development project.
+
+This is a continuous requirement, not a one-time task.
+
+---
+
+1. DISCOVER AND COLLECT EVERYTHING ALREADY AVAILABLE
+
+Begin by inspecting all existing project knowledge and materials.
+
+Collect and review:
+
+- Previous research.
+- Technical documentation.
+- Architecture discoveries.
+- System specifications.
+- Existing implementation plans.
+- Agent definitions.
+- Agent capabilities.
+- Tool discoveries.
+- MCP documentation.
+- API documentation.
+- Model provider documentation.
+- Software development knowledge.
+- Cybersecurity knowledge.
+- Security procedures.
+- Machine-learning research.
+- AI and agent orchestration research.
+- Workflow documentation.
+- Integration specifications.
+- Database structures.
+- Existing code and implementation notes.
+- Testing procedures.
+- Troubleshooting records.
+- Lessons from previous failures.
+- Verified solutions.
+- User requirements.
+- Project decisions.
+- Existing skills.
+- Supplied files and reference materials.
+- Relevant information discovered through previous tool usage.
+
+Inspect all accessible project directories, repositories, documentation, knowledge stores and existing agent resources.
+
+Do not assume that information is missing simply because it is not visible in the current conversation.
+
+Where information is inaccessible, record the limitation rather than inventing it.
+
+---
+
+2. BUILD THE B33KO MASTER KNOWLEDGE BASE
+
+Create or extend the existing knowledge infrastructure.
+
+Do not create a duplicate knowledge system if a suitable one already exists.
+
+Organise information into structured categories:
+
+A. Core B33KO knowledge
+
+- Product vision.
+- System objectives.
+- Architecture.
+- Design requirements.
+- Technical decisions.
+- Development roadmap.
+- Project history.
+- Implementation status.
+
+B. Artificial intelligence
+
+- AI architectures.
+- Language models.
+- Model capabilities.
+- Model selection.
+- Model routing.
+- Agent frameworks.
+- Multi-agent orchestration.
+- Context management.
+- Prompt engineering.
+- Evaluation systems.
+
+C. Agent workforce
+
+- Agent roles.
+- Agent responsibilities.
+- Agent communication.
+- Delegation.
+- Collaboration.
+- Permissions.
+- Tools.
+- Skills.
+- Performance.
+- Agent lifecycle.
+
+D. Cybersecurity
+
+- Defensive security.
+- Threat intelligence.
+- Vulnerability management.
+- Application security.
+- Network security.
+- Authentication.
+- Authorisation.
+- Incident response.
+- Digital forensics.
+- Security monitoring.
+- Secure development.
+- Recovery procedures.
+
+E. Software and application development
+
+- Software architecture.
+- Programming languages.
+- Frameworks.
+- Backend development.
+- Frontend development.
+- Database engineering.
+- APIs.
+- Testing.
+- Debugging.
+- DevOps.
+- CI/CD.
+- Infrastructure.
+- Deployment.
+- Maintenance.
+
+F. Machine learning and continuous improvement
+
+- Machine-learning techniques.
+- Model evaluation.
+- Training approaches.
+- Fine-tuning.
+- Retrieval systems.
+- Feedback systems.
+- Performance optimisation.
+- Adaptive model routing.
+- Learning evaluation.
+- Safe model adaptation.
+
+G. Tools and integrations
+
+- MCP servers.
+- APIs.
+- Browsers.
+- Computer-use systems.
+- Coding tools.
+- Development environments.
+- Databases.
+- Cloud services.
+- Automation platforms.
+- External agents.
+- Communication services.
+
+H. Business intelligence
+
+- Business operations.
+- Marketing.
+- SEO.
+- Advertising.
+- Social media.
+- Sales.
+- Analytics.
+- CRM.
+- Reporting.
+- Project management.
+- Customer operations.
+
+I. Research and knowledge acquisition
+
+- Research methods.
+- Source evaluation.
+- Technical discovery.
+- Documentation analysis.
+- Information extraction.
+- Knowledge verification.
+- Research citations.
+- Knowledge maintenance.
+
+J. Operations and reliability
+
+- System monitoring.
+- Logging.
+- Performance.
+- Resource management.
+- Error handling.
+- Backups.
+- Recovery.
+- Scheduling.
+- Workflow execution.
+- Audit trails.
+
+---
+
+3. TURN DISCOVERED KNOWLEDGE INTO FUNCTIONAL CAPABILITIES
+
+Do not simply store documents.
+
+B33KO must be able to apply what it knows.
+
+For every relevant discovery:
+
+1. Understand the information.
+2. Identify its relevance.
+3. Verify its source and reliability.
+4. Extract useful concepts.
+5. Identify practical applications.
+6. Identify dependencies.
+7. Determine which agents need the knowledge.
+8. Convert applicable procedures into reusable skills.
+9. Integrate appropriate capabilities into the existing architecture.
+10. Test the implementation.
+11. Document the outcome.
+
+Knowledge should be connected to actual system capabilities.
+
+For example:
+
+- Research about cybersecurity should improve the security agents.
+- Research about software architecture should improve development agents.
+- Documentation about MCP should improve tool connectivity.
+- Research about AI models should improve model selection.
+- Machine-learning research should inform suitable learning implementations.
+- Workflow discoveries should become reusable automation capabilities.
+
+Never assume that reading documentation means a capability has been implemented.
+
+Maintain a distinction between:
+
+- DISCOVERED.
+- DOCUMENTED.
+- UNDERSTOOD.
+- IMPLEMENTED.
+- TESTED.
+- VERIFIED.
+- OPERATIONAL.
+
+---
+
+4. CREATE A SHARED INTELLIGENCE RESOURCE FOR ALL AGENTS
+
+The knowledge base must serve the entire B33KO workforce.
+
+Build or extend a shared knowledge retrieval system.
+
+All authorised agents should be able to retrieve relevant knowledge according to their responsibilities and permissions.
+
+Implement:
+
+- Semantic search.
+- Keyword search.
+- Metadata filtering.
+- Document retrieval.
+- Knowledge relationships.
+- Source references.
+- Version history.
+- Relevance ranking.
+- Context retrieval.
+- Duplicate detection.
+- Knowledge update mechanisms.
+
+Use suitable retrieval technologies such as embeddings, vector search, hybrid search or graph-based relationships where justified by the existing architecture.
+
+The central intelligence must be able to retrieve relevant knowledge before assigning complex tasks.
+
+Agents should contribute verified discoveries back to the shared knowledge base.
+
+Prevent unauthorised access between users, projects and confidential business contexts.
+
+---
+
+5. KNOWLEDGE VALIDATION AND QUALITY CONTROL
+
+Do not fill the knowledge base with unverified or duplicated information.
+
+For every important knowledge item, preserve:
+
+- Title.
+- Category.
+- Description.
+- Original source.
+- Source URL or document reference where available.
+- Discovery date.
+- Last verification date.
+- Reliability assessment.
+- Relevant agents.
+- Related skills.
+- Dependencies.
+- Implementation status.
+- Version.
+- Review history.
+
+Distinguish facts from opinions, assumptions, estimates and experimental findings.
+
+When information becomes outdated:
+
+1. Identify the affected knowledge.
+2. Recheck the source.
+3. Update the information.
+4. Preserve relevant historical context.
+5. Record what changed.
+6. Notify affected agents or workflows where necessary.
+
+Never silently replace important technical decisions or historical records.
+
+---
+
+6. CONNECT KNOWLEDGE TO MEMORY AND CONTINUOUS LEARNING
+
+Integrate the knowledge base with B33KO's existing memory and learning infrastructure.
+
+The knowledge base stores reusable information and documented knowledge.
+
+Memory preserves relevant user context, project history, decisions and operational experience.
+
+Skills represent repeatable capabilities that have been implemented and validated.
+
+Keep these concepts connected but distinct.
+
+As B33KO works, it should:
+
+- Remember relevant project decisions.
+- Retrieve previous solutions.
+- Learn from successful workflows.
+- Analyse failed operations.
+- Incorporate user corrections.
+- Identify reusable patterns.
+- Improve existing skills.
+- Discover missing capabilities.
+- Recommend knowledge updates.
+- Improve future task execution.
+
+When a task produces a valuable lesson, record it in the appropriate knowledge or memory resource.
+
+Do not automatically convert every conversation or tool output into permanent knowledge.
+
+Use relevance, quality, permissions and validation.
+
+---
+
+7. BUILD AND MAINTAIN THE SKILL LIBRARY
+
+Every specialist agent must have access to an organised skill library.
+
+A skill must include:
+
+- Name.
+- Description.
+- Purpose.
+- Instructions.
+- Required tools.
+- Dependencies.
+- Input schema.
+- Output schema.
+- Permissions.
+- Execution procedure.
+- Validation criteria.
+- Test cases.
+- Version.
+- Known limitations.
+
+When an agent discovers a repeatable and useful procedure:
+
+1. Document it.
+2. Identify its dependencies.
+3. Implement it where appropriate.
+4. Create tests.
+5. Validate the results.
+6. Register it in the skill library.
+7. Make it discoverable to authorised agents.
+8. Continue improving it.
+
+Do not register an untested capability as verified.
+
+Prevent duplicate and conflicting skills.
+
+---
+
+8. GITHUB — CENTRAL SOURCE CONTROL AND DEVELOPMENT BACKUP
+
+GitHub must become the permanent version-controlled home of the B33KO development project.
+
+Inspect the existing Git repository and authorised remote before changing anything.
+
+If an existing repository is already configured, use it.
+
+Do not create a replacement repository unnecessarily.
+
+If no appropriate repository exists, prepare one and obtain the required authorisation before publishing it.
+
+Repository organisation
+
+Organise the repository around the actual architecture.
+
+Where appropriate, maintain directories for:
+
+- Core application.
+- Backend.
+- Frontend.
+- Agent definitions.
+- Agent services.
+- Knowledge infrastructure.
+- Memory.
+- Skills.
+- Machine learning.
+- Cybersecurity.
+- Software development.
+- Tool integrations.
+- MCP configurations.
+- Workflows.
+- Database migrations.
+- Tests.
+- Documentation.
+- Architecture.
+- Deployment.
+- Infrastructure.
+- Configuration templates.
+- Project records.
+
+Preserve the existing directory structure wherever practical.
+
+Do not reorganise the entire repository without a clear technical reason.
+
+Continuous commits
+
+Commit continuously as the project is built.
+
+Do not wait until the entire development project is complete.
+
+After every meaningful, tested and coherent implementation unit:
+
+1. Review the changed files.
+2. Check for unrelated modifications.
+3. Run relevant tests.
+4. Check for secrets and sensitive information.
+5. Review the changes.
+6. Create a descriptive commit.
+7. Push to the authorised GitHub remote when appropriate.
+8. Verify that the remote contains the intended commit.
+9. Update the implementation ledger.
+
+Use clear commit messages describing the actual changes.
+
+Example:
+
+- "feat(agents): implement specialist agent registry"
+- "feat(knowledge): add shared knowledge retrieval"
+- "feat(security): implement defensive event monitoring"
+- "fix(memory): resolve context retrieval issue"
+- "test(workflows): add execution recovery tests"
+- "docs(architecture): update system architecture"
+
+Never create meaningless commits simply to increase commit frequency.
+
+Commit coherent progress.
+
+Branch management
+
+Use an appropriate branch strategy.
+
+- Keep the main branch stable.
+- Develop significant features in dedicated branches.
+- Use feature branches where appropriate.
+- Merge only after relevant checks.
+- Preserve recoverable checkpoints.
+- Maintain clear version history.
+- Resolve conflicts carefully.
+- Do not overwrite other contributors' work.
+
+What must be version-controlled
+
+Where appropriate, include:
+
+- Application source code.
+- Agent definitions.
+- Skill definitions.
+- Knowledge schemas.
+- Non-sensitive documentation.
+- Technical specifications.
+- Architecture diagrams.
+- Tests.
+- Database migration files.
+- Workflow definitions.
+- Configuration templates.
+- Deployment instructions.
+- Development scripts.
+- Implementation records.
+- Changelogs.
+- Release notes.
+
+What must never be committed
+
+Never commit:
+
+- API keys.
+- Passwords.
+- Authentication tokens.
+- Private SSH keys.
+- Private certificates.
+- Session cookies.
+- Production secrets.
+- Sensitive personal information.
+- Private customer records.
+- Unredacted security evidence containing confidential information.
+- Local databases containing sensitive information.
+
+Use secure environment variables, secret management and appropriate ".gitignore" rules.
+
+Review the repository for accidentally exposed secrets and take appropriate remediation if discovered.
+
+---
+
+9. CONTINUOUS DOCUMENTATION
+
+Documentation must evolve alongside the implementation.
+
+Maintain the following records:
+
+MASTER README
+
+Explains B33KO, its purpose, setup and main capabilities.
+
+SYSTEM ARCHITECTURE
+
+Documents the actual system architecture and component relationships.
+
+KNOWLEDGE INDEX
+
+Lists the knowledge categories, repositories and retrieval methods.
+
+AGENT DIRECTORY
+
+Documents every agent, role, responsibilities, tools and permissions.
+
+SKILL REGISTRY
+
+Lists implemented and validated reusable skills.
+
+INTEGRATION REGISTRY
+
+Documents connected services, tools, MCP servers and APIs.
+
+DEVELOPMENT ROADMAP
+
+Tracks planned, active, blocked and completed work.
+
+IMPLEMENTATION LEDGER
+
+Records what has been built, changed, tested and verified.
+
+CHANGELOG
+
+Records significant changes across development.
+
+SECURITY DOCUMENTATION
+
+Documents defensive architecture, permissions, monitoring and incident response.
+
+TESTING DOCUMENTATION
+
+Records test coverage, results, failures and acceptance criteria.
+
+KNOWN LIMITATIONS
+
+Records unfinished features, missing dependencies, unresolved risks and technical debt.
+
+Update documentation whenever implementation changes make it inaccurate.
+
+---
+
+10. CONTINUOUS DEVELOPMENT AND GITHUB SYNCHRONISATION
+
+Establish a permanent development operating loop:
+
+DISCOVER → RESEARCH → VALIDATE → ORGANISE → INTEGRATE → IMPLEMENT → TEST → DOCUMENT → COMMIT → PUSH → VERIFY → CONTINUE.
+
+This process must continue throughout B33KO's development.
+
+At the beginning of every development session:
+
+1. Inspect repository status.
+2. Synchronise with the authorised remote where safe.
+3. Review recent commits.
+4. Read the implementation ledger.
+5. Identify unfinished work.
+6. Review relevant project knowledge.
+7. Resume from the latest verified state.
+
+During development:
+
+- Record meaningful discoveries.
+- Integrate relevant knowledge.
+- Implement incrementally.
+- Test changes.
+- Update documentation.
+- Commit coherent progress.
+- Push regularly.
+- Verify synchronisation.
+
+At the end of each development session:
+
+- Record completed work.
+- Record incomplete work.
+- Record blockers.
+- Record test results.
+- Record the latest commit identifier.
+- Record whether the remote push succeeded.
+- Identify the next development task.
+
+Do not claim that work has been backed up to GitHub unless the push has actually succeeded.
+
+---
+
+11. PROTECT EXISTING WORK AND PROJECT INTEGRITY
+
+Before every major operation:
+
+- Inspect Git status.
+- Identify modified and untracked files.
+- Identify pre-existing user changes.
+- Protect valuable work.
+- Create appropriate checkpoints.
+- Avoid destructive operations.
+
+Never blindly run:
+
+- Destructive Git resets.
+- Forced pushes.
+- Unreviewed branch replacement.
+- Destructive database migrations.
+- Recursive deletion.
+- Uncontrolled dependency upgrades.
+- Production configuration replacements.
+
+If a merge conflict occurs, preserve both sides of the work where possible and resolve it deliberately.
+
+If an operation could destroy data or affect production, stop and obtain the required approval.
+
+Maintain backups separately from GitHub where sensitive operational data or recoverable application state is involved. GitHub source control is not a substitute for database and production-data backups.
+
+---
+
+12. MAKE THE KNOWLEDGE BASE OPERATIONAL
+
+The final objective is not to create a library of documents that nobody uses.
+
+B33KO's central intelligence and specialist agents must actively use the knowledge base during execution.
+
+For every substantial task:
+
+1. Search relevant existing knowledge.
+2. Identify previously implemented skills.
+3. Check for existing solutions.
+4. Reuse suitable capabilities.
+5. Identify missing information.
+6. Research where necessary.
+7. Execute using authorised tools.
+8. Verify the outcome.
+9. Document new knowledge.
+10. Improve reusable skills.
+11. Commit implementation and documentation changes.
+
+The system must become progressively more capable through verified knowledge, reusable skills, improved workflows and accumulated project experience.
+
+---
+
+13. REQUIRED FIRST EXECUTION
+
+Begin immediately with a complete knowledge and repository audit.
+
+Do not start by creating another replacement system.
+
+Produce:
+
+1. An inventory of all discovered knowledge.
+2. An inventory of existing documentation.
+3. An inventory of existing agent and skill definitions.
+4. An inventory of existing code and services.
+5. An assessment of the existing knowledge and memory architecture.
+6. An assessment of GitHub repository status and remote configuration.
+7. A list of valuable knowledge not yet integrated.
+8. A list of missing capabilities.
+9. A knowledge integration plan.
+10. A GitHub development and commit plan.
+
+Then begin integrating the existing discoveries into the appropriate B33KO components.
+
+Create the necessary documentation and knowledge structures.
+
+Run tests.
+
+Commit the first coherent set of changes.
+
+Push to the authorised GitHub repository and verify the result.
+
+Continue working through the remaining tasks incrementally.
+
+---
+
+FINAL OPERATING REQUIREMENT
+
+B33KO must never repeatedly rediscover information it already knows without first checking its existing knowledge.
+
+It must never leave valuable discoveries trapped in temporary sessions.
+
+It must never allow development progress to exist only in an uncommitted local working directory.
+
+It must continuously convert discoveries into usable knowledge, knowledge into capabilities, capabilities into verified skills, and completed development into version-controlled project history.
+
+One central intelligence. One shared knowledge ecosystem. One continuously evolving digital workforce. One properly maintained development history.
+
+B33KO must learn, build, document, test, commit, push and improve continuously.
+
+Every meaningful development milestone must be preserved in GitHub.
+
+Never sacrifice existing working functionality for unnecessary rebuilding.
+
+Never claim knowledge, implementation, testing or backup that has not actually been verified.
+
+B33KO — BUSY AS A BEE.

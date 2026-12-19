@@ -1,0 +1,997 @@
+
+B33KO / Hark Open Exhaustive Build & Audit Report
+B33KO / Hark Open Exhaustive Build & Vetted Report
+Source & Verification Boundary:
+ Derived from the three attached reference PDFs (
+b33ko-hark-exhaustive-build-prompt.pdf
+, 
+b33ko-hark-exhaustive-reference.pdf
+, and 
+b33ko-skills-and-tools.pdf
+) and the local extension build. The archive 
+b33ko-hark-suite.zip
+ was not present in the session's uploaded files. All 29 unit/mock tests ran and passed (exit code 0). Live external services (Telegram bot polling, Stripe API, Slack/SMS webhooks, Google OAuth, Ollama daemon, and public internet endpoints) were not executed live in this offline sandbox.
+Summary & Counts
+Gap Audit (G1..G37)
+Catalog (103) & Plugins (20)
+Test Output (29 Passed)
+Plan, README & Manifest
+Reconciled Inventories & Counts
+Dimension
+Reconciled Count
+Notes
+Baseline Built-In Tools
+24 tools (7 groups)
+assistant
+, 
+comms
+, 
+web
+, 
+coding
+, 
+docs
+, 
+design
+, 
+workflows
+; only 
+send_email
+ needs approval by default.
+Extended & P3 Tools
++5 core / +1 gated
+github_read
+, 
+skydive_inspect
+, 
+cron_add
+, 
+queue_add
+, 
+stripe_order
+; plus 
+generate_image_asset
+ when 
+HARK_ENABLE_IMAGE_GEN=1
+.
+Plugin Templates
+20 connectors
+10 MCP servers and 10 HTTP endpoints in 
+plugins/examples.json
+; disabled unless endpoint env var is set.
+Skill Catalog
+103 skills / 17 categories
+In v1.0
+: 6, 
+Record only
+: 11, 
+Blueprint
+: 86; external 131-skill / 21-category expectation is not in source files.
+Skills PDF Reconciliation
+48 vs. 47 count wording
+Reconciled as 18 full reproduced, 30 indexed, and 8 session-only skills without readable 
+SKILL.md
+ on disk.
+Honesty & Safety Rules:
+ Default-deny approvals on irreversible actions; no approvals in nested or unattended job runs; remote MCP/HTTP servers cannot waive operator approval requirements; workspace path confinement; SSRF guard with redirect re-checking; bearer token auth on 
+/api/*
+; localhost default bind.
+Gap Audit (G1..G37)
+ID
+Source
+Requirement
+Status
+Evidence & Notes
+G1
+Beast guide
+Persistent memory, auto-injected
+Built
+`agent/memory.py` + `agent/core.py` (`_system()`); verified in `tests/test_agent.py` & `tests/test_web.py`.
+G2
+Beast guide
+Projects: long-running threads
+Built (Local/Mock Tested)
+`agent/projects.py` SQLite persistence across restarts; CLI, `/project <name>` in Telegram, and `/api/projects` in `agent/web.py`; tested in `tests/test_extensions_p1_p3.py`.
+G3
+Beast guide
+Scheduled / proactive tasks (APScheduler)
+Built (Local/Mock Tested)
+`agent/job_runner.py` background worker + `agent/scheduler.py` + `cron_add`/`queue_add`; default-deny approvals when no interactive channel exists; live external services not run.
+G4
+Beast guide
+Panels / Action Buttons
+Built (Local/Mock Tested)
+Dashboard approval cards + Telegram inline Approve/Deny (`callback_query`) in `agent/telegram_bot.py`; live Telegram API not polled.
+G5
+Beast guide
+Personal assistant: email, calendar
+Built (Config/Local Tested)
+SMTP/IMAP and local ICS calendar in `agent/tools/comms.py`; live SMTP/IMAP servers not tested.
+G6
+Beast guide
+Personal assistant: ordering
+Built (Flag-Gated / Mock Tested)
+`stripe_order` tool in `agent/tools/commerce.py` (`HARK_ENABLE_PAYMENTS=1`), mandatory approval showing amount and payee; live Stripe not called.
+G7
+Beast guide
+Roadmap: payments (Stripe + approval gate)
+Built (Flag-Gated / Mock Tested)
+Flag-gated Stripe adapter with approval gate; blocked on live Stripe API keys/merchant decision for live verification.
+G8
+Beast guide
+Roadmap: Slack / SMS channels
+Built (Flag-Gated / Mock Tested)
+`agent/channels_p3.py` (`HARK_ENABLE_CHANNELS=1`) reusing allow-list & approval flow; live Slack/SMS not tested.
+G9
+Beast guide
+Roadmap: Google Calendar and Gmail OAuth, two-way
+Built (Flag-Gated / Mock Tested)
+`agent/google_oauth.py` (`HARK_ENABLE_GOOGLE_OAUTH=1`) two-way sync/draft/event helpers with mock transport; live OAuth not tested.
+G10
+Beast guide
+Roadmap: image generation for the design subagent
+Built (Optional/Local Tested)
+`generate_image_asset` in `agent/tools/design.py` (`HARK_ENABLE_IMAGE_GEN=1`) with Pillow/SVG fallback; external image APIs not called.
+G11
+Beast guide
+Roadmap: vector memory instead of keyword SQLite
+Built (Local Tested)
+`VectorMemory` in `agent/vector_memory.py` with local deterministic/provider embeddings and SQLite keyword fallback.
+G12
+Beast guide
+Coding agent, docs/sheets/decks, web app builder, subagents, arena, SVG, landing pages, specialties
+Built
+24 baseline tools across 7 groups + subagents + arena + specialties; tested in `tests/test_agent.py`.
+G13
+URL-fix file
+Never refuse URLs; fetch in code
+Built
+`agent/urlreader.py` + `agent/tools/netsafe.py` SSRF guard and untrusted framing; live external internet blocked in sandbox.
+G14
+URL-fix file
+Tools github_read, cron_add, queue_add, skydive_inspect
+Built (Local/Mock Tested)
+Added in `agent/tools/ext_tools.py` with SSRF guard (`github_read`) and Skydive plugin check (`skydive_inspect`); tested with mocks/unit tests.
+G15
+URL-fix file
+Read long messages and files fully: chunk, summarize recursively, never silently truncate
+Built (Local Tested)
+`agent/long_input.py` (2000-char chunks, recursive summary, explicit cut disclosure); tested in `tests/test_extensions_p1_p3.py`.
+G16
+URL-fix file
+Queue long jobs, reply 'queued', send the result when done
+Built (Local/Mock Tested)
+`queue_add` returns `"queued"` and background runner executes & records completion results; tested in `tests/test_extensions_p1_p3.py`.
+G17
+URL-fix file
+Plain ASCII output mode
+Built
+`to_ascii` and `HARK_PLAIN_ASCII=1` in `agent/urlreader.py` & `agent/core.py`, plus UI toggle in `b33ko-site/app.html`.
+G18
+URL-fix file / Lapa page
+Provider fallback chain (Ollama, then Groq / Gemini / Cloudflare)
+Built (Local/Mock Tested)
+`FallbackLLM` in `agent/llm_chain.py` reading ordered providers from env, falling through on error/timeout, and reporting responder.
+G19
+URL-fix file
+Cloudflare Worker (TypeScript) gateway
+Built (Scaffold / Not Live-Deployed)
+TypeScript gateway port in `cloudflare-worker-gateway/src/worker.ts` with bearer token check & safe defaults; not deployed to Cloudflare Workers.
+G20
+Plugin spec
+Manifest plugins, MCP + HTTP, approval gate, env-only secrets
+Built
+`agent/plugins.py` + `plugins/examples.json` (20 connectors); tested against local mock servers.
+G21
+Plugin spec
+Real MCP protocol: initialize, protocol version, session id, initialized notification
+Built (Mock Tested)
+`McpSessionClient` in `agent/plugins.py` performs `initialize`, `MCP-Protocol-Version`, `Mcp-Session-Id`, `notifications/initialized`, `tools/list`, `tools/call`; verified against mock rejecting pre-init calls.
+G22
+Plugin spec
+Docker Compose bundle: Ollama plus Hermes, OpenClaw, Agent Zero, OpenHands, Playwright/GitHub/Filesystem/Memory MCP
+Built (Syntax/File Verified)
+`Dockerfile` and `docker-compose.yml` bound to `127.0.0.1`; live multi-container stack not started in sandbox.
+G23
+Plugin spec
+System-prompt patch listing plugins and delegation hints
+Built (Local Tested)
+Dynamic plugin/tool awareness and delegation instructions in `agent/prompts.py` & `agent/core.py`.
+G24
+b33ko page
+Landing page, deep links, QR, tg://
+Built
+`b33ko-site/index.html`.
+G25
+b33ko page
+BotFather setup, deep-link payload handlers
+Built (Local Tested)
+`/start` deep-link mode/context handling in `agent/telegram_bot.py` + BotFather guide in `README.md`.
+G26
+Lapa-parity page
+Catalog with search: 17 categories, 103 skills
+Built (Reconciled)
+`catalog/catalog.json` contains 103 skills in 17 categories (`In v1.0`: 6, `Record only`: 11, `Blueprint`: 86). External 131-skill / 21-category expectation is not present in source files and is not fabricated.
+G27
+Lapa-parity page
+Home bento cards (Topics, Group work, Memory, Browser, Understands all, Computer, Reminders, Websites)
+Built (Browser/DOM Tested)
+Added to `b33ko-site/app.html` with `Sample` labels on unbuilt/placeholder cards.
+G28
+Lapa-parity page
+Skill sheet: prompt preview, Copy, Send to Telegram via WebApp.sendData
+Built (Browser/DOM Tested)
+Interactive skill modal sheet in `b33ko-site/app.html` with preview, clipboard copy, and `Telegram.WebApp.sendData`.
+G29
+Lapa-parity page
+Queue view panels: provider fallback chain, safety and limits
+Built (Local/API Tested)
+Status & queue panels in `b33ko-site/app.html` & `/api/status` reporting fallback chain, safety invariants, and execution state.
+G30
+Lapa-parity page
+Plain Text toggle in the UI
+Built (Local/API Tested)
+Plain Text toggle control in `b33ko-site/app.html` wired to `/api/settings` (`plain_ascii`).
+G31
+Lapa-parity page
+Deep-launch buttons and Add Group in the app
+Built (Browser/DOM Tested)
+Deep-launch shortcuts and Add Group action in `b33ko-site/app.html`.
+G32
+Lapa-parity page
+Voice, photo and document understanding
+Built (Local Tested)
+Telegram handler downloads document/voice/photo payloads safely into workspace or states plainly when local transcription/vision parser is unavailable.
+G33
+Lapa-parity page
+Topics and Group work (forum topics, group chats)
+Built (Local Tested)
+`chat.type` and `message_thread_id` (forum topic) tracking per chat/topic in `agent/telegram_bot.py`.
+G34
+Lapa-parity page
+Websites: build and publish
+Built (Flag-Gated / Local Tested)
+`publish_site` helper (`HARK_ENABLE_PUBLISH=1`) publishes workspace static builds to configured target directory/endpoint; live external host not called.
+G35
+Lapa-parity page / URL-fix file
+Large payloads in an object store (R2 / S3 / EFS)
+Built (Flag-Gated / Local Tested)
+`ObjectStoreAdapter` (`HARK_OBJECT_STORE_BACKEND=local_s3_sim
+G36
+skills PDF
+Web Engineering skill: 17 documents
+Built (Reconciled)
+`web-engineering/` documents and scripts included; reconciled with skills PDF counts (48 vs. 47 count wording, 18 full, 30 indexed, 8 session-only without `SKILL.md`).
+G37
+Discovery Addendum
+Missing original `b33ko-hark-suite.zip` archive in session attachments
+Documented Gap
+Only the three PDFs were attached in this session; suite rebuilt/extended from verified PDF source text without fabricating missing binary/archive contents.
+Traceability Matrix
+# Requirement Traceability Matrix
+| Req / Gap | Source Module(s) | Test(s) | Safety / Approval Gate | Verification Status |
+|---|---|---|---|---|
+| G2 / P1.b Projects | `agent/projects.py`, `agent/core.py`, `agent/web.py`, `agent/telegram_bot.py`, `main.py` | `tests/test_extensions_p1_p3.py`, `tests/test_web.py` | Name regex & SQLite persistence; bearer token on API | Local / Mock Tested |
+| G3, G14, G16 / P1.c Runner & Queue Tools | `agent/scheduler.py`, `agent/jobs.py`, `agent/tools/ext_tools.py`, `agent/web.py` | `tests/test_extensions_p1_p3.py` | Unattended runs deny irreversible tools (`approve=False`) | Local / Mock Tested |
+| G15 / P1.d Long Input Chunking | `agent/long_input.py` | `tests/test_extensions_p1_p3.py` | 2000-char chunks, recursive summary, explicit cut disclosure | Local Tested |
+| G18 / P1.e Provider Fallback | `agent/llm_chain.py`, `agent/web.py` | `tests/test_extensions_p1_p3.py` | Ordered provider chain from env, reports answering provider | Local / Mock Tested |
+| G14 / P1.f GitHub & Skydive Tools | `agent/tools/ext_tools.py` | `tests/test_extensions_p1_p3.py` | SSRF guard (`netsafe.check_url`), read-only GitHub, explicit Skydive config check | Mock / Unit Tested |
+| G21 / P1.a Real MCP Client | `agent/plugins.py` | `tests/test_plugins_urls.py` | `initialize`, `MCP-Protocol-Version`, `Mcp-Session-Id`, `notifications/initialized`; server cannot waive approval | Mock Tested |
+| G4, G23, G25, G27-G33 / P2 App & Telegram | `b33ko-site/app.html`, `agent/telegram_bot.py`, `README.md` | `tests/test_extensions_p1_p3.py`, `tests/test_plugins_urls.py` | Allow-list required, inline Approve/Deny, workspace media confinement, `Sample` labels | Local / Mock Tested |
+| G6-G11, G19, G22, G34-G35 / P3 Integrations | `agent/vector_memory.py`, `agent/channels_p3.py`, `agent/google_oauth.py`, `agent/storage_p3.py`, `Dockerfile`, `docker-compose.yml`, `cloudflare-worker-gateway/src/worker.ts` | `tests/test_extensions_p1_p3.py` | Default-off feature flags, approval on payments/messages, localhost bind | Mock / Local / Syntax Only |
+Plugin Templates (20 Connectors)
+ID
+Name
+Type
+Endpoint / Env
+hermes
+Hermes Agent
+mcp
+HERMES_URL
+openclaw
+OpenClaw Agent
+mcp
+OPENCLAW_URL
+openhands
+OpenHands Sandbox
+mcp
+OPENHANDS_URL
+agentzero
+Agent Zero
+mcp
+AGENTZERO_URL
+cline
+Cline / Roo Code
+mcp
+CLINE_URL
+playwright
+Playwright MCP
+mcp
+PLAYWRIGHT_URL
+githubmcp
+GitHub MCP
+mcp
+GITHUB_MCP_URL
+filesystem
+Filesystem MCP
+mcp
+FILESYSTEM_MCP_URL
+memorymcp
+Memory MCP
+mcp
+MEMORY_MCP_URL
+schedulermcp
+Cron + Queue MCP
+mcp
+SCHEDULER_MCP_URL
+autogen
+AutoGen
+http
+AUTOGEN_URL
+crewai
+CrewAI
+http
+CREWAI_URL
+langgraph
+LangGraph
+http
+LANGGRAPH_URL
+llamaindex
+LlamaIndex
+http
+LLAMAINDEX_URL
+autogpt
+AutoGPT
+http
+AUTOGPT_URL
+dify
+Dify
+http
+DIFY_URL
+n8n
+n8n
+http
+N8N_URL
+flowise
+Flowise
+http
+FLOWISE_URL
+semkernel
+Semantic Kernel
+http
+SEMKERNEL_URL
+skydive
+Skydive Analyzer
+http
+SKYDIVE_URL
+Catalog Skills (103 Entries Across 17 Categories)
+#
+Category
+Name
+Status
+Tool
+1
+Looks and style
+Find my color season
+Blueprint
+2
+Looks and style
+Tell me my body type
+Blueprint
+3
+Looks and style
+Put together an outfit from my clothes
+Blueprint
+4
+Looks and style
+Build a capsule for the season
+Blueprint
+5
+Looks and style
+Pick skincare for my skin type
+Blueprint
+6
+Looks and style
+Break down cosmetic ingredients
+Blueprint
+7
+For you: support and health
+Sort out my thoughts
+Blueprint
+8
+For you: support and health
+Help me make a decision
+Blueprint
+9
+For you: support and health
+Track my cycle
+Blueprint
+10
+For you: support and health
+Prep me for a hard conversation
+Blueprint
+11
+For you: support and health
+Help me calm down
+Blueprint
+12
+For you: support and health
+Help me figure out what I want
+Blueprint
+13
+For you: support and health
+Just listen
+Blueprint
+14
+Fitness and nutrition
+Keep my food diary
+Blueprint
+15
+Fitness and nutrition
+Make a workout plan
+Blueprint
+16
+Fitness and nutrition
+Make a meal plan for my goal
+Blueprint
+17
+Fun
+Make a meme from my photo
+Blueprint
+18
+Fun
+Pick a movie or show for tonight
+Blueprint
+19
+Fun
+Host a quiz for friends
+Blueprint
+20
+Fun
+Argue with me or play a role
+Blueprint
+21
+Fun
+Which movie or TV character am I
+Blueprint
+22
+Fun
+Roast my playlist or profile
+Blueprint
+23
+Fortune telling
+Do a weekly reading
+Blueprint
+24
+Fortune telling
+Check compatibility by birth dates
+Blueprint
+25
+Fortune telling
+Do a career reading
+Blueprint
+26
+Fortune telling
+Draw a card of the day
+Blueprint
+27
+Fortune telling
+Make a monthly horoscope
+Blueprint
+28
+Fortune telling
+Calculate my life path number
+Blueprint
+29
+For parents
+Find something for my kid to do
+Blueprint
+30
+For parents
+Help with homework
+Blueprint
+31
+For parents
+Plan a family menu
+Blueprint
+32
+For parents
+Make a back-to-school list
+Blueprint
+33
+For parents
+Help with a school craft
+Blueprint
+34
+For parents
+Find common ground with your child
+Blueprint
+35
+For parents
+Answer a kid's why
+Blueprint
+36
+Finance
+Plan your family budget
+Blueprint
+37
+Home
+Make a shopping list
+Blueprint
+38
+Home
+Make a cleaning plan
+Blueprint
+39
+Home
+Figure out what to cook
+Blueprint
+40
+Home
+Help me get a stain out
+Blueprint
+41
+Home
+How to care for an item
+Blueprint
+42
+Home
+Decode an appliance manual
+Blueprint
+43
+Home
+Work out how much material I need
+Blueprint
+44
+Home
+Make a renovation estimate
+Blueprint
+45
+Home
+How to care for a plant
+Blueprint
+46
+Social media content
+Make a monthly content plan
+Blueprint
+47
+Social media content
+Write a reel script
+Blueprint
+48
+Social media content
+Make a cover
+Blueprint
+49
+Social media content
+Write a blog post
+Blueprint
+50
+Social media content
+Come up with reel ideas
+Blueprint
+51
+Social media content
+Draw an avatar
+Blueprint
+52
+Social media content
+A stream of image ideas
+Blueprint
+53
+Social media content
+Prepare and publish a post
+Blueprint
+54
+Social media content
+Stats analysis
+Blueprint
+55
+Social media content
+Sort out your Instagram DMs
+Blueprint
+56
+Handy
+Suggest a gift
+Blueprint
+57
+Handy
+Get the news in 5 minutes
+Blueprint
+58
+Handy
+Compare prices across stores
+Blueprint
+59
+Handy
+Tell me the weekend weather
+Blueprint
+60
+Handy
+Show the exchange rate
+Blueprint
+61
+Work and clients
+Make a landing page
+In v1.0
+build_landing_page
+62
+Work and clients
+Website with user accounts
+Blueprint
+63
+Work and clients
+Find clients and write to them
+Blueprint
+64
+Work and clients
+Answer a client
+Blueprint
+65
+Work and clients
+Calculate a salary
+Blueprint
+66
+Work and clients
+Put clients in a spreadsheet
+In v1.0
+create_sheet
+67
+Work and clients
+Call transcripts
+Blueprint
+68
+Documents
+Draft a contract
+In v1.0
+create_doc
+69
+Documents
+Write a business proposal
+In v1.0
+create_doc
+70
+Documents
+Make a presentation
+In v1.0
+create_deck
+71
+Documents
+Put together a resume
+In v1.0
+create_doc
+72
+Documents
+Write a complaint
+Blueprint
+73
+Documents
+Explain a contract in plain language
+Blueprint
+74
+Documents
+Get the text from a scan
+Blueprint
+75
+Documents
+Check spelling and grammar
+Blueprint
+76
+Learning
+Learn English step by step
+Blueprint
+77
+Learning
+Explain like I'm five
+Blueprint
+78
+Learning
+Help me prepare for an exam
+Blueprint
+79
+Learning
+Learn it without cramming
+Blueprint
+80
+Learning
+Summarize a book
+Blueprint
+81
+Learning
+Take notes on a lecture
+Blueprint
+82
+Learning
+Help me with my term paper
+Blueprint
+83
+New Year
+Find a cheaper gift
+Blueprint
+84
+New Year
+Send New Year cards
+Blueprint
+85
+New Year
+Sum up your year
+Blueprint
+86
+New Year
+Plan your holidays
+Blueprint
+87
+Getting organized
+Turn chaos into a to-do list
+Blueprint
+88
+Getting organized
+Time management without overload
+Blueprint
+89
+Getting organized
+What to get done today
+Blueprint
+90
+Getting organized
+Find a file on Drive
+Blueprint
+91
+Getting organized
+Sort files into folders
+Blueprint
+92
+Getting organized
+Keep a project in Notion
+Blueprint
+93
+Monitoring
+Watch my mail
+Record only
+94
+Monitoring
+Alert me when the exchange rate moves
+Record only
+95
+Monitoring
+Tell me when an item gets cheaper
+Record only
+96
+Monitoring
+Follow news in Telegram channels
+Record only
+97
+Monitoring
+Pocket realtor
+Record only
+98
+Monitoring
+Watch prices on Avito
+Record only
+99
+Reminders
+Don't miss a meeting
+Record only
+100
+Reminders
+Drink water / take pills
+Record only
+101
+Reminders
+Task deadline
+Record only
+102
+Reminders
+Congratulate your family on a holiday
+Record only
+103
+Reminders
+Buy groceries / a gift
+Record only
+Automated Test Execution (Exit Code 0)
+test_approval_denied_blocks_email (test_agent.Loop.test_approval_denied_blocks_email) ... ok
+test_approval_granted_reaches_handler (test_agent.Loop.test_approval_granted_reaches_handler) ... ok
+test_bad_json_args_and_unknown_tool (test_agent.Loop.test_bad_json_args_and_unknown_tool) ... ok
+test_max_steps (test_agent.Loop.test_max_steps) ... ok
+test_tool_then_answer (test_agent.Loop.test_tool_then_answer) ... ok
+test_parse_plan (test_agent.Misc.test_parse_plan) ... ok
+test_scheduler_tick (test_agent.Misc.test_scheduler_tick) ... ok
+test_calendar_roundtrip (test_agent.Outputs.test_calendar_roundtrip) ... ok
+test_docs_sheet_deck_landing_scaffold (test_agent.Outputs.test_docs_sheet_deck_landing_scaffold) ... ok
+test_command_allowlist (test_agent.Safety.test_command_allowlist) ... ok
+test_path_escape_blocked (test_agent.Safety.test_path_escape_blocked) ... ok
+test_sandbox_runs_and_hides_env (test_agent.Safety.test_sandbox_runs_and_hides_env) ... ok
+test_ssrf_blocked (test_agent.Safety.test_ssrf_blocked) ... ok
+test_svg_sanitizer (test_agent.Safety.test_svg_sanitizer) ... ok
+test_24_baseline_tools_and_approval_rule (test_agent.ToolSet.test_24_baseline_tools_and_approval_rule) ... ok
+test_extended_tools_registered_with_registry (test_agent.ToolSet.test_extended_tools_registered_with_registry) ... ok
+test_job_runner_executes_and_denies_unattended_irreversible (test_extensions_p1_p3.ExtensionsTests.test_job_runner_executes_and_denies_unattended_irreversible) ... ok
+test_long_input_2000_chunking_and_cut_disclosure (test_extensions_p1_p3.ExtensionsTests.test_long_input_2000_chunking_and_cut_disclosure) ... ok
+test_p3_vector_memory_channels_oauth_storage (test_extensions_p1_p3.ExtensionsTests.test_p3_vector_memory_channels_oauth_storage) ... ok
+test_persistent_projects_across_restarts (test_extensions_p1_p3.ExtensionsTests.test_persistent_projects_across_restarts) ... ok
+test_provider_fallback_chain_reports_responder (test_extensions_p1_p3.ExtensionsTests.test_provider_fallback_chain_reports_responder) ... ok
+test_skydive_unconfigured_error_and_github_read (test_extensions_p1_p3.ExtensionsTests.test_skydive_unconfigured_error_and_github_read) ... ok
+test_telegram_inline_callback_topic_and_media (test_extensions_p1_p3.ExtensionsTests.test_telegram_inline_callback_topic_and_media) ... ok
+test_extract_and_ascii (test_plugins_urls.PluginsAndUrls.test_extract_and_ascii) ... ok
+test_mcp_handshake_and_tool_call (test_plugins_urls.PluginsAndUrls.test_mcp_handshake_and_tool_call) ... ok
+test_parse_miniapp (test_plugins_urls.PluginsAndUrls.test_parse_miniapp) ... ok
+test_redirects_blocked_and_url_untrusted_tag (test_plugins_urls.PluginsAndUrls.test_redirects_blocked_and_url_untrusted_tag) ... ok
+test_auth_required_everywhere (test_web.WebApiTests.test_auth_required_everywhere) ... ok
+test_status_catalog_and_projects (test_web.WebApiTests.test_status_catalog_and_projects) ... ok
+----------------------------------------------------------------------
+Ran 29 tests in 2.296s
+OK
+Build Plan
+# Build Plan: B33KO / Hark Open Exhaustive Extension Suite
+## 1. Source Boundary & Inventory Reconciliation
+- **Source boundary note**: The attached inputs in this session are three PDFs (`b33ko-hark-exhaustive-build-prompt.pdf`, `b33ko-hark-exhaustive-reference.pdf`, and `b33ko-skills-and-tools.pdf`). The archive `b33ko-hark-suite.zip` referenced by the build prompt and reference PDFs was not present in the session's uploaded files directory, so we reconstruct and extend the suite strictly from the verbatim source code, manifests, specifications, checklists, and tests preserved in the reference PDFs, while explicitly recording what was absent or unverified.
+- **Reconciled counts**:
+  - **Built-in runtime tools**: 24 baseline tools across 7 groups (`assistant`, `comms`, `web`, `coding`, `docs`, `design`, `workflows`), extended with additional explicit tools (`github_read`, `skydive_inspect`, `cron_add`, `queue_add`, plus flag-gated `stripe_order` when enabled) tracked cleanly with baseline 24-tool parity tests and extended tool registry tests.
+  - **Plugin templates**: 20 connector templates in `plugins/examples.json` (10 MCP servers, 10 HTTP endpoints).
+  - **Catalog reconciliation**: 103 skills in 17 categories in `catalog/catalog.json` (`In v1.0`: 6, `Record only`: 11, `Blueprint`: 86), compared against the external 131-skill / 21-category expectation (kept honest; unverified extra catalog entries are not fabricated).
+  - **Skills PDF reconciliation**: 48 skills listed on disk in the opening summary of the skills PDF vs. 47 in a later line, comprising 18 reproduced in full, 30 indexed, and 8 session-only skills without `SKILL.md` files; in the active build environment, only skills present on disk or in tool/skill declarations are treated as available, and unavailable `SKILL.md` files are marked unavailable rather than invented.
+## 2. Ordered Implementation (P1 -> P2 -> P3)
+- **P1 (Correctness & Execution)**:
+  - **P1.a (Real MCP Client, G21)**: Handshake sequence (`initialize`, protocol version header, `Mcp-Session-Id` tracking, `notifications/initialized`), followed by `tools/list` and `tools/call`; rejects calls made prior to completed initialization in mock verification tests.
+  - **P1.b (Persistent Projects, G2)**: Named resumable threads persisted in SQLite (`projects` and `project_messages`), loaded across restarts, accessible via CLI, Telegram (`/project <name>`), and Dashboard API (`/api/projects`).
+  - **P1.c (Job Runner, `cron_add`, `queue_add`, G3 / G14 / G16)**: Background worker executing scheduled/queued jobs with SQLite run history and results; default-deny for irreversible tools unless an interactive approval channel exists; `queue_add` returns `"queued"` and delivers completion results; API reports `executes_jobs: true` when the runner is active.
+  - **P1.d (Long Input Chunking & Recursive Summarization, G15)**: Chunking pasted text and workspace text files into 2000-character segments with recursive summarization and explicit disclosure of any truncation/cuts.
+  - **P1.e (Provider Fallback Chain, G18)**: Ordered provider chain read from environment variables, falling through on error or timeout and reporting which provider answered.
+  - **P1.f (`github_read` & `skydive_inspect`, G14)**: Read-only, SSRF-guarded public GitHub reader (`github_read`) and `skydive_inspect` wired to the Skydive plugin adapter when configured or returning an explicit error when unconfigured.
+- **P2 (App & Gateway, G4 / G23 / G25 / G27-G33)**:
+  - **P2.g (`app.html`)**: Sample labels on unbuilt bento cards, skill sheet with prompt preview, Copy, and `Telegram.WebApp.sendData`, plain-text toggle wired to backend, provider-chain and safety panels driven by status, and deep-launch controls.
+  - **P2.h (Telegram Gateway)**: Inline Approve/Deny buttons (`callback_query`), document/voice/photo handling (saving to workspace and forwarding text/transcripts when available or stating clearly when unsupported), and group + forum `message_thread_id` awareness.
+  - **P2.i (`README.md` & `.env.example`)**: Exact BotFather setup steps, `/start` deep-link payload behavior, environment flags, and honest status labels.
+- **P3 (Flag-Gated Integrations & Infrastructure, G6-G11, G19, G22, G34-G35)**:
+  - **P3.j**: Flag-gated Stripe payment/ordering tool requiring explicit approval showing amount and payee.
+  - **P3.k**: Flag-gated Slack and SMS channel adapters reusing allow-list and approval gates.
+  - **P3.l**: Flag-gated two-way Google Calendar & Gmail OAuth module/helpers.
+  - **P3.m**: Flag-gated optional image generation helper for design subagent with graceful fallback.
+  - **P3.n**: Vector memory with local/deterministic embeddings and SQLite keyword fallback.
+  - **P3.o**: Localhost-bound `Dockerfile` and `docker-compose.yml` for Ollama + optional MCP servers.
+  - **P3.p**: Flag-gated static website publish helper and large-payload object-store (R2/S3/EFS) adapter.
+  - **P3.q**: Optional Cloudflare Worker TypeScript gateway port under `cloudflare-worker-gateway/`.
+## 3. Security Invariants & Verification Plan
+- Default-deny approvals; no approvals in nested/unattended runs; remote servers cannot waive approval.
+- Workspace path confinement, SSRF guard with redirect re-checking, command allow-list without shell, API bearer token auth on `/api/*`, localhost default bind, and untrusted-content framing.
+- Run comprehensive `unittest` suite in one recorded execution and verify all artifacts cleanly.
+README
+# b33ko x Hark Open Suite
+Self-hosted personal AI agent (`hark-open/`), web dashboard / Telegram Mini App (`b33ko-site/`), Web Engineering skill kit (`web-engineering/`), optional Cloudflare Worker gateway (`cloudflare-worker-gateway/`), and audit/inventory reports (`INVENTORY.md`, `TRACEABILITY.md`, `GAP_AUDIT.md`, `BUILD_PLAN.md`).
+## Reconciled Inventory & Honesty Rules
+- **Baseline runtime tools**: 24 built-in tools across 7 groups (`assistant`, `comms`, `web`, `coding`, `docs`, `design`, `workflows`), with `send_email` requiring approval by default. Extended modules add `github_read`, `skydive_inspect`, `cron_add`, and `queue_add` (plus flag-gated `stripe_order` when `HARK_ENABLE_PAYMENTS=1`).
+- **Catalog counts**: `catalog/catalog.json` ships 103 skills in 17 categories (`In v1.0`: 6, `Record only`: 11, `Blueprint`: 86). An external 131-skill / 21-category expectation is noted as a separate expectation rather than fabricated.
+- **Skills reconciliation**: The supplied skills PDF contains inconsistent summary numbers (48 skills in the opening line vs. 47 in a later line; 18 reproduced in full, 30 indexed, 8 session-only with no `SKILL.md` file). Only files/skills present in the build or session environment are treated as available; missing `SKILL.md` texts are never invented.
+- **Live vs. mock testing**: Automated tests run against local mock servers and in-memory/temp SQLite stores. Live Telegram bot polling, live Stripe/Slack/SMS/Google OAuth endpoints, live Ollama daemon, and live public internet/GitHub/Skydive hosts require real credentials and network access outside this sandbox.
+## BotFather Setup & `/start` Deep-Link Behavior
+1. Open `@BotFather` in Telegram, run `/newbot`, follow the name and username prompts (ending in `bot`), and copy the HTTP API token into `TELEGRAM_BOT_TOKEN`.
+2. Enable inline/group features as needed (`/setjoingroups` for group chats, `/settopics` if using forum topics, and `/setmenubutton` pointing to your HTTPS `MINIAPP_URL` if using the Mini App).
+3. Set `TELEGRAM_ALLOWED_IDS` to comma-separated numeric Telegram user/chat IDs (required; the gateway refuses to start without an allow-list).
+4. `/start <payload>` supports payloads including `godmode`, `github`, `cron`, `skydive`, `files`, and `home`, setting active mode context and sending a tailored greeting while keeping command/approval boundaries intact.
+## Safety & Execution Rules
+- Approvals default to deny; nested and unattended runs never approve actions.
+- Remote MCP/HTTP servers cannot waive `needs_approval`; only operator manifest configuration may waive when permitted.
+- All `/api/*` dashboard endpoints require `Authorization: Bearer <token>` and bind to `127.0.0.1` by default.
+- Web fetches, GitHub reads, and plugins enforce SSRF checks and wrap external text as untrusted data.
+## Running Tests
+```bash
+cd hark-open
+python3 -m unittest discover -s tests -v
+```
+Inventory & SHA-256 Manifest
+# Suite Inventory & Source Manifest
+Source boundary: Built from the three attached reference PDFs in this session (`b33ko-hark-exhaustive-build-prompt.pdf`, `b33ko-hark-exhaustive-reference.pdf`, `b33ko-skills-and-tools.pdf`). The archive `b33ko-hark-suite.zip` was not present in the session's uploaded files.
+## Reconciled Counts
+- Baseline built-in runtime tools: 24 across 7 groups (`assistant`, `comms`, `web`, `coding`, `docs`, `design`, `workflows`), with `send_email` requiring approval by default.
+- Extended built-in tools added in this build: `github_read`, `skydive_inspect`, `cron_add`, `queue_add`, `stripe_order` (flag-gated), plus optional `generate_image_asset` when `HARK_ENABLE_IMAGE_GEN=1`.
+- Plugin templates in `hark-open/plugins/examples.json`: 20 connectors (10 MCP, 10 HTTP).
+- Catalog in `hark-open/catalog/catalog.json`: 103 skills in 17 categories (`In v1.0`: 6, `Record only`: 11, `Blueprint`: 86), vs. external expectation of 131 skills in 21 categories.
+| `BUILD_PLAN.md` | 5485 | `73d2c39ba27386d1c7539ea81d1cf9b0832038a6d5c8eda5e12756ffa8466513` |
+| `Dockerfile` | 297 | `e2c9796c32af1aab8dc743acf463c1a8934aa4cd5c9047817d84b5ae7d31c332` |
+| `GAP_AUDIT.md` | 9320 | `5c762c2e11e7aba7e769b468cd15e838265f725cfacdaf6e1e23f472508a08ff` |
+| `INVENTORY.md` | 14212 | `ef7670bdf03b07d9e1a3654ec38693f2b9184ed02a98b4132239ac0c7b0ac84a` |
+| `README.md` | 2914 | `dab02b3eecdd65725557f969f0281844daeadabbb66e716f92c8aa125d5bdbde` |
+| `TRACEABILITY.md` | 2072 | `5031036f5b33b57623bf4dce34682aefdfe587a5fc388588dc56d74976bc9b96` |
+| `b33ko-site/app.html` | 17838 | `cf160847c36e8df76e198c0ac2bae7bfdd27df776a5ba11ad8980d58908c3cd0` |
+| `b33ko-site/index.html` | 13335 | `c60bd47361dc2101cc576d79e67a27ee31dad9bbd71cda0da85407f5c1c92d4b` |
+| `cloudflare-worker-gateway/src/worker.ts` | 1289 | `c35796e087033c205a77d81ec2fe33ed6fe33200b2f4eaaf127242c43fc8c987` |
+| `docker-compose.yml` | 745 | `43f62764cad92375d1a52e3a84e1483af6fc778a64688fec2c1c9a73b6afa55e` |
+| `hark-open/.env.example` | 1528 | `1e7d04bb6667018ca9c005a99e20a690f36bfc56097af80ab4e02a21871c21e4` |
+| `hark-open/agent/__pycache__/arena.cpython-311.pyc` | 2401 | `1383c38c51d86167e240f0f31a5ace4a629383f6d1459356004f27178ae45b5a` |
+| `hark-open/agent/__pycache__/channels_p3.cpython-311.pyc` | 3733 | `1dc840587f89bd0c2d64588df5f757bb312cc67fdee812ac240e1bf5ca9d2c7d` |
+| `hark-open/agent/__pycache__/core.cpython-311.pyc` | 8603 | `44b31e73fda703e21040e8bfc2248080d5e373f61ece1b18ddc3943eb5e9b972` |
+| `hark-open/agent/__pycache__/google_oauth.cpython-311.pyc` | 2914 | `5009e07f26019eb15cf5d59205e56c32e5d34c2312d9a866f1db0b39b77d6b87` |
+| `hark-open/agent/__pycache__/jobs.cpython-311.pyc` | 13969 | `cf4c4c299115acb924b10d4d282e38d8ea7ba735cc82c284bb6a1bb4ff56df9f` |
+| `hark-open/agent/__pycache__/llm.cpython-311.pyc` | 2239 | `f25110bd06488092417c338c7adb83a2fa60735872178d1b4ab4ef66a93fb555` |
+| `hark-open/agent/__pycache__/llm_chain.cpython-311.pyc` | 5112 | `064d1ee3e962acb5dbee40a48b29855034ddb94c6a01883e1113fe174fdd9f9e` |
+| `hark-open/agent/__pycache__/long_input.cpython-311.pyc` | 5094 | `63e8b468e3ca0f29f679a23bd82b6e65d5353753c8c0ed4d4311172c9b791516` |
+| `hark-open/agent/__pycache__/memory.cpython-311.pyc` | 4693 | `df3965f21d46aad042f842620f074408694c68bf66e2a4b67b50551da151b1a3` |
+| `hark-open/agent/__pycache__/plugins.cpython-311.pyc` | 15885 | `5ab55406559cc65932c33fc7e13d8fee6e11c73c9c41e980fb351abcf5f88882` |
+| `hark-open/agent/__pycache__/projects.cpython-311.pyc` | 8425 | `7e4a5646b5d3e0f04c08d5f44f4ebbd603cc9ecd5ac65820bc76ecd5c0d8c51f` |
+| `hark-open/agent/__pycache__/prompts.cpython-311.pyc` | 3409 | `2d8416bc91f5bb144fd8a2563a44a8261010b708d769f91cbbe06e69e5e5f9d6` |
+| `hark-open/agent/__pycache__/sandbox.cpython-311.pyc` | 3201 | `bb3a1ee46d8b5c9b80b0f48453ed73a61b1a49b41cfe2a73cb32a32d9890f1d7` |
+| `hark-open/agent/__pycache__/scheduler.cpython-311.pyc` | 7526 | `6f5567c846d21e5266b8615ce8b6f74fcb572078be99a2b3971b53548e112f05` |
+| `hark-open/agent/__pycache__/specialties.cpython-311.pyc` | 3989 | `751b038137679a8b129b22636b440b374ecbc11d57e02ea591fa8cb56a8e8bad` |
+| `hark-open/agent/__pycache__/storage_p3.cpython-311.pyc` | 4757 | `0b6f777105696ac46429f856f2d21dd30336bc7d01f980b3fdfe5b0cb1ce4935` |
+| `hark-open/agent/__pycache__/subagents.cpython-311.pyc` | 5283 | `90448e822836142c2022c4954b355fc83d2f28bdbcd0d585b90e1c9dbdc23869` |
+| `hark-open/agent/__pycache__/telegram_bot.cpython-311.pyc` | 18342 | `eb243865d0db1408fd75cadf247d568a86f30fa88ebdad90a6e6d3fa935adcc8` |
+| `hark-open/agent/__pycache__/urlreader.cpython-311.pyc` | 5236 | `78933d9f5f598916ba0443850ca800ee33b13875898079704d749ae5fa882579` |
+| `hark-open/agent/__pycache__/vector_memory.cpython-311.pyc` | 9770 | `df06dce5422e67fc1624be131705235bd546ad82bb7097ccdc4e4b3b0889055d` |
+| `hark-open/agent/__pycache__/web.cpython-311.pyc` | 28722 | `1367bc53f4f856dac646eaca072cc74934bd68dd2f545891b2d668297879a096` |
+| `hark-open/agent/arena.py` | 1565 | `77f5c4a37fb527e611dd7a0821c67817957ee4534ce7443ea362800d8a44a027` |
+| `hark-open/agent/channels_p3.py` | 1700 | `a3873ea27a732ba5ad5ac3d2b52b9debb0ba05c0e22895bd9c830a24bb0314bd` |
+| `hark-open/agent/core.py` | 5160 | `e5701639fd57ede7e4859f32b623733a145e4bd28647dbb585ad7b79bf715b9b` |
+| `hark-open/agent/google_oauth.py` | 1781 | `4c5b34fee1aad1ac32b3581ac3035a0bee5a39ea7507477adf2824f480300215` |
+| `hark-open/agent/jobs.py` | 7655 | `bbe77aca687fb24943746d016913011d6ef328a6e99e395c8179bf0ae02d60ed` |
+| `hark-open/agent/llm.py` | 1148 | `ae2ae967492f5a5cabe00ba7d8d55073318592fc5ef075ae5db4077ed45acec7` |
+| `hark-open/agent/llm_chain.py` | 2698 | `07177e8406539df3570d8e91dd453448781bc8aa5dda33a6878de8703818daa1` |
+| `hark-open/agent/long_input.py` | 3050 | `910dcabaaabdee376957230739b1feb26adda68a054edfa089b2ef29c3ad6671` |
+| `hark-open/agent/memory.py` | 1732 | `6a3ddb7d8d747fbb27b52bb7ab48dbdc32a704b73590ed6211203a893ff4fb40` |
+| `hark-open/agent/plugins.py` | 8310 | `dcd652b203af51c8e2412be1a14402bc5648a66a3ab9bed8379a69c0b5936b3a` |
+| `hark-open/agent/projects.py` | 3939 | `b235912ec8733ca255e3e8d80421c4575e17c1230922830b5dc61f3cdda5d637` |
+| `hark-open/agent/prompts.py` | 3144 | `18399d3484f3c80408ea532ee3334fc1b950117ceccbd0efe15cd7019a0966e2` |
+| `hark-open/agent/sandbox.py` | 1365 | `b8f5ff8c29712994e9b516c7df1467203487c571d8b816920695d6075da75bb9` |
+| `hark-open/agent/scheduler.py` | 3697 | `409900118d9399d34b8ec6a6a02cc0b6212a79c3cbf8318d25f0081e2ffaa9e7` |
+| `hark-open/agent/specialties.py` | 1347 | `96d1fe4ab99a2dc4942ccba1c7cf3d793e79e044be70c6133838fe1265d5b887` |
+| `hark-open/agent/storage_p3.py` | 2116 | `e6875a693156a364c756312a64a60398430e0293f908a5f89559b32e558c8dd1` |
+| `hark-open/agent/subagents.py` | 2676 | `f637fd8f5ad0214e17a07d31242767de51d7039ac13bcb81b4fb841036d8d105` |
+| `hark-open/agent/telegram_bot.py` | 11026 | `f2b3c2e0cb1607585dae0d4aa5bf5c3e37228e2609650fc80578b980cb8f0b25` |
+| `hark-open/agent/tools/__pycache__/assistant.cpython-311.pyc` | 3230 | `8a026ff138fb604f619ab325e49e1cbc7814b2cf54653bc902742d4b9b0496bb` |
+| `hark-open/agent/tools/__pycache__/builtin.cpython-311.pyc` | 1789 | `4d360f3f000ace01ee891ae4ec8418854e6112d67d6bba95597ffec2d8292efc` |
+| `hark-open/agent/tools/__pycache__/coding.cpython-311.pyc` | 5612 | `5f2334f1e424396b250cd9511d6a0d772af94b1401452d9ef58abc93cc22f79f` |
+| `hark-open/agent/tools/__pycache__/comms.cpython-311.pyc` | 9666 | `81f9d2a559291e13faf023f6bb30ee95ddbd5638b5d1981f3b646c447a3a14fb` |
+| `hark-open/agent/tools/__pycache__/context.cpython-311.pyc` | 2931 | `0ca8cb4d3dc10f48b8aa17c626b52ddd16522930d803775517b2e5fedf3dfb45` |
+| `hark-open/agent/tools/__pycache__/design.cpython-311.pyc` | 10588 | `94ceab52035640c69abcec8e007dbca60bc131b1d77068a5c99940e2d7abbaad` |
+| `hark-open/agent/tools/__pycache__/docs.cpython-311.pyc` | 10521 | `2459fecfb07d795d97bdefe548657344cb83bc07d6c78bb202338888ed404c46` |
+| `hark-open/agent/tools/__pycache__/ext_tools.cpython-311.pyc` | 7322 | `6823cdf6898658a29f90abf390d4f0251df46b7c839a4ea58b02a168fb31e26e` |
+| `hark-open/agent/tools/__pycache__/netsafe.cpython-311.pyc` | 6041 | `84e784942130758d298dddaef607921231ddc61cd3a8a5dcc91716e481407a24` |
+| `hark-open/agent/tools/__pycache__/registry.cpython-311.pyc` | 2767 | `e9c3a99952fc2ede36a51ff5b43b9d22142455ad74a18cd998c0a65ac6fe0cc2` |
+| `hark-open/agent/tools/__pycache__/web.cpython-311.pyc` | 7307 | `c5ed0f7ac29fe24b946fc56c3da14ab3ac0104389e98b38396ebce3d16e7f459` |
+| `hark-open/agent/tools/__pycache__/workflows.cpython-311.pyc` | 3058 | `bcf69e9e884487782dd8a48a078cc9fb392238c5dc6d4b82a669eaf34123bc82` |
+| `hark-open/agent/tools/assistant.py` | 1510 | `5e772f68c8ed34a5df37f3e9c24fedb956ac7634b5d2c19fe68e0c3b5a1de6c7` |
+| `hark-open/agent/tools/builtin.py` | 763 | `37d097c6882409528b20c68f51d83b15228a241f1786f26003221001daa17ce0` |
+| `hark-open/agent/tools/coding.py` | 3160 | `7e974d00bc320521af3317c297559c6346bd3a3e12ef8f2e2c7ac35f8dcd3062` |
+| `hark-open/agent/tools/comms.py` | 4686 | `f46dac28663c3568d4d1d4a35e46c0a85e36dcb305a8894fea38fa2c548f1b96` |
+| `hark-open/agent/tools/context.py` | 1484 | `69f7dcbb0d6ccf300169fb91f14cc0137d682bfac8a16fd395dba6245fb88f6a` |
+| `hark-open/agent/tools/design.py` | 6637 | `aa8349c773da8eefec6bb201a42f7411f9eb7c8c8f57d4f9f704ee2894f1a372` |
+| `hark-open/agent/tools/docs.py` | 5927 | `cb3b627f52d175b1b728d7b0333a7078464805cca34791c9673c3f0d4c9465f4` |
+| `hark-open/agent/tools/ext_tools.py` | 5351 | `3dcf965cb0d52d86b42f6f4e09b26ad19981d1901d5be0e7a5a66f7c695323e1` |
+| `hark-open/agent/tools/netsafe.py` | 2365 | `4f915559c9fe7aeaf89a1623f4d54a7407a9ba3c2c7e3293afb4e3010ad0d9d1` |
+| `hark-open/agent/tools/registry.py` | 1228 | `5f82d8d4f8dbfcb59f17b44662f3aeee8e66dd96ce0195c90b40585c00d630c7` |
+| `hark-open/agent/tools/web.py` | 3494 | `05795f3f893ae684391cd0c6c7c652a87dd9df19a6d4029b8d887cb3e6b7458c` |
+| `hark-open/agent/tools/workflows.py` | 1784 | `9b9e8a26defa916b4e2db756d5a0089ae12557b789f91e50f64ea45ea6e92890` |
+| `hark-open/agent/urlreader.py` | 2504 | `6e9aaa85b465a29733f82bb4fd0f097626b8eb624f79bf6ab65896ffcf5572b3` |
+| `hark-open/agent/vector_memory.py` | 3885 | `17492437274c2a2e07dc161657c72a3cf1992c16f28d5a555872f4cc2f14a295` |
+| `hark-open/agent/web.py` | 15246 | `ad433eb906901775f16f8953bdcb87c76cd010fe7042b5c413a3995628abd050` |
+| `hark-open/catalog/catalog.json` | 16762 | `91a55f6bb210d6460aa7a2e942b0d2cf0c31347e0d2257613039da7eaaf90ff5` |
+| `hark-open/data/jobs.sqlite` | 16384 | `a23bfced67d721d8eead73f0fdc64331226ba482cab3cc9a56df8879154b3533` |
+| `hark-open/data/memory.sqlite` | 12288 | `d1d6591193bfbf9d7c13be290b7e8d9c35d188a5aa473e2a7897fa48715f8625` |
+| `hark-open/data/projects.sqlite` | 28672 | `c083a91b7df1fa328f158539003e00b0b89806ad5cc1547aa23789dfcfd4a2f4` |
+| `hark-open/main.py` | 3249 | `4ac14139984b04914d5b2ad1ad0ddca22c6916b713cbd988e67f55954fd0020d` |
+| `hark-open/plugins/examples.json` | 4697 | `2ec7b0ccb8e0cf57a4e6c3ec32c16816ff8fbdd84b71cef822c06c71a536ca90` |
+| `hark-open/requirements.txt` | 151 | `90e58f8e6ce073d24ff393ccf13e60e261cecd76d5e2d0f6b8e00a17f5889ca8` |
+| `hark-open/tests/__pycache__/test_agent.cpython-311.pyc` | 17659 | `6ca4519e22a74ba8d2df612dacd0b8e38fcc448a020f61d4d2a07c269fb62765` |
+| `hark-open/tests/__pycache__/test_extensions_p1_p3.cpython-311.pyc` | 18631 | `c8daebe7cc5b08f4ef55f836191e63374851f51fe28dc409370b061fb03db8ac` |
+| `hark-open/tests/__pycache__/test_plugins_urls.cpython-311.pyc` | 11434 | `eada227fe78c5b20e521750fdba789f653ac2ee17c432b9d23b38d9cb5df4d3a` |
+| `hark-open/tests/__pycache__/test_web.cpython-311.pyc` | 8149 | `8238f18a05f7a91c888160def2da22296de71f3dc93965b63344c19227398ffd` |
+| `hark-open/tests/test_agent.py` | 6747 | `6a50703dde876d620e639627fe81fdafa78641ce08869545392480eee842156c` |
+| `hark-open/tests/test_extensions_p1_p3.py` | 7930 | `00fef793faf8d5abef64366aeaf792a13cad65b1aba618b74ef4bd7a81c544aa` |
+| `hark-open/tests/test_plugins_urls.py` | 5337 | `7ae4f0bc5c75a0c43e28c295bf64ceedfe7f5f577f3c3da2c4fa867cc2ab3b6c` |
+| `hark-open/tests/test_web.py` | 3472 | `514306d1d1da87b149f09db73cb1da9812aea1f190b55d38525826e9c85b847a` |
+| `web-engineering/README.md` | 842 | `f0b278d6c9eab06a6ba3a80ffa112eeabf5175f2bb466216dc6c0f8c6cb4139d` |
+| `web-engineering/SKILL.md` | 4203 | `c1a7143b83c9b618726e74b8801323f1cbb6d6e2b547b1b218e7db7ff2127f37` |
+| `web-engineering/assets/checklists/pre-launch.md` | 1696 | `f57dc15b8891e56bdcc89d37c4be2284d4d1e7d2628489d08cf70d80db24622e` |
+| `web-engineering/assets/checklists/security-review.md` | 1303 | `09ee1d4b27808623618cf4f731db91ca08c4fad8bbbb4da0aa8b490d4196bc94` |
+| `web-engineering/assets/templates/adr.md` | 589 | `48b1a1ffcd7d674767a6a84675fcbf3c600ee87f2bfffa83342ce8327aad7424` |
+| `web-engineering/assets/templates/incident.md` | 776 | `5b891131df24c7756153628fe155b696346d0d648b3718ce8e45540b9120b7ca` |
+| `web-engineering/references/accessibility.md` | 1307 | `d763ec7f51c8d9716ee1fc5272b71d03b386513145e4d130dd7875d1bce53682` |
+| `web-engineering/references/architecture.md` | 2593 | `a51b801bb20a9b35e2f957b7ad2533ae4d8d20edaaa6b8db2fd8ad87c2fbb7ae` |
+| `web-engineering/references/backend.md` | 1975 | `51ac9c8338f845480ae469af9ae375a65392114a5628c47154373112ea780e9b` |
+| `web-engineering/references/deployment.md` | 1587 | `35e8dfc954fcff95f232ca541c0375e24ddd5ba9e18e59a64f06dfea8414e07b` |
+| `web-engineering/references/frontend.md` | 2199 | `00dbd34ef3ab9ac42db12519bd7bb8c3fa2c4515ebfc0f38800fca59ce992ca2` |
+| `web-engineering/references/maintenance.md` | 1358 | `8a0fe71130f0279e9e87b5277ab7bd4346e18850e66a0e0ad914ecda523a62d4` |
+| `web-engineering/references/performance.md` | 1347 | `62157f82c8f64a90266e7ccbd9619ccaa1246a41d50fd6bf71096a40f1e55a11` |
+| `web-engineering/references/security.md` | 3788 | `1186bb899d1e6cdf0ec7e88c46ab79ad448b1cbe1c07b11e56b3afce2db3bd03` |
+| `web-engineering/references/seo.md` | 1132 | `68dd7f34828eb4f4406cd651935976b302964ea8897b600eed5f4b747eca1f15` |
+| `web-engineering/references/testing.md` | 1396 | `4e1f889909b087e75196295fdcaefddc974039d965d546448b3ac590bfdacd16` |
+| `web-engineering/scripts/check_project.py` | 1717 | `57e534346073c6777e6fd0930f8aa2a196ee7f27f374988fe593714d46b0e3a8` |
