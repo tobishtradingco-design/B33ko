@@ -12,6 +12,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     
     steps:
     - name: Checkout code
@@ -26,9 +28,10 @@ jobs:
     - name: Install dependencies
       run: npm ci
 
-    - name: Run type check
     - name: Run security tests
       run: npm test
+
+    - name: Run type check
       run: npx tsc --noEmit
 
     - name: Build frontend
@@ -41,6 +44,7 @@ jobs:
         path: dist/
 
     - name: Deploy to Vercel
+      if: github.event_name == 'push' && env.VERCEL_TOKEN != ''
       uses: amondnet/vercel-action@v25
       with:
         vercel-token: ${{ secrets.VERCEL_TOKEN }}
@@ -61,6 +65,7 @@ jobs:
       with:
         node-version: ${{ env.NODE_VERSION }}
         cache: 'npm'
+        cache-dependency-path: web-engineering/b33ko-mobile-skill/package-lock.json
 
     - name: Install mobile dependencies
       working-directory: web-engineering/b33ko-mobile-skill
