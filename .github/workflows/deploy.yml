@@ -8,6 +8,7 @@ on:
 
 env:
   NODE_VERSION: '20'
+  HAS_VERCEL: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
 
 jobs:
   build:
@@ -27,9 +28,10 @@ jobs:
       run: npm ci
 
     - name: Run type check
+      run: npx tsc --noEmit
+
     - name: Run security tests
       run: npm test
-      run: npx tsc --noEmit
 
     - name: Build frontend
       run: npm run build
@@ -41,6 +43,7 @@ jobs:
         path: dist/
 
     - name: Deploy to Vercel
+      if: github.event_name == 'push' && env.HAS_VERCEL == 'true'
       uses: amondnet/vercel-action@v25
       with:
         vercel-token: ${{ secrets.VERCEL_TOKEN }}
