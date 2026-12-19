@@ -24,7 +24,23 @@ def cli_approve(name, args):
     return input("Type 'y' to approve: ").strip().lower() == "y"
 
 
+USAGE = """usage: python main.py [--serve | --telegram | --help]
+
+  (no flag)   interactive CLI (needs an LLM endpoint, default local Ollama)
+  --serve     dashboard HTTP API on HARK_HOST:HARK_PORT (default 127.0.0.1:8787;
+              HARK_API_TOKEN required for /api/*)
+  --telegram  Telegram gateway (needs TELEGRAM_BOT_TOKEN and TELEGRAM_ALLOWED_IDS)
+  --help, -h  show this message and exit
+
+CLI commands: /project <name>  /team <goal>  /arena <modelA> <modelB> <prompt>
+              /memory  /tools  /quit
+Tests (offline, no model needed): python -m unittest discover -s tests"""
+
+
 def main():
+    if "--help" in sys.argv or "-h" in sys.argv:
+        print(USAGE)
+        return
     if "--telegram" in sys.argv:
         from agent.telegram_bot import TelegramGateway
         TelegramGateway().run_forever()

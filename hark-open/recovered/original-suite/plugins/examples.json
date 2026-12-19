@@ -1,0 +1,241 @@
+[
+  {
+    "id": "hermes",
+    "name": "Hermes Agent",
+    "type": "mcp",
+    "endpoint_env": "HERMES_URL",
+    "discover": true
+  },
+  {
+    "id": "openclaw",
+    "name": "OpenClaw Agent",
+    "type": "mcp",
+    "endpoint_env": "OPENCLAW_URL",
+    "discover": true
+  },
+  {
+    "id": "openhands",
+    "name": "OpenHands Sandbox",
+    "type": "mcp",
+    "endpoint_env": "OPENHANDS_URL",
+    "discover": true
+  },
+  {
+    "id": "agentzero",
+    "name": "Agent Zero",
+    "type": "mcp",
+    "endpoint_env": "AGENTZERO_URL",
+    "discover": true
+  },
+  {
+    "id": "cline",
+    "name": "Cline / Roo Code",
+    "type": "mcp",
+    "endpoint_env": "CLINE_URL",
+    "discover": true
+  },
+  {
+    "id": "playwright",
+    "name": "Playwright MCP",
+    "type": "mcp",
+    "endpoint_env": "PLAYWRIGHT_URL",
+    "discover": true
+  },
+  {
+    "id": "githubmcp",
+    "name": "GitHub MCP",
+    "type": "mcp",
+    "endpoint_env": "GITHUB_MCP_URL",
+    "auth_env": "GITHUB_MCP_KEY",
+    "discover": true
+  },
+  {
+    "id": "filesystem",
+    "name": "Filesystem MCP",
+    "type": "mcp",
+    "endpoint_env": "FILESYSTEM_MCP_URL",
+    "discover": true
+  },
+  {
+    "id": "memorymcp",
+    "name": "Memory MCP",
+    "type": "mcp",
+    "endpoint_env": "MEMORY_MCP_URL",
+    "discover": true
+  },
+  {
+    "id": "schedulermcp",
+    "name": "Cron + Queue MCP",
+    "type": "mcp",
+    "endpoint_env": "SCHEDULER_MCP_URL",
+    "discover": true
+  },
+  {
+    "id": "autogen",
+    "name": "AutoGen",
+    "type": "http",
+    "endpoint_env": "AUTOGEN_URL",
+    "auth_env": "AUTOGEN_KEY",
+    "tools": [
+      {
+        "name": "run",
+        "description": "Delegate a multi-agent job. Pass the task as text.",
+        "params": [
+          "task"
+        ],
+        "path": ""
+      }
+    ]
+  },
+  {
+    "id": "crewai",
+    "name": "CrewAI",
+    "type": "http",
+    "endpoint_env": "CREWAI_URL",
+    "auth_env": "CREWAI_KEY",
+    "tools": [
+      {
+        "name": "run",
+        "description": "Delegate a crew job. Pass the task as text.",
+        "params": [
+          "task"
+        ],
+        "path": ""
+      }
+    ]
+  },
+  {
+    "id": "langgraph",
+    "name": "LangGraph",
+    "type": "http",
+    "endpoint_env": "LANGGRAPH_URL",
+    "auth_env": "LANGGRAPH_KEY",
+    "tools": [
+      {
+        "name": "run",
+        "description": "Run a planning graph. Pass the task as text.",
+        "params": [
+          "task"
+        ],
+        "path": ""
+      }
+    ]
+  },
+  {
+    "id": "llamaindex",
+    "name": "LlamaIndex",
+    "type": "http",
+    "endpoint_env": "LLAMAINDEX_URL",
+    "auth_env": "LLAMAINDEX_KEY",
+    "tools": [
+      {
+        "name": "query",
+        "description": "Query an indexed knowledge base.",
+        "params": [
+          "question"
+        ],
+        "path": ""
+      }
+    ]
+  },
+  {
+    "id": "autogpt",
+    "name": "AutoGPT",
+    "type": "http",
+    "endpoint_env": "AUTOGPT_URL",
+    "auth_env": "AUTOGPT_KEY",
+    "tools": [
+      {
+        "name": "run",
+        "description": "Delegate an autonomous job.",
+        "params": [
+          "task"
+        ],
+        "path": ""
+      }
+    ]
+  },
+  {
+    "id": "dify",
+    "name": "Dify",
+    "type": "http",
+    "endpoint_env": "DIFY_URL",
+    "auth_env": "DIFY_KEY",
+    "tools": [
+      {
+        "name": "workflow",
+        "description": "Run a Dify workflow. Pass inputs as text.",
+        "params": [
+          "inputs"
+        ],
+        "path": ""
+      }
+    ]
+  },
+  {
+    "id": "n8n",
+    "name": "n8n",
+    "type": "http",
+    "endpoint_env": "N8N_URL",
+    "tools": [
+      {
+        "name": "webhook",
+        "description": "Trigger an n8n webhook with a payload.",
+        "params": [
+          "payload"
+        ],
+        "path": ""
+      }
+    ]
+  },
+  {
+    "id": "flowise",
+    "name": "Flowise",
+    "type": "http",
+    "endpoint_env": "FLOWISE_URL",
+    "auth_env": "FLOWISE_KEY",
+    "tools": [
+      {
+        "name": "predict",
+        "description": "Ask a Flowise chatflow.",
+        "params": [
+          "question"
+        ],
+        "path": ""
+      }
+    ]
+  },
+  {
+    "id": "semkernel",
+    "name": "Semantic Kernel",
+    "type": "http",
+    "endpoint_env": "SEMKERNEL_URL",
+    "auth_env": "SEMKERNEL_KEY",
+    "tools": [
+      {
+        "name": "run",
+        "description": "Run a Semantic Kernel plan.",
+        "params": [
+          "task"
+        ],
+        "path": ""
+      }
+    ]
+  },
+  {
+    "id": "skydive",
+    "name": "Skydive Analyzer",
+    "type": "http",
+    "endpoint_env": "SKYDIVE_URL",
+    "tools": [
+      {
+        "name": "inspect",
+        "description": "Inspect a network topology target.",
+        "params": [
+          "target"
+        ],
+        "path": ""
+      }
+    ]
+  }
+]

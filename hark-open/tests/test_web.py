@@ -31,8 +31,11 @@ class WebCase(unittest.TestCase):
         r = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}",
                                    data=json.dumps(body).encode() if body is not None else None,
                                    headers=headers or {}, method=method)
+        # Talk to the loopback test server directly: an HTTP(S)_PROXY in the
+        # environment would otherwise intercept 127.0.0.1 and return non-JSON.
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         try:
-            with urllib.request.urlopen(r, timeout=10) as resp:
+            with opener.open(r, timeout=10) as resp:
                 return resp.status, json.loads(resp.read().decode()), dict(resp.headers)
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read().decode() or "{}"), dict(e.headers)

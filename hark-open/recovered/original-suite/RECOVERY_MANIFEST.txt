@@ -1,0 +1,109 @@
+Recovered original B33KO x Hark Open suite (source: knowledge/sources/handoff/b33ko-full-codebase.txt)
+Hashes: audit manifest in b33ko-_-hark-open-exhaustive-build-audit-report.txt.
+Reconstructed 2026-12-19 from PDF-extracted listings. EXACT files are byte-identical to the
+original. APPROX files were rebuilt by rejoining wrapped lines and normalising indentation, then
+hand-fixed until they parse; logic is believed faithful but whitespace/wrap details may differ.
+Not recovered (no listing anywhere in the handoff text): hark.py, build.py, requirements.txt.
+This tree is an archive of the ORIGINAL lineage. It is NOT the live suite (hark-open/agent),
+which is a separate, independent build (b33ko-ops-20261218-01) with incompatible APIs.
+Run: cd recovered/original-suite && env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy python3 -m unittest discover -s tests
+(its own tests call 127.0.0.1 via urllib; an HTTP(S)_PROXY in the environment breaks 5 of them)
+Result 2026-12-19: 32 tests, 31 pass, 1 fail (test_mascot_and_site_files_exist expects
+b33ko-site/ two levels above tests/, true only at the original repo layout).
+Hand edits after reconstruction: plugins.py (_make_tools/load_plugins indentation),
+tools/design.py (wrapped string, tool list indentation), tools/comms.py (VCALENDAR line),
+tools/netsafe.py (utf-8, wrapped condition), main.py (docstring wrap, try/elif indentation),
+tests/test_agent.py (FakeLLM.chat de-indented; corroborated by b33ko-hark-exhaustive-build-vetted.txt).
+
+.env.example                             EXACT (sha256 matches audit manifest)
+                                         sha256 1e7d04bb6667018ca9c005a99e20a690f36bfc56097af80ab4e02a21871c21e4
+agent/__init__.py                        PLACEHOLDER (empty package marker, not in manifest)
+                                         sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+agent/arena.py                           EXACT (sha256 matches audit manifest)
+                                         sha256 77f5c4a37fb527e611dd7a0821c67817957ee4534ce7443ea362800d8a44a027
+agent/channels_p3.py                     APPROX (reconstructed; 1701 bytes vs 1700 in manifest)
+                                         sha256 99e6476d48953a174ea74434c3c27527e4d908d4cf9a446ff2b0b3d4ea8c3914
+agent/core.py                            APPROX (reconstructed; 5174 bytes vs 5160 in manifest)
+                                         sha256 50553f0a2accbb5e72d511e9cd8852f7f4ee5c894e7998b7b8212cbb1df34580
+agent/google_oauth.py                    EXACT (sha256 matches audit manifest)
+                                         sha256 4c5b34fee1aad1ac32b3581ac3035a0bee5a39ea7507477adf2824f480300215
+agent/jobs.py                            APPROX (reconstructed; 7681 bytes vs 7655 in manifest)
+                                         sha256 fe1d08bd901c6031b315a98cd21a0bc489aa32addb8fa25ff9075703226d3406
+agent/llm.py                             EXACT (sha256 matches audit manifest)
+                                         sha256 ae2ae967492f5a5cabe00ba7d8d55073318592fc5ef075ae5db4077ed45acec7
+agent/llm_chain.py                       EXACT (sha256 matches audit manifest)
+                                         sha256 07177e8406539df3570d8e91dd453448781bc8aa5dda33a6878de8703818daa1
+agent/long_input.py                      APPROX (reconstructed; 3073 bytes vs 3050 in manifest)
+                                         sha256 6365293f19cc2a97da3409b612d860695ac23fef84d536e44203a238c9ac9d8c
+agent/memory.py                          EXACT (sha256 matches audit manifest)
+                                         sha256 6a3ddb7d8d747fbb27b52bb7ab48dbdc32a704b73590ed6211203a893ff4fb40
+agent/plugins.py                         APPROX (reconstructed; 8312 bytes vs 8310 in manifest)
+                                         sha256 1cee7624a7ca68b26c2919471d14c77589a5fe541b866921dd5e7ce32a73d03a
+agent/projects.py                        EXACT (sha256 matches audit manifest)
+                                         sha256 b235912ec8733ca255e3e8d80421c4575e17c1230922830b5dc61f3cdda5d637
+agent/prompts.py                         APPROX (reconstructed; 3146 bytes vs 3144 in manifest)
+                                         sha256 77b43b086440ac67be913cd20c54ad7376bdf9a7fabdb101e1fa4db2055e04ce
+agent/rating_agent.py                    RECONSTRUCTED (not in hashed manifest; line and byte counts match listing header)
+                                         sha256 b9883fa9dbdae5a32ae81de7e9d7237b316afe03620a498d89f5ffebf318745a
+agent/sandbox.py                         EXACT (sha256 matches audit manifest)
+                                         sha256 b8f5ff8c29712994e9b516c7df1467203487c571d8b816920695d6075da75bb9
+agent/scheduler.py                       APPROX (reconstructed; 3696 bytes vs 3697 in manifest)
+                                         sha256 fc2e49b05036c2fcc5a5048fc69238ca237a381f0f816d021604e204949ad159
+agent/specialties.py                     EXACT (sha256 matches audit manifest)
+                                         sha256 96d1fe4ab99a2dc4942ccba1c7cf3d793e79e044be70c6133838fe1265d5b887
+agent/storage_p3.py                      EXACT (sha256 matches audit manifest)
+                                         sha256 e6875a693156a364c756312a64a60398430e0293f908a5f89559b32e558c8dd1
+agent/subagents.py                       EXACT (sha256 matches audit manifest)
+                                         sha256 f637fd8f5ad0214e17a07d31242767de51d7039ac13bcb81b4fb841036d8d105
+agent/telegram_bot.py                    APPROX (reconstructed; 11036 bytes vs 11026 in manifest)
+                                         sha256 ab272109e2949347d887f6277b0b06b8094fcac785a2543ce5f5d74f6a2ebb0e
+agent/tools/__init__.py                  PLACEHOLDER (empty package marker, not in manifest)
+                                         sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+agent/tools/assistant.py                 APPROX (reconstructed; 1510 bytes vs 1510 in manifest)
+                                         sha256 4c0f8940b93ed6f2311b75bd5df3a90a76f0858c4df767ca9044f8a0ce0ba62a
+agent/tools/builtin.py                   EXACT (sha256 matches audit manifest)
+                                         sha256 37d097c6882409528b20c68f51d83b15228a241f1786f26003221001daa17ce0
+agent/tools/coding.py                    APPROX (reconstructed; 3166 bytes vs 3160 in manifest)
+                                         sha256 fe0f6b29e6a394964d3b4c8df2bfa10735e77f7c6ad68a9277e402e8a73245db
+agent/tools/comms.py                     APPROX (reconstructed; 4676 bytes vs 4686 in manifest)
+                                         sha256 bc2f582fb0c27108aa855b7d0506812fd60f3362e12f6976b9e9a817c69f8eec
+agent/tools/context.py                   EXACT (sha256 matches audit manifest)
+                                         sha256 69f7dcbb0d6ccf300169fb91f14cc0137d682bfac8a16fd395dba6245fb88f6a
+agent/tools/design.py                    APPROX (reconstructed; 6645 bytes vs 6637 in manifest)
+                                         sha256 0d2d9fbf21622615258ee3cf0b27fb9a425615ba19a13ad7e73109121240fa6c
+agent/tools/docs.py                      APPROX (reconstructed; 5968 bytes vs 5927 in manifest)
+                                         sha256 55b40ee6d75c3924f367ea99001a0b0ae1a4b61050844413f94e0b35bbc5a0d8
+agent/tools/ext_tools.py                 APPROX (reconstructed; 5393 bytes vs 5351 in manifest)
+                                         sha256 1c33f6dcda4a7a6d05378306f569f3499b16f1279547eb7e104f4dda99b694e4
+agent/tools/netsafe.py                   APPROX (reconstructed; 2372 bytes vs 2365 in manifest)
+                                         sha256 3fc5e7ead876e84931de2bfc0daf84e1fac59949869ecca673ba15255a7061bd
+agent/tools/registry.py                  EXACT (sha256 matches audit manifest)
+                                         sha256 5f82d8d4f8dbfcb59f17b44662f3aeee8e66dd96ce0195c90b40585c00d630c7
+agent/tools/web.py                       APPROX (reconstructed; 3506 bytes vs 3494 in manifest)
+                                         sha256 601552349685844a6a5df69839f875c76ac5a86674a22d0bf6556275a85163f7
+agent/tools/workflows.py                 EXACT (sha256 matches audit manifest)
+                                         sha256 9b9e8a26defa916b4e2db756d5a0089ae12557b789f91e50f64ea45ea6e92890
+agent/urlreader.py                       APPROX (reconstructed; 2508 bytes vs 2504 in manifest)
+                                         sha256 fe5a8cc41c1828d48b98be8b9085da65936b6ce2e5b4c4a0e4101398e939f35c
+agent/vector_memory.py                   APPROX (reconstructed; 3885 bytes vs 3885 in manifest)
+                                         sha256 5c62ceced3eb774a4b4105102525e3ba14be49da1898e6a56b80d8b12f5f6fee
+agent/web.py                             APPROX (reconstructed; 15254 bytes vs 15246 in manifest)
+                                         sha256 1c0ec9c7a6a743d7a19ccbcb1612ce710be0907f6ffbfb54d0193000abaf5122
+catalog/catalog.json                     EXACT (sha256 matches audit manifest)
+                                         sha256 91a55f6bb210d6460aa7a2e942b0d2cf0c31347e0d2257613039da7eaaf90ff5
+main.py                                  APPROX (reconstructed; 3249 bytes vs 3249 in manifest)
+                                         sha256 4e27be7a369b0feafb70297ed7226cb8ee466b65df277793942f8f70952b97c5
+plugins/examples.json                    EXACT (sha256 matches audit manifest)
+                                         sha256 2ec7b0ccb8e0cf57a4e6c3ec32c16816ff8fbdd84b71cef822c06c71a536ca90
+tests/__init__.py                        PLACEHOLDER (empty package marker, not in manifest)
+                                         sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tests/test_agent.py                      APPROX (reconstructed; 6748 bytes vs 6747 in manifest)
+                                         sha256 794c262667f68b4918c9c73a0c39f17f391595c5f9e76673c91222ca7e4cb549
+tests/test_extensions_p1_p3.py           EXACT (sha256 matches audit manifest)
+                                         sha256 00fef793faf8d5abef64366aeaf792a13cad65b1aba618b74ef4bd7a81c544aa
+tests/test_plugins_urls.py               EXACT (sha256 matches audit manifest)
+                                         sha256 7ae4f0bc5c75a0c43e28c295bf64ceedfe7f5f577f3c3da2c4fa867cc2ab3b6c
+tests/test_rating_agent.py               RECONSTRUCTED (not in hashed manifest; line and byte counts match listing header)
+                                         sha256 b2869cbaba636f72463139d7ff9e65e1943459f6062dcb4c4a0f72874b505c09
+tests/test_web.py                        EXACT (sha256 matches audit manifest)
+                                         sha256 514306d1d1da87b149f09db73cb1da9812aea1f190b55d38525826e9c85b847a
