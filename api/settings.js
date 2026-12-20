@@ -1,12 +1,12 @@
 import supabase from './db-client.js';
-import { cors, ok, fail, rateLimit, authContext, deny, hasRole, readBody, v, containsSecretKey, audit } from './_lib.js';
+import { cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody, v, containsSecretKey, audit } from './_lib.js';
 
 const SECRET_NAME_RE = /(secret|token|password|passwd|api[_-]?key|private[_-]?key|webhook[_-]?secret)/i;
 
 export default async function handler(req, res) {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (!rateLimit(req, res)) return;
+  if (!(await rateLimitDurable(req, res))) return;
   const ctx = await authContext(req);
   if (ctx.error || !ctx.role) return deny(res, ctx, 'settings.read', 'app_settings');
   try {

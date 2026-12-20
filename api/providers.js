@@ -1,5 +1,5 @@
 import supabase from './db-client.js';
-import { cors, ok, fail, rateLimit, authContext, deny, hasRole, readBody, v, audit } from './_lib.js';
+import { cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody, v, audit } from './_lib.js';
 
 const PROVIDERS = ['ollama', 'openrouter', 'groq', 'gemini'];
 const ENV_FOR = { ollama: 'OLLAMA_BASE_URL', openrouter: 'OPENROUTER_API_KEY', groq: 'GROQ_API_KEY', gemini: 'GEMINI_API_KEY' };
@@ -7,7 +7,7 @@ const ENV_FOR = { ollama: 'OLLAMA_BASE_URL', openrouter: 'OPENROUTER_API_KEY', g
 export default async function handler(req, res) {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (!rateLimit(req, res)) return;
+  if (!(await rateLimitDurable(req, res))) return;
   const ctx = await authContext(req);
   if (ctx.error || !ctx.role) return deny(res, ctx, 'providers.read', 'providers');
   try {

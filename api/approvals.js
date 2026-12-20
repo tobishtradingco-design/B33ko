@@ -1,12 +1,12 @@
 import supabase from './db-client.js';
-import { cors, ok, fail, rateLimit, authContext, deny, hasRole, readBody, v, audit, activity } from './_lib.js';
+import { cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody, v, audit, activity } from './_lib.js';
 
 const STATUSES = ['pending', 'approved', 'denied', 'expired'];
 
 export default async function handler(req, res) {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (!rateLimit(req, res)) return;
+  if (!(await rateLimitDurable(req, res))) return;
   const ctx = await authContext(req);
   if (ctx.error || !ctx.role) return deny(res, ctx, 'approvals.read', 'approvals');
   try {

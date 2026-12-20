@@ -1,6 +1,6 @@
 import supabase from './db-client.js';
 import dns from 'dns';
-import { cors, ok, fail, rateLimit, authContext, deny, hasRole, readBody, v, audit, activity } from './_lib.js';
+import { cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody, v, audit, activity } from './_lib.js';
 
 // Worker tick: runs due schedules, claims due jobs, executes them honestly.
 // No background daemon exists on serverless: invoke via Vercel Cron, the
@@ -144,7 +144,7 @@ async function executeJob(job) {
 export default async function handler(req, res) {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (!rateLimit(req, res)) return;
+  if (!(await rateLimitDurable(req, res))) return;
   const ctx = await authContext(req);
   if (ctx.error || !ctx.role) return deny(res, ctx, 'worker.tick', 'queue_jobs');
   if (!hasRole(ctx, 'admin', 'operator')) return deny(res, ctx, 'worker.tick', 'queue_jobs');

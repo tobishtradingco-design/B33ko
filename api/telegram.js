@@ -1,5 +1,5 @@
 import supabase from './db-client.js';
-import { BUILD_ID, cors, ok, fail, rateLimit, authContext, deny, hasRole, readBody, v, audit, activity } from './_lib.js';
+import { BUILD_ID, safeEqual, cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody, v, audit, activity } from './_lib.js';
 
 const DEEPLINKS = {
   godmode: "Hi! I'm b33ko, busy as a bee. Tell me a task.",
@@ -103,12 +103,13 @@ async function handleUpdate(msg) {
 export default async function handler(req, res) {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (!rateLimit(req, res)) return;
+  if (!(await rateLimitDurable(req, res))) return;
   // Telegram webhook: secret in query (?secret=...), compared server-side.
   if (req.query && req.query.webhook === '1') {
     if (req.method !== 'POST') return fail(res, 405, 'method_not_allowed', 'Method not allowed');
     const expected = process.env.TELEGRAM_WEBHOOK_SECRET || '';
-    if (!expected || req.query.secret !== expected) {
+    const given = req.query.secret || req.headers?.['x-telegram-bot-api-secret-token'];
+    if (!expected || !safeEqual(String(given || ''), expected)) {
       await audit('telegram', 'telegram.webhook', 'telegram', false, { reason: 'bad_secret' });
       return fail(res, 401, 'unauthenticated', 'Invalid webhook secret.');
     }

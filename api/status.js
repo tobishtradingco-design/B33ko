@@ -1,10 +1,10 @@
 import supabase from './db-client.js';
-import { BUILD_ID, cors, ok, fail, rateLimit, authContext, deny } from './_lib.js';
+import { BUILD_ID, cors, ok, fail, rateLimitDurable, authContext, deny } from './_lib.js';
 
 export default async function handler(req, res) {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (!rateLimit(req, res)) return;
+  if (!(await rateLimitDurable(req, res))) return;
   if (req.method !== 'GET') return fail(res, 405, 'method_not_allowed', 'Method not allowed');
   const ctx = await authContext(req);
   if (ctx.error || !ctx.role) return deny(res, ctx, 'status.read', 'status');

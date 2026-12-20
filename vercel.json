@@ -1,24 +1,19 @@
 {
-  "version": 2,
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "npm install",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "routes": [
+  "rewrites": [
+    { "source": "/((?!api/|api$|assets/|brand/|downloads/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
     {
-      "src": "/^/api/(.*)$",
-      "dest": "/api/$1.js"
-    },
-    {
-      "src": "/^/docs/(.*)$",
-      "dest": "/docs/$1.html"
-    },
-    {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/index.html"
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
     }
   ],
   "env": {

@@ -1,6 +1,6 @@
 import supabase from './db-client.js';
 import dns from 'dns';
-import { BUILD_ID, cors, ok, fail, rateLimit, authContext, deny, hasRole, readBody, v, audit } from './_lib.js';
+import { BUILD_ID, cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody, v, audit } from './_lib.js';
 
 const TABLES = ['agents', 'agent_memory', 'tasks', 'queue_jobs', 'schedules', 'catalog_items', 'workflows', 'activity_logs', 'integrations', 'approvals', 'diagnostics', 'app_users', 'app_settings', 'audit_logs', 'backups'];
 
@@ -25,7 +25,7 @@ async function httpsProbe(url, timeoutMs) {
 export default async function handler(req, res) {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (!rateLimit(req, res)) return;
+  if (!(await rateLimitDurable(req, res))) return;
   const ctx = await authContext(req);
   if (ctx.error || !ctx.role) return deny(res, ctx, 'diagnostics.read', 'diagnostics');
   try {
@@ -63,7 +63,7 @@ export default async function handler(req, res) {
         await save('tables', missing.length ? 'fail' : 'pass', missing.length ? { missing } : { tables: TABLES.length, note: 'all 15 tables readable' });
       }
       if (which === 'all' || which === 'env') {
-        const names = ['APP_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_ALLOWED_IDS', 'OPENROUTER_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'OLLAMA_BASE_URL', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ZONE_ID'];
+        const names = ['ADMIN_API_KEY', 'ALLOWED_ORIGINS', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_ALLOWED_IDS', 'OPENROUTER_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'OLLAMA_BASE_URL', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ZONE_ID'];
         const presence = {};
         for (const n of names) presence[n] = !!(process.env[n] || '');
         await save('env_presence', 'pass', { presence, note: 'presence only; values never exposed' });

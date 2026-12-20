@@ -1,5 +1,4 @@
-import supabase from './db-client.js';
-import { cors, ok, fail, rateLimit, readBody, v, ALLOWED_IDS } from './_lib.js';
+import { cors, ok, fail, rateLimitDurable, readBody, v, isAdminKey } from './_lib.js';
 
 const CATALOG_ITEMS = [
   { id: 1, name: 'agent-registry', category: 'agents', about: 'Agent roster and metadata', status: 'In v1.0', tool: 'supabase' },
@@ -12,14 +11,11 @@ const CATALOG_ITEMS = [
 export default async function handler(req, res) {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (!rateLimit(req, res)) return;
-
-  // Fail closed - require authentication for write, open read for catalog
-  const authHeader = req.headers.authorization;
+  if (!(await rateLimitDurable(req, res))) return;
 
   if (req.method === 'GET') {
     // Read access - open but should be authenticated
-    const { q, category, status, limit } = req.query;
+    const { q, category, status, limit } = req.query || {};
     let items = CATALOG_ITEMS;
     if (q) items = items.filter(i => i.name.toLowerCase().includes(String(q).toLowerCase()));
     if (category) items = items.filter(i => i.category === category);
@@ -27,9 +23,10 @@ export default async function handler(req, res) {
     return ok(res, items.slice(0, Math.min(Number(limit) || 500, 1000)));
   }
 
-  // Write operations require admin
-  const apiKey = req.headers['x-api-key'];
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY && apiKey === process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  // Write operations require the admin automation key (ADMIN_API_KEY, compared
+  // in constant time). Fails closed when ADMIN_API_KEY is unset. The Supabase
+  // service-role key is never accepted as a client credential.
+  if (isAdminKey(req)) {
     const body = readBody(req);
     if (req.method === 'POST') {
       const name = v.str(body.name, 200);

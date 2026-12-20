@@ -1,25 +1,23 @@
 import supabase from './db-client.js';
-import { cors, ok, fail, rateLimit, readBody, v, ALLOWED_IDS } from './_lib.js';
-import crypto from 'crypto';
+import { cors, ok, fail, rateLimitDurable, readBody, v, isAdminKey } from './_lib.js';
 
 export default async function handler(req, res) {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (!rateLimit(req, res)) return;
+  if (!(await rateLimitDurable(req, res))) return;
 
   // Fail closed - require authentication
   const authHeader = req.headers.authorization;
-  const apikey = req.headers['x-api-key'];
 
   let userId = null;
   let userEmail = null;
   let userRole = null;
   let userRow = null;
 
-  // Service role (admin) - server-side only
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY && apikey === process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    userId = 'service-role';
-    userEmail = 'service@b33ko.dev';
+  // Admin automation key (ADMIN_API_KEY, constant-time). Never the service-role key.
+  if (isAdminKey(req)) {
+    userId = 'admin-api-key';
+    userEmail = 'admin-api-key@b33ko.dev';
     userRole = 'admin';
   } else if (authHeader && authHeader.startsWith('Bearer ')) {
     // JWT auth - verify with Supabase
@@ -57,10 +55,9 @@ export default async function handler(req, res) {
   const body = readBody(req);
 
   // GET /me
-  if (req.method === 'GET' && req.query.me === '1') {
+  if (req.method === 'GET' && req.query?.me === '1') {
     if (!userRole) {
       return fail(res, 401, 'unauthenticated', 'Authentication required');
-      return;
     }
     return ok(res, { registered: true, email: userEmail, role: userRole, user: userRow });
   }
@@ -76,10 +73,11 @@ export default async function handler(req, res) {
       // Check if already registered
       const { data: existing, error: existingErr } = await supabase
         .from('app_users')
-        .select('id')
+        .select('id,role')
         .eq('auth_id', userId)
-        .single();
+        .maybeSingle();
 
+      if (existingErr) console.error('User lookup error:', existingErr);
       if (existing) {
         const role = existing.role || 'viewer';
         return ok(res, { registered: true, role });
