@@ -55,7 +55,7 @@ export default function Diagnostics() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="whitespace-nowrap text-sm text-[#77716a]">{new Date(r.checked_at).toLocaleString()}</td>
+                  <td className="whitespace-nowrap text-sm text-[#6b655e]">{new Date(r.checked_at).toLocaleString()}</td>
                   <td className="font-bold">{r.check_name}</td>
                   <td><ModePill mode={r.status} /></td>
                   <td><button className="text-sm font-bold underline" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? 'Hide' : 'Show'}</button>

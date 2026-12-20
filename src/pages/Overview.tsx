@@ -11,11 +11,15 @@ import { AllSkillsBar, BrandGallery } from '../components/home/SkillsAndGallery'
 import { IntegrationsCard, JobQueueCard, RecentMemoryCard, SafetyLimitsCard, SchedulerCard } from '../components/home/SideCards';
 import Composer from '../components/home/Composer';
 import { honeycombDark } from '../components/home/shared';
+import { readOps, type OpsStatus } from '../lib/opsStatus';
+import type { MemoryFact } from '../components/home/types';
 
 export default function Overview() {
   const [data, setData] = useState<StatusData | null>(null);
   const [pending, setPending] = useState<PendingApproval[] | null>(null);
   const [schedules, setSchedules] = useState<ScheduleRow[] | null>(null);
+  const [memory, setMemory] = useState<MemoryFact[] | null>(null);
+  const [ops, setOps] = useState<OpsStatus>(() => readOps(null));
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [ticking, setTicking] = useState(false);
@@ -26,11 +30,15 @@ export default function Overview() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [st, ap, sc] = await Promise.allSettled([
+    const [st, ap, sc, mem, prov] = await Promise.allSettled([
       api<StatusData>('/api/status'),
       api<PendingApproval[]>('/api/approvals?status=pending'),
       api<ScheduleRow[]>('/api/schedules'),
+      api<MemoryFact[]>('/api/agent-memory'),
+      api<unknown>('/api/providers'),
     ]);
+    setMemory(mem.status === 'fulfilled' && Array.isArray(mem.value) ? mem.value : null);
+    setOps(readOps(st.status === 'fulfilled' ? st.value : null, prov.status === 'fulfilled' ? prov.value : null));
     if (st.status === 'fulfilled') { setData(st.value); setError(''); } else setError(errMsg(st.reason));
     setPending(ap.status === 'fulfilled' && Array.isArray(ap.value) ? ap.value : null);
     setSchedules(sc.status === 'fulfilled' && Array.isArray(sc.value) ? sc.value : null);
@@ -89,12 +97,12 @@ export default function Overview() {
         </div>
         <aside className="flex min-w-0 flex-col gap-4" aria-label="Status">
           <div className="hidden lg:block">{approvals}</div>
-          <RecentMemoryCard />
+          <RecentMemoryCard facts={memory} />
           <SchedulerCard data={data} schedules={schedules} canOperate={canOperate} ticking={ticking} onTick={tick} />
-          <JobQueueCard data={data} />
-          <SafetyLimitsCard />
+          <JobQueueCard data={data} ops={ops} />
+          <SafetyLimitsCard ops={ops} />
           <IntegrationsCard data={data} />
-          {data && <p className="px-2 text-[11px] text-[#77716a]">Live database state · {data.build} · {new Date(data.time).toLocaleString()}</p>}
+          {data && <p className="px-2 text-[11px] text-[#6b655e]">Live database state · {data.build} · {new Date(data.time).toLocaleString()}</p>}
         </aside>
       </div>
 

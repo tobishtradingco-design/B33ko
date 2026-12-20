@@ -25,3 +25,10 @@ export interface ScheduleRow {
   last_run_at: string | null;
   next_run_at: string;
 }
+
+export interface MemoryFact {
+  id: number;
+  agent_id?: number;
+  fact: string;
+  created_at: string;
+}

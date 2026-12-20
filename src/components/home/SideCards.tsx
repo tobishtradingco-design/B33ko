@@ -1,9 +1,32 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, FileText, ListChecks, Plus, Puzzle, ShieldCheck } from 'lucide-react';
-import type { ScheduleRow, StatusData } from './types';
+import type { MemoryFact, ScheduleRow, StatusData } from './types';
+import type { OpsStatus } from '../../lib/opsStatus';
+import { usePlainText } from '../../lib/plainText';
 import { Badge, Panel, PanelHead, SampleTag, num } from './shared';
 
-export function RecentMemoryCard() {
+export function RecentMemoryCard({ facts }: { facts: MemoryFact[] | null }) {
+  const { t } = usePlainText();
+  const live = (facts ?? []).slice(0, 3);
+  if (live.length > 0) {
+    return (
+      <Panel label="Recent memory">
+        <PanelHead icon={<FileText size={22} />} iconBg="bg-[#D8F5D8]" title="Recent memory" right={<Badge>Live</Badge>} />
+        <ul className="flex flex-col gap-2 text-sm">
+          {live.map((f) => (
+            <li key={f.id} className="flex items-start gap-2.5">
+              <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#22C55E]" aria-hidden />
+              <span className="min-w-0">
+                <span className="line-clamp-2">{t(f.fact)}</span>
+                {f.agent_id ? <Link to={`/agents/${f.agent_id}`} className="text-xs font-bold text-[#57534e] underline">Agent #{f.agent_id}</Link> : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-[#57534e]">Newest saved facts across agents. Manage them on <Link to="/agents" className="font-bold text-[#141414] underline">Agents</Link>.</p>
+      </Panel>
+    );
+  }
   return (
     <Panel label="Recent memory">
       <PanelHead icon={<FileText size={22} />} iconBg="bg-[#D8F5D8]" title="Recent memory" right={<SampleTag />} />
@@ -11,7 +34,7 @@ export function RecentMemoryCard() {
         <li className="flex items-start gap-2.5"><span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#22C55E]" aria-hidden />Keep email short and friendly.</li>
         <li className="flex items-start gap-2.5"><span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#22C55E]" aria-hidden />Reserve Friday afternoons for design work.</li>
       </ul>
-      <p className="mt-3 text-xs text-[#77716a]">Example notes. Real memory is kept per agent on <Link to="/agents" className="font-bold text-[#141414] underline">Agents</Link>.</p>
+      <p className="mt-3 text-xs text-[#57534e]">{facts ? 'No saved memory yet. Example notes shown.' : 'Example notes.'} Real memory is kept per agent on <Link to="/agents" className="font-bold text-[#141414] underline">Agents</Link>.</p>
     </Panel>
   );
 }
@@ -54,7 +77,7 @@ export function SchedulerCard({ data, schedules, canOperate, ticking, onTick }: 
   );
 }
 
-export function JobQueueCard({ data }: { data: StatusData | null }) {
+export function JobQueueCard({ data, ops }: { data: StatusData | null; ops: OpsStatus }) {
   const c = data?.counts;
   return (
     <Panel label="Job queue">
@@ -68,12 +91,20 @@ export function JobQueueCard({ data }: { data: StatusData | null }) {
         ].map(([label, v]) => (
           <span key={label as string} className="rounded-xl bg-[#faf7f1] px-2 py-1.5">
             <span className="block text-base font-black">{num(v as number | undefined)}</span>
-            <span className="block text-[10px] font-bold uppercase tracking-wide text-[#77716a]">{label as string}</span>
+            <span className="block text-[10px] font-bold uppercase tracking-wide text-[#6b655e]">{label as string}</span>
           </span>
         ))}
       </Link>
-      <p className="mt-3 text-sm font-extrabold">Provider order</p>
-      <p className="text-xs text-[#57534e]">Set in Secrets Desk & router. Client only: no connection is tested from this card.</p>
+      <div className="mt-3 flex items-center gap-2">
+        <p className="flex-1 text-sm font-extrabold">Provider order</p>
+        {ops.providers.live ? <Badge>Live</Badge> : <SampleTag />}
+      </div>
+      <p className="mt-1 text-sm font-bold">
+        {ops.providers.items.map((p, i) => (
+          <span key={p.name}>{i > 0 && <span aria-hidden className="text-[#57534e]"> → </span>}{i > 0 && <span className="sr-only">, then </span>}<span className={p.active ? 'rounded bg-[#141414] px-1.5 text-[#FFC800]' : ''}>{p.name}</span>{p.active && <span className="sr-only"> (active)</span>}</span>
+        ))}
+      </p>
+      <p className="text-xs text-[#57534e]">Set in Secrets Desk & router. No connection is tested from this card.</p>
       <Link to="/integrations" className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#141414] px-4 py-2 text-sm font-bold text-white hover:bg-black">
         Secrets Desk & router <ArrowRight size={16} className="text-[#FFC800]" aria-hidden />
       </Link>
@@ -81,14 +112,22 @@ export function JobQueueCard({ data }: { data: StatusData | null }) {
   );
 }
 
-export function SafetyLimitsCard() {
+export function SafetyLimitsCard({ ops }: { ops: OpsStatus }) {
+  const { items, live } = ops.safety;
   return (
     <Panel label="Safety limits">
-      <PanelHead icon={<ShieldCheck size={22} />} iconBg="bg-[#FFF0A8]" title="Safety Limits" right={<SampleTag />} />
-      <p className="text-sm text-[#2b2b2b]">
-        Sample defaults: 120s approval window, 10s sandbox, 256 MiB memory. Use a private report to inspect actual settings on{' '}
-        <Link to="/verification" className="font-bold underline">Verification</Link>.
-      </p>
+      <PanelHead icon={<ShieldCheck size={22} />} iconBg="bg-[#FFF0A8]" title="Safety Limits" right={live ? <Badge>Live</Badge> : <SampleTag />} />
+      {live ? (
+        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+          {items.slice(0, 4).map((l) => <div key={l.label} className="contents"><dt className="text-[#57534e]">{l.label}</dt><dd className="text-right font-bold">{l.value}</dd></div>)}
+        </dl>
+      ) : (
+        <p className="text-sm text-[#2b2b2b]">
+          Sample defaults: {items.slice(0, 3).map((l) => `${l.value} ${l.label.toLowerCase()}`).join(', ')}. Use a private report to inspect actual settings on{' '}
+          <Link to="/verification" className="font-bold underline">Verification</Link>.
+        </p>
+      )}
+      <Link to="/queue" className="mt-2 inline-block text-xs font-bold underline">All limits on Queue</Link>
     </Panel>
   );
 }
@@ -141,7 +180,7 @@ export function IntegrationsCard({ data }: { data: StatusData | null }) {
             <Link to="/integrations" className="flex flex-col items-center gap-1" title={it.hit ? `${it.hit.name}: ${it.hit.mode}` : `${it.label}: not configured`}>
               <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white shadow-[0_6px_16px_-8px_rgba(20,20,20,0.35)] ring-1 ring-[#141414]/5">{it.icon}</span>
               <span className="text-xs font-semibold">{it.label}</span>
-              <span className={`text-[10px] font-bold uppercase ${it.hit?.mode === 'live' ? 'text-green-700' : 'text-[#a8a29e]'}`}>{it.hit ? it.hit.mode : data ? 'not set' : '—'}</span>
+              <span className={`text-[10px] font-bold uppercase ${it.hit?.mode === 'live' ? 'text-green-700' : 'text-[#6b655e]'}`}>{it.hit ? it.hit.mode : data ? 'not set' : '—'}</span>
             </Link>
           </li>
         ))}
@@ -149,7 +188,7 @@ export function IntegrationsCard({ data }: { data: StatusData | null }) {
           <Link to="/integrations" className="flex flex-col items-center gap-1">
             <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white shadow-[0_6px_16px_-8px_rgba(20,20,20,0.35)] ring-1 ring-[#141414]/5"><Plus size={26} aria-hidden /></span>
             <span className="text-xs font-semibold">More</span>
-            <span className="text-[10px] font-bold uppercase text-[#a8a29e]">{data ? `${list.length} total` : '—'}</span>
+            <span className="text-[10px] font-bold uppercase text-[#6b655e]">{data ? `${list.length} total` : '—'}</span>
           </Link>
         </li>
       </ul>

@@ -85,11 +85,11 @@ export default function Tasks() {
               {tasks.map((t) => (
                 <tr key={t.id}>
                   <td>#{t.id}</td>
-                  <td><button className="font-bold underline" onClick={() => open(t.id)}>{t.title}</button><br /><span className="text-xs text-[#77716a]">by {t.created_by}</span></td>
+                  <td><button className="font-bold underline" onClick={() => open(t.id)}>{t.title}</button><br /><span className="text-xs text-[#6b655e]">by {t.created_by}</span></td>
                   <td><ModePill mode={t.status} />{t.approval_id ? <span className="ml-1 text-xs">appr #{t.approval_id}</span> : null}</td>
                   <td>{t.priority}</td>
                   <td>{t.agent_id ? (agents.find((a) => a.id === t.agent_id)?.name || `#${t.agent_id}`) : '—'}</td>
-                  <td className="text-sm text-[#77716a]">{new Date(t.updated_at).toLocaleString()}</td>
+                  <td className="text-sm text-[#6b655e]">{new Date(t.updated_at).toLocaleString()}</td>
                   <td><div className="flex flex-wrap gap-1.5">
                     {canWrite && (NEXT[t.status] || []).map((n) => <button key={n} className={btnSecondary} onClick={() => transition(t.id, n)}>→ {n}</button>)}
                     {canWrite && ['draft', 'queued', 'running'].includes(t.status) && <button className={btnSecondary} onClick={() => requestApproval(t.id)}>Request approval</button>}

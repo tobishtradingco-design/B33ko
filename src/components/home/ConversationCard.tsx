@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, MessageCircle, RefreshCw } from 'lucide-react';
 import type { StatusData } from './types';
 import { Panel, SampleTag } from './shared';
+import { usePlainText } from '../../lib/plainText';
 
 interface Props { data: StatusData | null; loading: boolean; onRefresh: () => void }
 
@@ -23,13 +24,13 @@ export default function ConversationCard({ data, loading, onRefresh }: Props) {
         <h2 className="flex-1 text-lg font-black tracking-tight sm:text-xl">Conversation</h2>
         {showSample && <SampleTag />}
         <span className="hidden whitespace-nowrap text-sm font-semibold text-[#57534e] sm:inline">Recent items</span>
-        <button type="button" onClick={onRefresh} className="rounded-full p-1.5 text-[#57534e] hover:bg-[#f4efe6]" aria-label="Refresh live status">
+        <button type="button" onClick={onRefresh} className="rounded-full p-1.5 text-[#57534e] hover:bg-[#f4efe6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#141414]" aria-label="Refresh live status">
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} aria-hidden />
         </button>
       </div>
 
       <ul className="flex flex-col gap-2">
-        {!data && <li className="rounded-2xl bg-[#faf7f1] px-4 py-3 text-sm text-[#77716a]">{loading ? 'Loading recent items…' : 'Recent items are unavailable right now.'}</li>}
+        {!data && <li className="rounded-2xl bg-[#faf7f1] px-4 py-3 text-sm text-[#6b655e]">{loading ? 'Loading recent items…' : 'Recent items are unavailable right now.'}</li>}
 
         {data && rows.slice(0, 2).map((a) => <ActivityRow key={a.id} a={a} />)}
         {showSample && <SampleRow r={SAMPLE[0]} />}
@@ -53,7 +54,7 @@ export default function ConversationCard({ data, loading, onRefresh }: Props) {
       </ul>
 
       {data && (
-        <p className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#77716a]">
+        <p className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b655e]">
           <span>{showSample ? 'No activity yet. Sample items shown.' : 'Live activity'} · updated {new Date(data.time).toLocaleTimeString()}</span>
           <Link to="/activity" className="font-bold text-[#141414] underline">View all</Link>
         </p>
@@ -63,24 +64,26 @@ export default function ConversationCard({ data, loading, onRefresh }: Props) {
 }
 
 function ActivityRow({ a }: { a: StatusData['recentActivity'][number] }) {
+  const { t } = usePlainText();
   return (
     <li className="flex gap-3 rounded-2xl bg-[#faf7f1] px-4 py-2.5">
       <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full bg-[#A855F7]" aria-hidden />
       <div className="min-w-0">
-        <p className="truncate text-sm font-extrabold">{a.actor} • {a.entity_type}{a.entity_id ? ` #${a.entity_id}` : ''}</p>
-        <p className="text-sm text-[#2b2b2b]">{a.action} <span className="text-[#77716a]">· {new Date(a.created_at).toLocaleString()}</span></p>
+        <p className="truncate text-sm font-extrabold">{t(`${a.actor} • ${a.entity_type}${a.entity_id ? ` #${a.entity_id}` : ''}`)}</p>
+        <p className="text-sm text-[#2b2b2b]">{t(a.action)} <span className="text-[#6b655e]">· {new Date(a.created_at).toLocaleString()}</span></p>
       </div>
     </li>
   );
 }
 
 function SampleRow({ r }: { r: { who: string; text: string; dot: string } }) {
+  const { t } = usePlainText();
   return (
     <li className="flex gap-3 rounded-2xl bg-[#faf7f1] px-4 py-2.5">
       <span className={`mt-1.5 h-3 w-3 shrink-0 rounded-full ${r.dot}`} aria-hidden />
       <div className="min-w-0">
-        <p className="text-sm font-extrabold">{r.who}</p>
-        <p className="text-sm text-[#2b2b2b]">{r.text}</p>
+        <p className="text-sm font-extrabold">{t(r.who)}</p>
+        <p className="text-sm text-[#2b2b2b]">{t(r.text)}</p>
       </div>
     </li>
   );

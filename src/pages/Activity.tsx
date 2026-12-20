@@ -35,7 +35,7 @@ export default function Activity() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="whitespace-nowrap text-sm text-[#77716a]">{new Date(r.created_at).toLocaleString()}</td>
+                  <td className="whitespace-nowrap text-sm text-[#6b655e]">{new Date(r.created_at).toLocaleString()}</td>
                   <td className="text-sm">{r.actor}</td>
                   <td className="font-bold">{r.action}</td>
                   <td className="text-sm">{r.entity_type}{r.entity_id ? ` #${r.entity_id}` : ''}</td>

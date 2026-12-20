@@ -51,7 +51,7 @@ export default function Settings() {
             <article key={r.key} className="card">
               <div className="flex items-start justify-between gap-2">
                 <h2 className="font-mono font-extrabold">{r.key}</h2>
-                <span className="text-xs text-[#77716a]">{new Date(r.updated_at).toLocaleString()}</span>
+                <span className="text-xs text-[#6b655e]">{new Date(r.updated_at).toLocaleString()}</span>
               </div>
               <pre className="mt-2 max-h-40 overflow-auto rounded-xl bg-[#141414] p-3 text-xs text-[#FFC800]">{JSON.stringify(r.value, null, 2)}</pre>
               <div className="mt-2 flex gap-2">

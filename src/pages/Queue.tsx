@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { api, errMsg } from '../lib/api';
 import { Spinner, ErrorBox, Empty, ModePill, Modal, Field, inputCls, btnPrimary, btnSecondary, btnDanger, Toasts, useToasts } from '../components/ui';
 import { useAuth } from '../contexts/AuthContext';
+import OpsLimits from '../components/OpsLimits';
+import { readOps, type OpsStatus } from '../lib/opsStatus';
 
 interface Job { id: number; task_id: number | null; kind: string; label: string; status: string; attempts: number; max_attempts: number; run_after: string; payload: Record<string, unknown>; result: unknown; last_error: string | null; updated_at: string }
 
@@ -10,6 +12,7 @@ export default function Queue() {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [ops, setOps] = useState<OpsStatus>(() => readOps(null));
   const [show, setShow] = useState(false);
   const [detail, setDetail] = useState<Job | null>(null);
   const [ticking, setTicking] = useState(false);
@@ -24,6 +27,14 @@ export default function Queue() {
     finally { setLoading(false); }
   };
   useEffect(() => { load(); }, [status]);
+  // Provider chain and limits: /api/status first, /api/providers for the chain; Sample otherwise.
+  useEffect(() => {
+    let live = true;
+    Promise.allSettled([api<unknown>('/api/status'), api<unknown>('/api/providers')]).then(([st, pr]) => {
+      if (live) setOps(readOps(st.status === 'fulfilled' ? st.value : null, pr.status === 'fulfilled' ? pr.value : null));
+    });
+    return () => { live = false; };
+  }, []);
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,6 +82,7 @@ export default function Queue() {
           {canWrite && <button onClick={() => setShow(true)} className={btnPrimary}>Enqueue</button>}
         </div>
       </div>
+      <OpsLimits ops={ops} />
       {jobs.length === 0 ? <div className="mt-5"><Empty title="Queue is empty" hint="Enqueue a job or queue a task." /></div> : (
         <div className="mt-5 overflow-x-auto card !p-0">
           <table className="data">
@@ -83,7 +95,7 @@ export default function Queue() {
                   <td>{j.kind}</td>
                   <td><ModePill mode={j.status} /></td>
                   <td>{j.attempts}/{j.max_attempts}</td>
-                  <td className="text-sm text-[#77716a]">{new Date(j.run_after).toLocaleString()}</td>
+                  <td className="text-sm text-[#6b655e]">{new Date(j.run_after).toLocaleString()}</td>
                   <td className="max-w-[220px] truncate text-sm text-red-700" title={j.last_error || ''}>{j.last_error || '—'}</td>
                   <td><div className="flex flex-wrap gap-1.5">
                     {canWrite && ['failed', 'dead', 'done'].includes(j.status) && <button className={btnSecondary} onClick={() => act(j.id, 'requeue')}>Requeue</button>}

@@ -64,11 +64,11 @@ export default function Workflows() {
             <article key={w.id} className="card">
               <div className="flex items-start justify-between gap-2">
                 <h2 className="font-extrabold">{w.name}</h2>
-                <span className="text-xs font-bold uppercase text-[#77716a]">{w.enabled ? 'enabled' : 'disabled'}</span>
+                <span className="text-xs font-bold uppercase text-[#6b655e]">{w.enabled ? 'enabled' : 'disabled'}</span>
               </div>
               <p className="mt-1 text-sm text-[#57534e]">{w.description || 'No description.'}</p>
               <ol className="mt-2 list-decimal pl-5 text-sm">
-                {(w.steps || []).map((s, i) => <li key={i}>{s.title || `step ${i + 1}`} <span className="text-[#77716a]">({s.job_kind || 'note'})</span></li>)}
+                {(w.steps || []).map((s, i) => <li key={i}>{s.title || `step ${i + 1}`} <span className="text-[#6b655e]">({s.job_kind || 'note'})</span></li>)}
               </ol>
               {canWrite && (
                 <div className="mt-3 flex flex-wrap gap-1.5">

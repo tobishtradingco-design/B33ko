@@ -53,7 +53,7 @@ export default function Users() {
                     </select>
                   </td>
                   <td>{u.active ? 'Yes' : 'No'}</td>
-                  <td className="text-sm text-[#77716a]">{new Date(u.created_at).toLocaleString()}</td>
+                  <td className="text-sm text-[#6b655e]">{new Date(u.created_at).toLocaleString()}</td>
                   <td><button className={btnSecondary} onClick={() => update(u.id, { active: !u.active })}>{u.active ? 'Disable' : 'Enable'}</button></td>
                 </tr>
               ))}
@@ -73,14 +73,14 @@ export default function Users() {
           <tbody>
             {audit.map((a) => (
               <tr key={a.id}>
-                <td className="whitespace-nowrap text-sm text-[#77716a]">{new Date(a.created_at).toLocaleString()}</td>
+                <td className="whitespace-nowrap text-sm text-[#6b655e]">{new Date(a.created_at).toLocaleString()}</td>
                 <td className="text-sm">{a.actor}</td>
                 <td className="font-bold">{a.action}</td>
                 <td className="text-sm">{a.resource}</td>
                 <td><span className={`font-bold ${a.allowed ? 'text-green-700' : 'text-red-700'}`}>{a.allowed ? 'allow' : 'DENY'}</span></td>
               </tr>
             ))}
-            {audit.length === 0 && <tr><td colSpan={5} className="text-center text-[#77716a]">No audit entries.</td></tr>}
+            {audit.length === 0 && <tr><td colSpan={5} className="text-center text-[#6b655e]">No audit entries.</td></tr>}
           </tbody>
         </table>
       </div>

@@ -18,10 +18,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-:focus-visible {
-  outline: 3px solid var(--gold);
+/* Focus ring: a black outline with a gold halo. Gold alone is 1.5:1 on white,
+   so the black ring carries contrast on light surfaces and the gold halo on dark ones.
+   Unlayered + !important so Tailwind's focus:outline-none cannot hide it. */
+:where(a, button, input, select, textarea, summary, [tabindex], [role="switch"], [role="button"]):focus-visible {
+  outline: 3px solid var(--ink) !important;
   outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--gold) !important;
 }
+/* Gold-as-text helpers: only ever on ink; on light surfaces use the dark gold. */
+.text-gold-on-light { color: #7a5a00; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

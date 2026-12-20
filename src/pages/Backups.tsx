@@ -83,7 +83,7 @@ export default function Backups() {
                   <td><ModePill mode={b.status === 'complete' ? 'done' : b.status} /></td>
                   <td className="text-sm">{Object.values(b.row_counts || {}).reduce((a, n) => a + (Number(n) || 0), 0)} rows / {(b.tables || []).length} tables</td>
                   <td className="text-sm">{b.created_by}</td>
-                  <td className="text-sm text-[#77716a]">{new Date(b.created_at).toLocaleString()}</td>
+                  <td className="text-sm text-[#6b655e]">{new Date(b.created_at).toLocaleString()}</td>
                   <td><div className="flex flex-wrap gap-1.5">
                     <button className={btnSecondary} onClick={() => download(b.id)}>Download</button>
                     {isAdmin && <button className={btnSecondary} onClick={() => restore(b.id)}>Restore</button>}

@@ -2,28 +2,30 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
-import Login from './pages/Login';
-import Overview from './pages/Overview';
-import Agents from './pages/Agents';
-import AgentDetail from './pages/AgentDetail';
-import Tasks from './pages/Tasks';
-import Queue from './pages/Queue';
-import Schedules from './pages/Schedules';
-import Catalog from './pages/Catalog';
-import Workflows from './pages/Workflows';
-import Activity from './pages/Activity';
-import Integrations from './pages/Integrations';
-import Telegram from './pages/Telegram';
-import Approvals from './pages/Approvals';
-import Diagnostics from './pages/Diagnostics';
-import Users from './pages/Users';
-import Settings from './pages/Settings';
-import Backups from './pages/Backups';
-import Docs from './pages/Docs';
-import Verification from './pages/Verification';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { api } from './lib/api';
 import { Spinner } from './components/ui';
+import { PlainTextProvider } from './lib/plainText';
+// Routes are code-split: each page loads on first visit.
+const Login = lazy(() => import('./pages/Login'));
+const Overview = lazy(() => import('./pages/Overview'));
+const Agents = lazy(() => import('./pages/Agents'));
+const AgentDetail = lazy(() => import('./pages/AgentDetail'));
+const Tasks = lazy(() => import('./pages/Tasks'));
+const Queue = lazy(() => import('./pages/Queue'));
+const Schedules = lazy(() => import('./pages/Schedules'));
+const Catalog = lazy(() => import('./pages/Catalog'));
+const Workflows = lazy(() => import('./pages/Workflows'));
+const Activity = lazy(() => import('./pages/Activity'));
+const Integrations = lazy(() => import('./pages/Integrations'));
+const Telegram = lazy(() => import('./pages/Telegram'));
+const Approvals = lazy(() => import('./pages/Approvals'));
+const Diagnostics = lazy(() => import('./pages/Diagnostics'));
+const Users = lazy(() => import('./pages/Users'));
+const Settings = lazy(() => import('./pages/Settings'));
+const Backups = lazy(() => import('./pages/Backups'));
+const Docs = lazy(() => import('./pages/Docs'));
+const Verification = lazy(() => import('./pages/Verification'));
 
 function RegisterGate({ children }: { children: React.ReactNode }) {
   const { registered, role, refreshMe } = useAuth();
@@ -53,7 +55,7 @@ function AdminOnly({ children }: { children: React.ReactNode }) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <ProtectedRoute><Layout><RegisterGate>{children}</RegisterGate></Layout></ProtectedRoute>;
+  return <ProtectedRoute><Layout><RegisterGate><Suspense fallback={<Spinner label="Loading page" />}>{children}</Suspense></RegisterGate></Layout></ProtectedRoute>;
 }
 
 function Boot() {
@@ -62,7 +64,7 @@ function Boot() {
   if (!ready) return <div className="min-h-screen bg-[#FAF6F0]"><Spinner label="Starting" /></div>;
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
+      <Route path="/login" element={<Suspense fallback={<div className="min-h-screen bg-[#FAF6F0]"><Spinner label="Loading" /></div>}><Login /></Suspense>} />
       <Route path="/" element={<Shell><Overview /></Shell>} />
       <Route path="/agents" element={<Shell><Agents /></Shell>} />
       <Route path="/agents/:id" element={<Shell><AgentDetail /></Shell>} />
@@ -90,7 +92,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Boot />
+        <PlainTextProvider>
+          <Boot />
+        </PlainTextProvider>
       </AuthProvider>
     </BrowserRouter>
   );

@@ -60,8 +60,8 @@ export default function Schedules() {
                   <td>{s.interval_minutes} min</td>
                   <td className="text-sm">{s.task_template?.title || '—'} ({s.task_template?.job_kind || 'note'})</td>
                   <td>{s.enabled ? 'Yes' : 'No'}</td>
-                  <td className="text-sm text-[#77716a]">{s.last_run_at ? new Date(s.last_run_at).toLocaleString() : 'never'}</td>
-                  <td className="text-sm text-[#77716a]">{new Date(s.next_run_at).toLocaleString()}</td>
+                  <td className="text-sm text-[#6b655e]">{s.last_run_at ? new Date(s.last_run_at).toLocaleString() : 'never'}</td>
+                  <td className="text-sm text-[#6b655e]">{new Date(s.next_run_at).toLocaleString()}</td>
                   <td><div className="flex gap-1.5">
                     {canWrite && <button className={btnSecondary} onClick={() => toggle(s)}>{s.enabled ? 'Disable' : 'Enable'}</button>}
                     {role === 'admin' && <button className={btnDanger} onClick={() => remove(s.id)}>Delete</button>}

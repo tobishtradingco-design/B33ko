@@ -60,7 +60,7 @@ export default function Integrations() {
                     <td className="font-mono text-xs">{p.credential_env}</td>
                     <td>{p.credential_configured ? 'Yes' : 'No'}</td>
                     <td><ModePill mode={p.mode} /></td>
-                    <td className="max-w-[260px] truncate text-xs text-[#77716a]" title={p.last_result || ''}>{p.last_result || 'never probed'}</td>
+                    <td className="max-w-[260px] truncate text-xs text-[#6b655e]" title={p.last_result || ''}>{p.last_result || 'never probed'}</td>
                     <td>{canWrite && !p.active && <button className={btnSecondary} onClick={() => setActive(p.provider)}>Set active</button>}</td>
                   </tr>
                 ))}
@@ -74,11 +74,11 @@ export default function Integrations() {
           {rows.map((i) => (
             <article key={i.id} className="card">
               <div className="flex items-start justify-between gap-2">
-                <div><h2 className="font-extrabold">{i.name}</h2><p className="text-xs text-[#77716a]">{i.kind} · {i.provider}</p></div>
+                <div><h2 className="font-extrabold">{i.name}</h2><p className="text-xs text-[#6b655e]">{i.kind} · {i.provider}</p></div>
                 <ModePill mode={i.mode} />
               </div>
               <p className="mt-2 text-xs text-[#57534e]">Config (non-secret): <span className="font-mono">{JSON.stringify(i.config)}</span></p>
-              <p className="mt-1 text-xs text-[#77716a]">{i.last_check_at ? `Last check ${new Date(i.last_check_at).toLocaleString()}` : 'Never probed'}</p>
+              <p className="mt-1 text-xs text-[#6b655e]">{i.last_check_at ? `Last check ${new Date(i.last_check_at).toLocaleString()}` : 'Never probed'}</p>
               {i.last_result && <p className="mt-1 break-words text-xs text-[#57534e]">{i.last_result}</p>}
               {canWrite && (
                 <div className="mt-3 flex gap-1.5">

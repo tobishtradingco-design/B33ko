@@ -70,7 +70,7 @@ export default function Telegram() {
             <Field label="Text" htmlFor="tgt"><input id="tgt" className={inputCls} value={text} onChange={(e) => setText(e.target.value)} required maxLength={4000} /></Field>
             <div className="flex items-end"><button className={btnPrimary} type="submit">Send</button></div>
           </form>
-        ) : <p className="mt-2 text-sm text-[#77716a]">Viewers cannot send.</p>}
+        ) : <p className="mt-2 text-sm text-[#6b655e]">Viewers cannot send.</p>}
       </section>
       <Toasts toasts={toasts} />
     </div>

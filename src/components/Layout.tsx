@@ -4,6 +4,7 @@ import { LayoutDashboard, Bot, ListChecks, Layers, CalendarClock, BookOpen, Work
 import { useAuth } from '../contexts/AuthContext';
 import { BrandLockup } from './home/BrandLogo';
 import { honeycombDark } from './home/shared';
+import { PlainTextToggle } from '../lib/plainText';
 
 const NAV = [
   { section: 'Operate' },
@@ -79,6 +80,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <a href="https://t.me/b33ko_bot" target="_blank" rel="noopener noreferrer" className="mb-3 flex items-center gap-2 rounded-xl bg-[#FFC800] px-3 py-2 text-sm font-bold text-[#141414]">
           <Send size={16} aria-hidden /> Open Telegram
         </a>
+        <PlainTextToggle dark className="mb-3" />
         <p className="truncate text-xs text-[#d6d3d1]" title={user?.email || ''}>{user?.email}</p>
         <p className="mt-0.5 text-xs font-bold text-[#FFC800]">{registered ? (role || '…') : 'unregistered'}</p>
         <button onClick={logout} className="mt-2 flex w-full items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-bold text-white hover:bg-white/20">
@@ -135,6 +137,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 <CircleDot size={15} aria-hidden /> Sample preview
               </span>
             )}
+            <PlainTextToggle dark className="hidden sm:inline-flex" />
             <button className="rounded-full border border-white/30 bg-black/60 p-2 text-white hover:bg-white/10" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
               <Menu size={18} aria-hidden />
             </button>

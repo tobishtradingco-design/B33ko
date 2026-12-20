@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Loader2, AlertTriangle, Inbox } from 'lucide-react';
 
 export function Spinner({ label = 'Loading' }: { label?: string }) {
   return (
-    <div className="flex items-center gap-2 py-8 justify-center text-[#77716a]" role="status" aria-live="polite">
+    <div className="flex items-center gap-2 py-8 justify-center text-[#6b655e]" role="status" aria-live="polite">
       <Loader2 className="animate-spin" size={20} aria-hidden />
       <span>{label}…</span>
     </div>
@@ -25,7 +25,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 
 export function Empty({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-[#e0d7c6] bg-white/60 p-8 text-center text-[#77716a]">
+    <div className="rounded-2xl border border-dashed border-[#e0d7c6] bg-white/60 p-8 text-center text-[#6b655e]">
       <Inbox size={28} className="mx-auto mb-2" aria-hidden />
       <p className="font-semibold text-[#141414]">{title}</p>
       {hint && <p className="mt-1 text-sm">{hint}</p>}
@@ -69,17 +69,22 @@ export function Field({ label, children, hint, htmlFor }: { label: string; child
     <label htmlFor={htmlFor} className="block">
       <span className="mb-1 block text-sm font-semibold text-[#141414]">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-[#77716a]">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-[#6b655e]">{hint}</span>}
     </label>
   );
 }
 
-export const inputCls = 'w-full rounded-xl border border-[#e0d7c6] bg-white px-3 py-2.5 text-sm text-[#141414] placeholder:text-[#a8a29e] focus:outline-none focus:ring-2 focus:ring-[#FFC800] focus:border-[#141414]';
+export const inputCls = 'w-full rounded-xl border border-[#e0d7c6] bg-white px-3 py-2.5 text-sm text-[#141414] placeholder:text-[#78716c] focus:outline-none focus:ring-2 focus:ring-[#FFC800] focus:border-[#141414]';
 export const btnPrimary = 'rounded-full bg-[#141414] px-4 py-2 text-sm font-bold text-[#FFC800] hover:bg-black focus:outline-none focus:ring-2 focus:ring-[#FFC800] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
 export const btnSecondary = 'rounded-full bg-[#f0e6d4] px-4 py-2 text-sm font-bold text-[#141414] hover:bg-[#e6d9c2] focus:outline-none focus:ring-2 focus:ring-[#141414] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
 export const btnDanger = 'rounded-full bg-red-700 px-4 py-2 text-sm font-bold text-white hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden />

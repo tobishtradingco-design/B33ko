@@ -38,7 +38,7 @@ export default function Login() {
         <div className="mb-6 text-center">
           <img src="/brand/b33ko-logo.png" alt="B33KO logo" className="mx-auto h-20 w-20 rounded-3xl object-cover" />
           <h1 className="mt-3 text-2xl font-black">b33ko ops</h1>
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#77716a]">busy as a bee</p>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#6b655e]">busy as a bee</p>
         </div>
         <form onSubmit={submit} className="flex flex-col gap-4" aria-label={mode === 'in' ? 'Sign in' : 'Sign up'}>
           <Field label="Email" htmlFor="email">
@@ -50,12 +50,12 @@ export default function Login() {
           {error && <p className="rounded-xl bg-red-100 px-3 py-2 text-sm font-semibold text-red-900" role="alert">{error}</p>}
           <button type="submit" disabled={busy} className={btnPrimary}>{busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : 'Create account'}</button>
         </form>
-        <div className="my-4 text-center text-sm text-[#77716a]">or</div>
+        <div className="my-4 text-center text-sm text-[#6b655e]">or</div>
         <button onClick={google} className="w-full rounded-full border border-[#e0d7c6] bg-white px-4 py-2.5 text-sm font-bold hover:bg-stone-50">Continue with Google</button>
         <button onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setError(''); }} className="mt-4 w-full text-center text-sm font-semibold text-[#57534e] underline">
           {mode === 'in' ? 'Need an account? Sign up' : 'Have an account? Sign in'}
         </button>
-        <p className="mt-4 text-center text-xs text-[#77716a]">Demo: demo@b33ko.local · first registered user becomes admin.</p>
+        <p className="mt-4 text-center text-xs text-[#6b655e]">Demo: demo@b33ko.local · first registered user becomes admin.</p>
         <p className="mt-2 text-center text-xs"><Link to="/docs" className="underline text-[#57534e]">Read the docs &amp; recovery notes</Link></p>
       </div>
     </div>
