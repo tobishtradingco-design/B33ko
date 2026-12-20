@@ -193,7 +193,7 @@ function openSheet(s){
   $("sheet").classList.add("open");
   $("copyBtn").onclick=()=>navigator.clipboard.writeText($("sheetPrompt").textContent);
   $("tgBtn").onclick=()=>{
-    if(tg&&tg.sendData){tg.sendData(JSON.stringify({skill:s.name}))}
+    if(tg&&tg.sendData){tg.sendData(JSON.stringify({skill:s.name,initData:tg.initData||""}))}
     else{window.open("https://t.me/b33ko_bot?start=godmode","_blank")}
   };
 }

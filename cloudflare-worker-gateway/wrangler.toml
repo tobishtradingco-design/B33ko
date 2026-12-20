@@ -1,0 +1,26 @@
+# B33KO Cloudflare Worker gateway. NO SECRETS IN THIS FILE.
+# Secrets are set with `wrangler secret put <NAME>`:
+#   HARK_API_TOKEN            bearer the dashboard sends and the backend expects
+#   GATEWAY_HMAC_SECRET       shared with the backend (HARK_GATEWAY_HMAC_SECRET) for request signing
+#   TELEGRAM_WEBHOOK_SECRET   same value passed to Telegram setWebhook as secret_token
+# Plain (non-secret) settings live in [vars] below.
+name = "b33ko-gateway"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ENABLED = "0"                       # set "1" only after an explicit deployment decision
+BACKEND_URL = ""                    # https://your-backend.example.com (https required)
+BACKEND_WEBHOOK_PATH = "/api/telegram/update"
+BACKEND_TIMEOUT_MS = "10000"
+ALLOW_IDS = ""                      # comma-separated Telegram chat/user ids, or "*"
+ALLOWED_ORIGINS = ""                # comma-separated dashboard origins for CORS
+RATE_LIMIT_PER_MINUTE = "30"        # per isolate fallback limit; 0 disables
+
+# Optional shared rate limiter (Workers Rate Limiting binding). Uncomment to use:
+# [[unsafe.bindings]]
+# name = "RATE_LIMITER"
+# type = "ratelimit"
+# namespace_id = "1001"
+# simple = { limit = 30, period = 60 }

@@ -12,7 +12,7 @@ from unittest import mock
 from agent.integrations import slack, twilio_sms
 from agent.integrations.approval import ApprovalGate, ApprovalError
 from agent.integrations.status import NotConfigured
-from tests.test_integrations_fakes import FakeTransport, make_ctx, tool_map
+from tests.test_integrations_fakes import FakeTransport, make_ctx, tool_map, core_map
 
 SECRET = "slack-signing-test"
 
@@ -135,11 +135,16 @@ class MessagingToolsTest(unittest.TestCase):
                "TWILIO_AUTH_TOKEN": "t", "TWILIO_FROM_NUMBER": "+15550001111",
                "HARK_SMS_ALLOWED_TO": ""}
         with mock.patch.dict(os.environ, env):
-            t = tool_map(make_ctx(http))
+            ctx = make_ctx(http)
+            direct = tool_map(ctx)
+            self.assertIn("DENIED", direct["slack_post"](channel="C1", text="hi"))
+            self.assertIn("DENIED", direct["sms_send"](to="+254700000001", body="hi"))
+            self.assertEqual(http.calls, [])  # handlers never mint their own token
+            t = core_map(ctx)
             self.assertTrue(json.loads(t["slack_post"](channel="C1", text="hi"))["posted"])
             self.assertEqual(json.loads(t["sms_send"](to="+254700000001", body="hi"))["sid"], "SM9")
         with mock.patch.dict(os.environ, {"SLACK_BOT_TOKEN": ""}):
-            t = tool_map(make_ctx(FakeTransport([])))
+            t = core_map(make_ctx(FakeTransport([])))
             self.assertIn("NOT CONFIGURED", t["slack_post"](channel="C1", text="hi"))
 
 

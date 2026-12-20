@@ -22,5 +22,23 @@ def make_ctx(transport=None, gate=None, token_vault=None):
 
 
 def tool_map(ctx):
+    """Direct handlers (no core approval). Token-gated tools are denied this way."""
     from agent.integrations import tools
     return {t["name"]: t["handler"] for t in tools.tools(ctx)}
+
+
+def core_map(ctx, approve=lambda n, a: True):
+    """Each tool invoked through Agent._invoke, as the agent loop would: core asks
+    `approve`, and only on a yes mints the token and calls the tool's execute()."""
+    from agent.core import Agent
+    from agent.integrations import tools
+    agent = Agent(llm=NoLLM(), memory=ctx.memory, workspace=tempfile.mkdtemp(),
+                  approve=approve)
+    agent.ctx = ctx
+    defs = {t["name"]: t for t in tools.tools(ctx)}
+
+    class _Reg:
+        def get(self, name):
+            return defs.get(name)
+    agent.tools = _Reg()
+    return {n: (lambda n=n: (lambda **kw: agent._invoke(n, kw)))() for n in defs}

@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+data/
+workspace/
+tests/
+recovered/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.sqlite

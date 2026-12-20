@@ -1,10 +1,12 @@
 """Agent tools for the integrations. Registered by agent/tools/registry.py.
 
-Approval model: every tool with an external effect is needs_approval=True, so
-Agent._invoke asks the human first (default deny; nested/unattended runs are refused
-with DENIED_NO_APPROVER). Only after that yes does the handler mint a single-use token
-bound to the exact arguments and call the client, which verifies it. Tool arguments
-carry the payee/amount/recipient so the approval prompt shows them."""
+Approval model: every tool with an external effect is token-gated: it declares
+prepare() (a preview with no effect) and execute(preview_id, approval_token, ...).
+Agent._invoke asks the human (default deny; nested/unattended runs are refused with
+DENIED_NO_APPROVER) and, only on a yes, core mints the single-use token with
+GATE.approve() and passes it to execute(); the client verifies it. Handlers in this
+module never mint tokens. Called directly (no core), a gated tool is denied.
+Tool arguments carry the payee/amount/recipient so the approval prompt shows them."""
 import json
 import os
 import time
@@ -12,7 +14,6 @@ import time
 from .approval import GATE, ApprovalError
 from .status import NotConfigured, status_all
 
-CORE_APPROVER = "agent-core-approval"
 
 
 def _err(e):
@@ -37,12 +38,6 @@ def tools(ctx):
                                                 vault=getattr(ctx, "token_vault", None))
         return state["oauth"]
 
-    def run_gated(prepare, execute):
-        """Called only after Agent._invoke got the human's yes for these exact args."""
-        prev = prepare()
-        token = gate.approve(prev["preview_id"], CORE_APPROVER)
-        return execute(prev["preview_id"], token)
-
     def safe(fn):
         def wrapped(**kw):
             try:
@@ -52,6 +47,40 @@ def tools(ctx):
                 return _err(e)
         wrapped.__name__ = fn.__name__
         return wrapped
+
+    def safe_prepare(fn):
+        """Preview step: dict passes through for core; any failure becomes a string."""
+        def wrapped(**kw):
+            try:
+                return fn(**kw)
+            except Exception as e:
+                return _err(e)
+        wrapped.__name__ = fn.__name__
+        return wrapped
+
+    def safe_exec(fn):
+        def wrapped(preview_id, approval_token, **kw):
+            try:
+                out = fn(preview_id, approval_token, **kw)
+                return out if isinstance(out, str) else json.dumps(out, default=str)
+            except Exception as e:
+                return _err(e)
+        wrapped.__name__ = fn.__name__
+        return wrapped
+
+    def gated(name, desc, params, prepare, execute):
+        """Token-gated tool. Called directly (no core approval) it is denied."""
+        p, x = safe_prepare(prepare), safe_exec(execute)
+
+        def direct(**kw):
+            prev = p(**kw)
+            if isinstance(prev, dict) and prev.get("preview_id"):
+                # The preview stays unapproved and expires; nothing executes.
+                return "DENIED: approval token required (default deny)"
+            return prev
+        direct.__name__ = name
+        return tool(name, desc, params, direct, needs_approval=True, prepare=p,
+                    execute=x, gate=gate)
 
     # ---------- status ----------
     def integrations_status():
@@ -70,7 +99,7 @@ def tools(ctx):
                      "currency and payee; the user must approve.")
         return p
 
-    def stripe_payment_execute(preview_id, amount, currency, payee):
+    def stripe_execute_prepare(preview_id, amount, currency, payee):
         prev = gate.get(preview_id)
         if not prev or not prev["action"].startswith("stripe."):
             return "DENIED: unknown or expired preview"
@@ -78,11 +107,16 @@ def tools(ctx):
         pp = prev["params"]
         if (minor, cur, str(payee).strip()) != (pp["amount"], pp["currency"], pp["payee"]):
             return "DENIED: amount/currency/payee differ from the approved preview"
+        return {"preview_id": preview_id, "summary": prev["summary"]}
+
+    def stripe_execute(preview_id, approval_token, amount=None, currency=None, payee=None):
+        prev = gate.get(preview_id)
+        if not prev:
+            return "DENIED: unknown or expired preview"
         c = stripe_pay.StripeClient(transport=http, gate=gate)
-        token = gate.approve(preview_id, CORE_APPROVER)
         if prev["action"] == "stripe.checkout_session":
-            return c.create_checkout_session(preview_id, token)
-        return c.create_payment_intent(preview_id, token)
+            return c.create_checkout_session(preview_id, approval_token)
+        return c.create_payment_intent(preview_id, approval_token)
 
     # ---------- Google ----------
     def google_oauth_start():
@@ -100,9 +134,13 @@ def tools(ctx):
     def gmail_draft(to, subject, body):
         return google.GmailClient(oauth(), transport=http, gate=gate).draft(to, subject, body)
 
-    def gmail_send(to, subject, body):
-        g = google.GmailClient(oauth(), transport=http, gate=gate)
-        return run_gated(lambda: g.prepare_send(to, subject, body), g.send)
+    def gmail(): return google.GmailClient(oauth(), transport=http, gate=gate)
+
+    def gmail_send_prepare(to, subject, body):
+        return gmail().prepare_send(to, subject, body)
+
+    def gmail_send_execute(preview_id, approval_token, **_):
+        return gmail().send(preview_id, approval_token)
 
     def gcal_list(days=7):
         now = time.time()
@@ -111,20 +149,29 @@ def tools(ctx):
         return google.CalendarClient(oauth(), transport=http, gate=gate).list(
             time.strftime(fmt, time.gmtime(now)), time.strftime(fmt, time.gmtime(now + d * 86400)))
 
-    def gcal_create(summary, start, end, attendees=""):
-        c = google.CalendarClient(oauth(), transport=http, gate=gate)
-        return run_gated(lambda: c.prepare_create(summary, start, end, attendees), c.create)
+    def gcal(): return google.CalendarClient(oauth(), transport=http, gate=gate)
+
+    def gcal_create_prepare(summary, start, end, attendees=""):
+        return gcal().prepare_create(summary, start, end, attendees)
+
+    def gcal_create_execute(preview_id, approval_token, **_):
+        return gcal().create(preview_id, approval_token)
 
     # ---------- Slack / SMS ----------
-    def slack_post(channel, text):
+    def slack_post_prepare(channel, text):
         c = slack.SlackClient(transport=http, gate=gate)
         if not c.token:
             raise NotConfigured("Slack not configured: set SLACK_BOT_TOKEN")
-        return run_gated(lambda: c.prepare_post(channel, text), c.post)
+        return c.prepare_post(channel, text)
 
-    def sms_send(to, body):
-        c = twilio_sms.TwilioSms(transport=http, gate=gate)
-        return run_gated(lambda: c.prepare(to, body), c.send)
+    def slack_post_execute(preview_id, approval_token, **_):
+        return slack.SlackClient(transport=http, gate=gate).post(preview_id, approval_token)
+
+    def sms_send_prepare(to, body):
+        return twilio_sms.TwilioSms(transport=http, gate=gate).prepare(to, body)
+
+    def sms_send_execute(preview_id, approval_token, **_):
+        return twilio_sms.TwilioSms(transport=http, gate=gate).send(preview_id, approval_token)
 
     # ---------- images ----------
     def image_generate(prompt, size="1024x1024"):
@@ -156,10 +203,10 @@ def tools(ctx):
              "Preview a Stripe charge (no effect). kind: payment_intent or checkout_session.",
              {"amount": s, "currency": s, "payee": s, "description": s, "kind": s},
              safe(stripe_payment_prepare)),
-        tool("stripe_payment_execute",
-             "Create the previewed Stripe PaymentIntent/Checkout Session (approval).",
-             {"preview_id": s, "amount": s, "currency": s, "payee": s},
-             safe(stripe_payment_execute), needs_approval=True),
+        gated("stripe_payment_execute",
+              "Create the previewed Stripe PaymentIntent/Checkout Session (approval).",
+              {"preview_id": s, "amount": s, "currency": s, "payee": s},
+              stripe_execute_prepare, stripe_execute),
         tool("google_oauth_start", "Get the Google consent URL (OAuth code + PKCE).", {},
              safe(google_oauth_start)),
         tool("google_oauth_finish", "Finish Google OAuth with the redirect's code and state.",
@@ -169,17 +216,17 @@ def tools(ctx):
         tool("gmail_read", "Read one Gmail message.", {"message_id": s}, safe(gmail_read)),
         tool("gmail_draft", "Create a Gmail draft (not sent).",
              {"to": s, "subject": s, "body": s}, safe(gmail_draft)),
-        tool("gmail_send", "Send an email via Gmail (approval).",
-             {"to": s, "subject": s, "body": s}, safe(gmail_send), needs_approval=True),
+        gated("gmail_send", "Send an email via Gmail (approval).",
+              {"to": s, "subject": s, "body": s}, gmail_send_prepare, gmail_send_execute),
         tool("gcal_list", "List Google Calendar events for the next N days.",
              {"days": {"type": "integer"}}, safe(gcal_list)),
-        tool("gcal_create", "Create a Google Calendar event (approval). RFC3339 times.",
-             {"summary": s, "start": s, "end": s, "attendees": s}, safe(gcal_create),
-             needs_approval=True),
-        tool("slack_post", "Post a Slack message with the bot token (approval).",
-             {"channel": s, "text": s}, safe(slack_post), needs_approval=True),
-        tool("sms_send", "Send an SMS via Twilio (approval).", {"to": s, "body": s},
-             safe(sms_send), needs_approval=True),
+        gated("gcal_create", "Create a Google Calendar event (approval). RFC3339 times.",
+              {"summary": s, "start": s, "end": s, "attendees": s},
+              gcal_create_prepare, gcal_create_execute),
+        gated("slack_post", "Post a Slack message with the bot token (approval).",
+              {"channel": s, "text": s}, slack_post_prepare, slack_post_execute),
+        gated("sms_send", "Send an SMS via Twilio (approval).", {"to": s, "body": s},
+              sms_send_prepare, sms_send_execute),
         tool("image_generate", "Generate an image for design work (cost-capped).",
              {"prompt": s, "size": s}, safe(image_generate)),
         tool("media_understand",

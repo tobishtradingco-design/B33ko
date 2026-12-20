@@ -1,21 +1,96 @@
+# Hark Open local stack (G22).
+#   docker compose up -d                       backend only (default)
+#   docker compose --profile ollama up -d      + local Ollama model server
+#   docker compose --profile browser up -d     + Playwright MCP browser service
+#   docker compose --profile scheduler up -d   + standing scheduler (hark.py --scheduler)
+# Profiles combine: --profile ollama --profile browser.
+# Secrets live in .env (copy .env.example; .env is gitignored). Every port binds 127.0.0.1.
+# When the ollama profile is on, set LLM_PROVIDER=ollama and LLM_BASE_URL=http://ollama:11434/v1 in .env.
+# When the browser profile is on, set PLAYWRIGHT_URL=http://playwright:8931/mcp in .env.
+name: hark-open
+
+x-hark-common: &hark-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: hark-open:local
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    HARK_HOST: 0.0.0.0
+    HARK_PORT: "8787"
+  volumes:
+    - ./data:/app/data
+    - ./workspace:/app/workspace
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+
 services:
   hark:
-    build: .
-    env_file: .env
-    ports: ["127.0.0.1:8787:8787"]
-    volumes:
-      - ./data:/app/data
-      - ./workspace:/app/workspace
-    depends_on: [ollama]
-    restart: unless-stopped
+    <<: *hark-common
+    command: ["python", "hark.py", "--serve"]
+    ports:
+      - "127.0.0.1:8787:8787"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8787/', timeout=4).status < 300 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  hark-scheduler:
+    <<: *hark-common
+    profiles: [scheduler]
+    command: ["python", "hark.py", "--scheduler"]
+    depends_on:
+      hark:
+        condition: service_healthy
+    healthcheck:
+      # Process check only: the scheduler has no HTTP port.
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0 if b'--scheduler' in open('/proc/1/cmdline','rb').read() else 1)"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+
   ollama:
     image: ollama/ollama:latest
-    ports: ["127.0.0.1:11434:11434"]
-    volumes: ["ollama:/root/.ollama"]
+    profiles: [ollama]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama:/root/.ollama
     restart: unless-stopped
-  # Optional MCP servers (uncomment + set *_URL env to enable):
-  # filesystem-mcp:
-  #   image: mcp/filesystem:latest
-  #   ports: ["127.0.0.1:8801:8000"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  playwright:
+    # Image and flags unverified against a live pull; check the Playwright MCP README.
+    image: mcr.microsoft.com/playwright/mcp:latest
+    profiles: [browser]
+    command: ["--headless", "--host", "0.0.0.0", "--port", "8931"]
+    ports:
+      - "127.0.0.1:8931:8931"
+    restart: unless-stopped
+    init: true
+    ipc: host
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8931/').then(()=>process.exit(0)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
 volumes:
   ollama:

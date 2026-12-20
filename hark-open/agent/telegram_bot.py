@@ -90,19 +90,23 @@ class TelegramGateway:
                 self.agents[chat_id] = Agent(approve=approve)
             return self.agents[chat_id]
 
-    def _download(self, file_id, dest_name, agent):
+    def _download_to(self, file_id, dest_name, agent):
+        """Returns (note, saved_path or None)."""
         info = self.api("getFile", file_id=file_id)
         path = (info.get("result") or {}).get("file_path", "")
         if not path or ".." in path:
-            return "ERROR: bad file path."
+            return "ERROR: bad file path.", None
         url = f"https://api.telegram.org/file/bot{self.token}/{path}"
         dest = agent.ctx.confine(dest_name)
         with urllib.request.urlopen(url, timeout=60) as r:
             data = r.read(10 * 1024 * 1024 + 1)
         if len(data) > 10 * 1024 * 1024:
-            return "ERROR: file over 10 MB; rejected."
+            return "ERROR: file over 10 MB; rejected.", None
         dest.write_bytes(data)
-        return f"Saved to workspace: {dest.name} ({len(data)} bytes)."
+        return f"Saved to workspace: {dest.name} ({len(data)} bytes).", dest
+
+    def _download(self, file_id, dest_name, agent):
+        return self._download_to(file_id, dest_name, agent)[0]
 
     def bridge(self, agent):
         from .project_bridge import ProjectBridge
@@ -141,8 +145,19 @@ class TelegramGateway:
         if chat_id not in self.allowed and sender not in self.allowed:
             return
         thread_id = msg.get("message_thread_id")  # forum topics
-        text = (msg.get("text") or "").strip()
         agent = self._agent(chat_id)
+        # G28: Mini App "Send to Telegram" (WebApp.sendData). The handler re-checks the
+        # initData HMAC, freshness and TELEGRAM_ALLOWED_IDS before queueing a job.
+        if msg.get("web_app_data"):
+            from .integrations.telegram_hooks import web_app_data_reply
+            try:
+                wa_reply = web_app_data_reply(msg, agent.memory)
+            except Exception as e:  # never crash the polling loop
+                wa_reply = f"Not queued: {type(e).__name__}: {e}"
+            if wa_reply is not None:
+                self.send(chat_id, wa_reply, thread_id=thread_id)
+                return
+        text = (msg.get("text") or "").strip()
         if text.startswith("/project"):
             name = text.partition(" ")[2].strip() or "default"
             br = self.bridge(agent)
@@ -163,17 +178,19 @@ class TelegramGateway:
                     else:
                         fid = msg[kind]["file_id"]
                         ext = {"document": "bin", "voice": "ogg"}[kind]
-                    note = self._download(fid, f"tg-{msg['message_id']}.{ext}", agent)
-                    if kind == "voice":
-                        extra = (" Voice note stored. Transcription needs Whisper, which is absent: "
-                                 "UNSUPPORTED here, file kept in workspace.")
-                    elif kind == "photo":
-                        extra = (" Photo stored. Vision/OCR is absent: UNSUPPORTED here, "
-                                 "file kept in workspace.")
-                    else:
-                        extra = (" Document stored. Text extraction is attempted on read; "
-                                 "OCR for scans is absent: UNSUPPORTED.")
-                    self.send(chat_id, note + extra, thread_id=thread_id)
+                        if kind == "document":  # keep a safe real extension for extraction
+                            suf = str(msg[kind].get("file_name", "")).rpartition(".")[2].lower()
+                            if suf.isalnum() and 0 < len(suf) <= 5:
+                                ext = suf
+                    note, saved = self._download_to(fid, f"tg-{msg['message_id']}.{ext}", agent)
+                    if saved is not None:
+                        from .integrations.telegram_hooks import media_note
+                        try:
+                            note = note + "\n" + media_note(kind, saved)
+                        except Exception as e:  # report honestly, keep the file
+                            note = note + f"\n{kind.capitalize()} kept in workspace; " \
+                                          f"understanding failed: {type(e).__name__}"
+                    self.send(chat_id, note, thread_id=thread_id)
                     return
             self.send(chat_id, "Unsupported message type. I handle text, documents, photos, voice.",
                       thread_id=thread_id)

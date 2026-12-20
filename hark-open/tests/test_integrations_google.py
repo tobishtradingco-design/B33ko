@@ -11,7 +11,7 @@ from agent.integrations import google
 from agent.integrations.approval import ApprovalGate, ApprovalError
 from agent.integrations.status import NotConfigured
 from agent.integrations.token_vault import TokenVault
-from tests.test_integrations_fakes import FakeTransport, make_ctx, tool_map
+from tests.test_integrations_fakes import FakeTransport, make_ctx, tool_map, core_map
 
 
 def b64(s):
@@ -199,9 +199,15 @@ class GoogleToolTest(unittest.TestCase):
             self.assertTrue(start["url"].startswith(google.AUTH_URL))
             json.loads(t["google_oauth_finish"](code="good-code", state_value=start["state"]))
             self.assertEqual(json.loads(t["gmail_list"](query="", max_results=1))[0]["id"], "m1")
-            sent = json.loads(t["gmail_send"](to="b@ex.com", subject="s", body="b"))
+            n_calls = len(http.calls)
+            self.assertIn("DENIED", t["gmail_send"](to="b@ex.com", subject="s", body="b"))
+            denied = core_map(ctx, approve=lambda n, a: False)
+            self.assertIn("DENIED", denied["gmail_send"](to="b@ex.com", subject="s", body="b"))
+            self.assertEqual(len(http.calls), n_calls)  # no send without a human yes
+            c = core_map(ctx)
+            sent = json.loads(c["gmail_send"](to="b@ex.com", subject="s", body="b"))
             self.assertTrue(sent["sent"])
-            ev = json.loads(t["gcal_create"](summary="x", start="2026-12-21",
+            ev = json.loads(c["gcal_create"](summary="x", start="2026-12-21",
                                              end="2026-12-22", attendees=""))
             self.assertIn("sendUpdates=none", http.calls[-1]["url"])
             self.assertTrue(ev["created"])

@@ -18,7 +18,9 @@ declare global {
   }
 }
 
-export interface SkillPayload { type: 'skill'; id: string; version: string }
+/** `skill` mirrors `id` for the Python WebAppDataHandler; `initData` is filled in by
+ *  sendSkillToTelegram so the bot can verify the HMAC and the sender allow-list. */
+export interface SkillPayload { type: 'skill'; id: string; skill: string; version: string; initData?: string }
 
 /** True when the page was opened inside a Telegram client (Mini App / web view). */
 export function looksLikeTelegram(): boolean {
@@ -59,14 +61,16 @@ export function ensureTelegram(): Promise<TelegramWebApp | null> {
 }
 
 export function skillPayload(id: string, version: string): SkillPayload {
-  return { type: 'skill', id, version };
+  return { type: 'skill', id, skill: id, version };
 }
 
 /** Sends the payload to the bot through the Mini App. Returns false when not inside Telegram. */
 export function sendSkillToTelegram(payload: SkillPayload): boolean {
   const wa = telegramWebApp();
   if (!wa?.sendData) return false;
-  wa.sendData(JSON.stringify(payload)); // Telegram closes the Mini App after sendData
+  // initData lets the backend verify the Telegram HMAC and the owner allow-list.
+  const withInit: SkillPayload = { ...payload, initData: wa.initData || '' };
+  wa.sendData(JSON.stringify(withInit)); // Telegram closes the Mini App after sendData
   return true;
 }
 

@@ -1,0 +1,33 @@
+# Hark Open standing scheduler (SQLite jobs + run history). Install like hark-web.service:
+#   sudo systemctl enable --now hark-scheduler
+# Run exactly one scheduler per data directory.
+[Unit]
+Description=Hark Open scheduler (hark.py --scheduler)
+After=network-online.target hark-web.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hark
+Group=hark
+WorkingDirectory=/opt/b33ko/hark-open
+EnvironmentFile=/etc/hark/hark.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/b33ko/hark-open/.venv/bin/python hark.py --scheduler
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/b33ko/hark-open/data /opt/b33ko/hark-open/workspace
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

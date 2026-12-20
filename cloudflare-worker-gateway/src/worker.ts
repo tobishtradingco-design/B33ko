@@ -1,136 +1,228 @@
-// B33KO Cloudflare Worker gateway - SCAFFOLD, flag-gated, NOT live-deployed.
-// Features: Bearer auth, webhook secret header, allow-list, function-calling loop,
-// long-read buffer, 4000-char plain ASCII splitting, sanitizer.
-// Enable only with an explicit deployment decision + secrets in wrangler (never in code).
+// B33KO Cloudflare Worker gateway (G19).
+//
+// Routes
+//   GET  /health          liveness + which settings are present (never their values)
+//   POST /tg/webhook      Telegram webhook: secret-token check, allow-list, rate limit,
+//                         then forwarded to the Hark backend as an HMAC-signed request
+//   *    /api/<allowed>   dashboard API proxy: client bearer check, rate limit, CORS,
+//                         forwarded to the backend with bearer + HMAC signature
+//
+// Flag-gated: everything except /health answers 503 unless ENABLED=1.
+// Secrets come only from `wrangler secret put` (see wrangler.toml and README.md).
+import { signRequest, timingSafeEqual } from "./hmac.js";
+import { FixedWindowLimiter, allow, type RateLimitBinding } from "./ratelimit.js";
+
+export { sanitizeAscii, splitAscii, LongReadBuffer } from "./text.js";
+export { signRequest, verifyRequest, canonicalString, timingSafeEqual } from "./hmac.js";
+
 export interface Env {
-  HARK_BACKEND: string;
-  HARK_API_TOKEN: string;
-  WEBHOOK_SECRET?: string;
-  ALLOW_IDS?: string; // comma-separated numeric chat/user ids
-  LLM_API_URL?: string;
-  LLM_API_KEY?: string;
-  LLM_MODEL?: string;
   ENABLED?: string;
+  BACKEND_URL?: string;
+  HARK_BACKEND?: string; // legacy alias of BACKEND_URL
+  BACKEND_WEBHOOK_PATH?: string;
+  BACKEND_TIMEOUT_MS?: string;
+  ALLOW_INSECURE_BACKEND?: string;
+  HARK_API_TOKEN?: string; // secret
+  GATEWAY_HMAC_SECRET?: string; // secret
+  TELEGRAM_WEBHOOK_SECRET?: string; // secret
+  ALLOW_IDS?: string; // comma-separated chat/user ids, or "*"
+  ALLOWED_ORIGINS?: string; // comma-separated
+  RATE_LIMIT_PER_MINUTE?: string;
+  RATE_LIMITER?: RateLimitBinding;
 }
 
-const ALLOW = new Set(["/api/status", "/api/chat", "/api/approvals", "/api/approve",
+export interface Deps {
+  fetch: typeof fetch;
+  now: () => number; // ms
+}
+
+export const API_ALLOW = new Set(["/api/status", "/api/chat", "/api/approvals", "/api/approve",
   "/api/projects", "/api/jobs", "/api/catalog", "/api/settings"]);
-const ASCII_CHUNK = 4000;
+export const WEBHOOK_PATH = "/tg/webhook";
+export const MAX_BODY = 1024 * 1024;
+const DEFAULT_BACKEND_WEBHOOK_PATH = "/api/telegram/update";
 
-export function sanitizeAscii(input: string): string {
-  // Strip asterisks-for-formatting runs and non-ASCII; keep newlines/tabs.
-  let out = "";
-  for (const ch of input.replace(/\*+/g, "")) {
-    const code = ch.charCodeAt(0);
-    out += (code >= 32 && code < 127) || ch === "\n" || ch === "\t" ? ch : "?";
-  }
-  return out;
+type TgUser = { id?: number };
+type TgChat = { id?: number };
+type TgMsg = { chat?: TgChat; from?: TgUser };
+export interface TgUpdate {
+  update_id?: number;
+  message?: TgMsg;
+  edited_message?: TgMsg;
+  channel_post?: TgMsg;
+  callback_query?: { from?: TgUser; message?: TgMsg };
 }
 
-export function splitAscii(text: string, size = ASCII_CHUNK): string[] {
-  const clean = sanitizeAscii(text);
-  const parts: string[] = [];
-  for (let i = 0; i < Math.max(clean.length, 1); i += size) {
-    parts.push(clean.slice(i, i + size));
-  }
-  return parts;
+export function updateIds(u: TgUpdate): { chat: string; from: string } {
+  const m = u.message || u.edited_message || u.channel_post || u.callback_query?.message;
+  const from = u.callback_query?.from?.id ?? m?.from?.id;
+  return { chat: m?.chat?.id != null ? String(m.chat.id) : "", from: from != null ? String(from) : "" };
 }
 
 export function allowedIds(env: Env): Set<string> {
   return new Set((env.ALLOW_IDS || "").split(",").map((s) => s.trim()).filter(Boolean));
 }
 
-export class LongReadBuffer {
-  private parts: string[] = [];
-  push(chunk: string): void {
-    this.parts.push(chunk);
-  }
-  take(maxChars: number): { text: string; cut: string } {
-    const full = this.parts.join("");
-    this.parts = [];
-    if (full.length <= maxChars) return { text: full, cut: "none" };
-    return {
-      text: full.slice(0, maxChars),
-      cut: `explicit: kept ${maxChars} of ${full.length} chars`,
-    };
+export function isAllowed(env: Env, chat: string, from: string): boolean {
+  const ids = allowedIds(env);
+  if (ids.has("*")) return true;
+  return (chat !== "" && ids.has(chat)) || (from !== "" && ids.has(from));
+}
+
+function backendBase(env: Env): string | null {
+  const raw = (env.BACKEND_URL || env.HARK_BACKEND || "").replace(/\/+$/, "");
+  if (!raw) return null;
+  if (raw.startsWith("https://")) return raw;
+  if (env.ALLOW_INSECURE_BACKEND === "1" && raw.startsWith("http://")) return raw;
+  return null;
+}
+
+function json(obj: unknown, status = 200, extra: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff", ...extra },
+  });
+}
+
+function corsHeaders(env: Env, origin: string | null): Record<string, string> {
+  const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (!origin || !allowed.includes(origin)) return {};
+  return { "Access-Control-Allow-Origin": origin, "Vary": "Origin",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS" };
+}
+
+async function readBody(req: Request): Promise<Uint8Array<ArrayBuffer> | null> {
+  const len = Number(req.headers.get("Content-Length") || "0");
+  if (Number.isFinite(len) && len > MAX_BODY) return null;
+  const buf = new Uint8Array(await req.arrayBuffer());
+  return buf.byteLength > MAX_BODY ? null : buf;
+}
+
+async function forward(env: Env, deps: Deps, method: string, pathAndQuery: string,
+    body: Uint8Array<ArrayBuffer>): Promise<Response> {
+  const base = backendBase(env);
+  const timeout = Number(env.BACKEND_TIMEOUT_MS || "10000");
+  const sig = await signRequest(env.GATEWAY_HMAC_SECRET as string, method, pathAndQuery, body,
+    deps.now() / 1000);
+  const headers: Record<string, string> = { "Content-Type": "application/json",
+    "X-Hark-Gateway": "cf-worker", ...sig };
+  if (env.HARK_API_TOKEN) headers["Authorization"] = "Bearer " + env.HARK_API_TOKEN;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const init: RequestInit = { method, headers, signal: ctrl.signal };
+    if (method !== "GET" && method !== "HEAD") init.body = body;
+    return await deps.fetch(base + pathAndQuery, init);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-async function llmLoop(env: Env, messages: { role: string; content: string }[],
-    tools: unknown[]): Promise<string> {
-  // Minimal function-calling loop against an OpenAI-compatible endpoint.
-  if (!env.LLM_API_URL || !env.LLM_API_KEY) {
-    return "unavailable: LLM_API_URL/LLM_API_KEY not configured.";
-  }
-  for (let step = 0; step < 6; step++) {
-    const r = await fetch(env.LLM_API_URL + "/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.LLM_API_KEY },
-      body: JSON.stringify({ model: env.LLM_MODEL || "llama3.1", messages, tools, tool_choice: "auto" }),
-    });
-    if (!r.ok) return `provider error: HTTP ${r.status}`;
-    const j = (await r.json()) as {
-      choices?: { message?: { content?: string; tool_calls?: { id: string; function: { name: string; arguments: string } }[] } }[];
-    };
-    const msg = j.choices?.[0]?.message;
-    if (!msg) return "provider error: empty reply";
-    const calls = msg.tool_calls || [];
-    if (!calls.length) return msg.content || "";
-    // Tool results proxy back to the Hark backend tool runner.
-    const results = [];
-    for (const c of calls) {
-      const pr = await fetch(env.HARK_BACKEND + "/api/tool", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.HARK_API_TOKEN },
-        body: JSON.stringify({ name: c.function.name, args: JSON.parse(c.function.arguments || "{}") }),
-      });
-      results.push({ role: "tool" as const, tool_call_id: c.id, content: await pr.text() });
-    }
-    messages = [...messages, { role: "assistant", content: msg.content || "" } as never, ...results as never[]];
-  }
-  return "(Reached max worker steps.)";
+function misconfigured(env: Env): string | null {
+  if (!backendBase(env)) return "BACKEND_URL missing or not https";
+  if (!env.GATEWAY_HMAC_SECRET) return "GATEWAY_HMAC_SECRET missing";
+  return null;
 }
+
+let localLimiter: FixedWindowLimiter | null = null;
+let localLimit = -1;
+export function resetLimiterForTests(): void {
+  localLimiter = null;
+  localLimit = -1;
+}
+function limiter(env: Env): FixedWindowLimiter {
+  const n = Number(env.RATE_LIMIT_PER_MINUTE ?? "30");
+  const limit = Number.isFinite(n) ? n : 30;
+  if (!localLimiter || localLimit !== limit) {
+    localLimiter = new FixedWindowLimiter(limit, 60_000);
+    localLimit = limit;
+  }
+  return localLimiter;
+}
+
+export function health(env: Env): Response {
+  return json({ ok: true, service: "b33ko-gateway", enabled: env.ENABLED === "1",
+    configured: { backend: !!backendBase(env), hmac: !!env.GATEWAY_HMAC_SECRET,
+      telegram_secret: !!env.TELEGRAM_WEBHOOK_SECRET, api_token: !!env.HARK_API_TOKEN,
+      allow_ids: allowedIds(env).size > 0, rate_limit_binding: !!env.RATE_LIMITER } });
+}
+
+async function telegramWebhook(req: Request, env: Env, deps: Deps): Promise<Response> {
+  if (req.method !== "POST") return json({ error: "method not allowed" }, 405, { Allow: "POST" });
+  const want = env.TELEGRAM_WEBHOOK_SECRET || "";
+  const got = req.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
+  if (!want || !timingSafeEqual(got, want)) return json({ error: "forbidden" }, 401);
+  const bad = misconfigured(env);
+  if (bad) return json({ error: "gateway misconfigured" }, 503);
+  const body = await readBody(req);
+  if (!body) return json({ error: "body too large" }, 413);
+  let update: TgUpdate;
+  try {
+    update = JSON.parse(new TextDecoder().decode(body)) as TgUpdate;
+  } catch {
+    return json({ error: "invalid JSON" }, 400);
+  }
+  if (!update || typeof update !== "object") return json({ error: "invalid update" }, 400);
+  const { chat, from } = updateIds(update);
+  // Telegram retries non-2xx answers, so ignored updates are acknowledged with 200.
+  if (!isAllowed(env, chat, from)) return json({ ok: true, ignored: "not_allowed" });
+  if (!(await allow(env.RATE_LIMITER, limiter(env), "tg:" + (from || chat), deps.now()))) {
+    return json({ ok: true, ignored: "rate_limited" });
+  }
+  let r: Response;
+  try {
+    r = await forward(env, deps, "POST", env.BACKEND_WEBHOOK_PATH || DEFAULT_BACKEND_WEBHOOK_PATH, body);
+  } catch {
+    return json({ ok: false, error: "backend unreachable" }, 502); // Telegram will retry
+  }
+  if (r.status >= 500) return json({ ok: false, error: "backend error", status: r.status }, 502);
+  return json({ ok: r.ok, forwarded: true, status: r.status });
+}
+
+async function apiProxy(req: Request, env: Env, deps: Deps, url: URL): Promise<Response> {
+  const cors = corsHeaders(env, req.headers.get("Origin"));
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (!API_ALLOW.has(url.pathname)) return json({ error: "not found" }, 404, cors);
+  const auth = req.headers.get("Authorization") || "";
+  if (!env.HARK_API_TOKEN || !timingSafeEqual(auth, "Bearer " + env.HARK_API_TOKEN)) {
+    return json({ error: "unauthorized" }, 401, cors);
+  }
+  const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+  if (!(await allow(env.RATE_LIMITER, limiter(env), "api:" + ip, deps.now()))) {
+    return json({ error: "rate limited" }, 429, { ...cors, "Retry-After": "60" });
+  }
+  const bad = misconfigured(env);
+  if (bad) return json({ error: "gateway misconfigured" }, 503, cors);
+  const body = req.method === "GET" || req.method === "HEAD" ? new Uint8Array() : await readBody(req);
+  if (!body) return json({ error: "body too large" }, 413, cors);
+  let r: Response;
+  try {
+    r = await forward(env, deps, req.method, url.pathname + url.search, body);
+  } catch {
+    return json({ error: "backend unreachable" }, 502, cors);
+  }
+  return new Response(await r.text(), { status: r.status,
+    headers: { "Content-Type": r.headers.get("Content-Type") || "application/json",
+      "Cache-Control": "no-store", ...cors } });
+}
+
+export function createHandler(deps: Deps) {
+  return async function handle(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    if (url.pathname === "/health") return health(env);
+    if (env.ENABLED !== "1") return json({ error: "gateway disabled" }, 503);
+    if (url.pathname === WEBHOOK_PATH) return telegramWebhook(req, env, deps);
+    if (url.pathname.startsWith("/api/")) return apiProxy(req, env, deps, url);
+    return json({ error: "not found" }, 404);
+  };
+}
+
+const handler = createHandler({ fetch: (i, init) => fetch(i, init), now: () => Date.now() });
 
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
-    if (env.ENABLED !== "1") {
-      return new Response("gateway disabled (flag-gated scaffold)", { status: 503 });
-    }
-    const url = new URL(req.url);
-    // Telegram webhook path: secret header + allow-list enforced.
-    if (url.pathname === "/tg/webhook") {
-      if ((req.headers.get("X-Webhook-Secret") || "") !== (env.WEBHOOK_SECRET || "unset")) {
-        return new Response("forbidden", { status: 403 });
-      }
-      const update = (await req.json().catch(() => ({}))) as {
-        message?: { chat?: { id: number }; from?: { id: number }; text?: string };
-      };
-      const chat = String(update.message?.chat?.id || "");
-      const from = String(update.message?.from?.id || "");
-      const allow = allowedIds(env);
-      if (!allow.has(chat) && !allow.has(from)) {
-        return new Response("denied", { status: 403 });
-      }
-      return Response.json({ ok: true, note: "allow-listed; proxy to backend here" });
-    }
-    if (!ALLOW.has(url.pathname)) {
-      return new Response("not found", { status: 404 });
-    }
-    if ((req.headers.get("Authorization") || "") !== "Bearer " + env.HARK_API_TOKEN) {
-      return new Response("unauthorized", { status: 401 });
-    }
-    if (url.pathname === "/api/chat" && req.method === "POST") {
-      const body = (await req.json().catch(() => ({}))) as { message?: string };
-      const reply = await llmLoop(env, [{ role: "user", content: String(body.message || "") }], []);
-      return Response.json({ reply, chunks: splitAscii(reply) });
-    }
-    const upstream = new URL(env.HARK_BACKEND + url.pathname + url.search);
-    const init: RequestInit = { method: req.method, headers: { "Content-Type": "application/json" } };
-    if (req.method !== "GET" && req.method !== "HEAD") init.body = await req.text();
-    const r = await fetch(upstream.toString(), init);
-    return new Response(await r.text(), {
-      status: r.status,
-      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
-    });
+  fetch(req: Request, env: Env): Promise<Response> {
+    return handler(req, env);
   },
 };

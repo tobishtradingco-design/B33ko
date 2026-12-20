@@ -11,7 +11,7 @@ from unittest import mock
 from agent.integrations import stripe_pay
 from agent.integrations.approval import ApprovalGate, ApprovalError
 from agent.integrations.status import NotConfigured
-from tests.test_integrations_fakes import FakeTransport, make_ctx, tool_map
+from tests.test_integrations_fakes import FakeTransport, make_ctx, tool_map, core_map
 
 
 def pi_ok(*a):
@@ -136,7 +136,13 @@ class StripeToolTest(unittest.TestCase):
                                               currency="usd", payee="Shop")
             self.assertIn("DENIED", bad)
             self.assertEqual(http.calls, [])
-            ok = json.loads(t["stripe_payment_execute"](preview_id=prev["preview_id"],
+            self.assertIn("DENIED", t["stripe_payment_execute"](
+                preview_id=prev["preview_id"], amount="9.99", currency="usd", payee="Shop"))
+            self.assertEqual(http.calls, [])  # direct call: no token, no charge
+            c = core_map(ctx)
+            self.assertIn("DENIED", c["stripe_payment_execute"](
+                preview_id=prev["preview_id"], amount="99.99", currency="usd", payee="Shop"))
+            ok = json.loads(c["stripe_payment_execute"](preview_id=prev["preview_id"],
                                                         amount="9.99", currency="usd",
                                                         payee="Shop"))
         self.assertEqual(ok["id"], "pi_123")

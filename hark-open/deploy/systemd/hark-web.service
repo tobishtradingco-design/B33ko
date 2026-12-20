@@ -1,0 +1,37 @@
+# Hark Open dashboard/API server. Install:
+#   sudo cp hark-web.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#   sudo systemctl enable --now hark-web
+# Assumes the repo at /opt/b33ko, a venv at /opt/b33ko/hark-open/.venv, a system user
+# "hark", and secrets in /etc/hark/hark.env (chmod 600, owner root:hark). Adjust paths.
+[Unit]
+Description=Hark Open web/API (hark.py --serve)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hark
+Group=hark
+WorkingDirectory=/opt/b33ko/hark-open
+EnvironmentFile=/etc/hark/hark.env
+Environment=PYTHONUNBUFFERED=1
+Environment=HARK_HOST=127.0.0.1
+Environment=HARK_PORT=8787
+ExecStart=/opt/b33ko/hark-open/.venv/bin/python hark.py --serve
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/b33ko/hark-open/data /opt/b33ko/hark-open/workspace
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

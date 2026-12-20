@@ -35,6 +35,7 @@ class Agent:
         self.unattended = unattended
         self.history = []
         self.depth = depth
+        self.approver_label = "human"  # recorded as the approver on minted tokens
 
     def _system(self, user_message=""):
         facts = self.memory.all_facts()
@@ -135,11 +136,55 @@ class Agent:
             if self.depth > 0 or self.unattended:
                 self.memory.audit_approval(name, args, "denied-no-approver", "agent")
                 return "DENIED_NO_APPROVER: no approver in nested/unattended runs."
+            if t.get("execute"):
+                return self._invoke_token_gated(name, t, args)
             if not self.approve(name, args):
                 self.memory.audit_approval(name, args, "denied", "agent")
                 return "DENIED: the user did not approve this action."
             self.memory.audit_approval(name, args, "approved", "agent")
         try:
             return t["handler"](**args)
+        except TypeError as e:
+            return f"ERROR: bad arguments for {name}: {e}"
+
+    def _invoke_token_gated(self, name, t, args):
+        """External-effect tools (Stripe, Gmail send, Calendar create, Slack, SMS).
+        1. prepare(): preview with no effect (payee/amount/recipient), shown to the human.
+        2. self.approve(): the human decision. Anything but an explicit yes denies.
+        3. Only then core mints the single-use token bound to that exact preview and
+           passes it to execute(). Handlers never mint tokens (default deny)."""
+        from .integrations.approval import GATE, ApprovalError
+        gate = t.get("gate") or GATE
+        if "approval_token" in args:  # a model can never supply its own token
+            self.memory.audit_approval(name, args, "denied", "agent")
+            return "DENIED: approval_token is minted by core, not passed by the model."
+        try:
+            prev = t["prepare"](**args) if t.get("prepare") else None
+        except TypeError as e:
+            return f"ERROR: bad arguments for {name}: {e}"
+        if isinstance(prev, str):  # not configured / invalid input: nothing to approve
+            return prev
+        if not isinstance(prev, dict) or not prev.get("preview_id"):
+            return f"ERROR: {name} produced no approval preview"
+        pid = prev["preview_id"]
+        shown = dict(args)
+        if prev.get("summary"):
+            shown["approval_summary"] = prev["summary"]
+        try:
+            ok = bool(self.approve(name, shown))
+        except Exception:
+            ok = False
+        if not ok:
+            gate.deny(pid, "human")
+            self.memory.audit_approval(name, args, "denied", "agent")
+            return "DENIED: the user did not approve this action."
+        self.memory.audit_approval(name, args, "approved", "agent")
+        try:
+            token = gate.approve(pid, getattr(self, "approver_label", "") or "human")
+        except ApprovalError as e:
+            return f"DENIED: {e}"
+        try:
+            rest = {k: v for k, v in args.items() if k != "preview_id"}
+            return t["execute"](pid, token, **rest)
         except TypeError as e:
             return f"ERROR: bad arguments for {name}: {e}"
