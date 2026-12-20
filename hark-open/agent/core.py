@@ -1,8 +1,6 @@
 """Orchestrator: perception -> planning -> action -> evaluation loop."""
 import json
 import os
-from .llm import LLM
-from .llm_chain import FallbackLLM
 from .memory import Memory
 from .prompts import SYSTEM_PROMPT, PLUGIN_PROMPT_TEMPLATE
 from .sandbox import Sandbox
@@ -18,10 +16,15 @@ class Agent:
     DENIED_NO_APPROVER = "DENIED_NO_APPROVER"
 
     def __init__(self, approve=None, llm=None, memory=None, workspace=None, depth=0,
-                 sandbox=None, plugins=None, unattended=False):
+                 sandbox=None, plugins=None, unattended=False, url_fetcher=None,
+                 auto_urls=None):
         if llm is None:
-            llm = FallbackLLM() if os.getenv("LLM_FALLBACK") else LLM()
+            from .providers import default_llm  # LLM_PROVIDER / LLM_FALLBACK / mock
+            llm = default_llm()
         self.llm = llm
+        self.url_fetcher = url_fetcher  # None -> SSRF-guarded agent.urlreader.fetch_url
+        self.auto_urls = (os.getenv("HARK_AUTO_URLS", "1") != "0") if auto_urls is None else auto_urls
+        self.last_url_report = []
         self.memory = memory or Memory()
         kw = {"workspace": workspace} if workspace else {}
         self.ctx = Context(memory=self.memory, sandbox=sandbox or Sandbox(),
@@ -53,7 +56,31 @@ class Agent:
     def _ascii(self, text):
         return to_ascii(text) if os.getenv("HARK_PLAIN_ASCII") == "1" else text
 
+    def _attach_urls(self, user_message):
+        """G13: fetch URLs found in the message in code; content arrives marked untrusted."""
+        self.last_url_report = []
+        if not self.auto_urls or self.depth > 0:
+            return user_message
+        from .url_attach import attach_urls, make_llm_summarizer, _extractive
+        model_sum = make_llm_summarizer(self.llm)
+
+        def summarize(chunk):
+            if os.getenv("HARK_URL_SUMMARIZER", "model") != "model":
+                return _extractive(chunk)
+            try:
+                return model_sum(chunk)
+            except Exception:
+                return _extractive(chunk)
+        try:
+            out, self.last_url_report = attach_urls(user_message, fetch=self.url_fetcher,
+                                                    summarize=summarize)
+            return out
+        except Exception as e:  # never block the turn on URL handling
+            self.last_url_report = [{"ok": False, "error": f"url attach failed: {e}"}]
+            return user_message
+
     def run(self, user_message, max_steps=8):
+        user_message = self._attach_urls(user_message)
         self.history.append({"role": "user", "content": user_message})
         self.history = self.history[-MAX_HISTORY:]
         for _ in range(max_steps):

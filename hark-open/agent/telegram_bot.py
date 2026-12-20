@@ -28,6 +28,7 @@ class TelegramGateway:
             raise SystemExit("Set TELEGRAM_ALLOWED_IDS; refusing to run an open agent bot.")
         self.agents, self.pending, self.projects = {}, {}, {}
         self.lock = threading.Lock()
+        self._bridge = None  # ProjectBridge, created from the first agent's memory
 
     def api(self, method, **params):
         url = f"https://api.telegram.org/bot{self.token}/{method}"
@@ -103,6 +104,23 @@ class TelegramGateway:
         dest.write_bytes(data)
         return f"Saved to workspace: {dest.name} ({len(data)} bytes)."
 
+    def bridge(self, agent):
+        from .project_bridge import ProjectBridge
+        with self.lock:
+            if self._bridge is None:
+                self._bridge = ProjectBridge(agent.memory)
+            return self._bridge
+
+    def _active_project(self, chat_id, agent):
+        with self.lock:
+            proj = self.projects.get(chat_id)
+        if proj is None:  # restart: restore the chat's active project from ProjectStore
+            proj = self.bridge(agent).store.get_active(f"tg:{chat_id}")
+            if proj:
+                with self.lock:
+                    self.projects[chat_id] = proj
+        return proj
+
     def handle_callback(self, query):
         chat_id = query["message"]["chat"]["id"]
         data = query.get("data", "")
@@ -127,11 +145,13 @@ class TelegramGateway:
         agent = self._agent(chat_id)
         if text.startswith("/project"):
             name = text.partition(" ")[2].strip() or "default"
-            proj = agent.memory.project_get_or_create(name)
+            br = self.bridge(agent)
+            pname = br.open(name, scope=f"tg:{chat_id}")
             with self.lock:
-                self.projects[chat_id] = proj["name"]
-            hist = agent.memory.project_messages(proj["name"], 5)
-            self.send(chat_id, f"Project '{proj['name']}' ready. {len(hist)} recent messages restored.",
+                self.projects[chat_id] = pname
+            hist = br.history(pname, 20)
+            agent.history = list(hist)
+            self.send(chat_id, f"Project '{pname}' ready. {len(hist)} recent messages restored.",
                       thread_id=thread_id)
             return
         if not text:
@@ -180,14 +200,14 @@ class TelegramGateway:
             lines = [f"- {r['tool']}: {r['decision']}" for r in log] or ["(no recent approval activity)"]
             self.send(chat_id, "Recent approvals:\n" + "\n".join(lines), thread_id=thread_id)
             return
-        proj = None
-        with self.lock:
-            proj = self.projects.get(chat_id)
+        proj = self._active_project(chat_id, agent)
         if proj:
-            agent.memory.project_add_message(proj, "user", text)
+            if not agent.history:
+                agent.history = self.bridge(agent).history(proj, 20)
+            self.bridge(agent).add(proj, "user", text)
         reply = agent.run(text)
         if proj:
-            agent.memory.project_add_message(proj, "assistant", reply)
+            self.bridge(agent).add(proj, "assistant", reply)
         self.send(chat_id, reply, thread_id=thread_id)
 
     def run_forever(self):

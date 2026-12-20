@@ -36,21 +36,31 @@ G1   | Persistent memory, auto-injected
 
 G2   | Projects: long-running threads
      | Claimed: Built (Local/Mock Tested)
-     | Verified: Built-verified
-     | agent/memory.py project_* tables; /api/projects in agent/web.py (test_web
-     | test_projects_endpoint); Telegram /project (test_telegram test_project_command);
-     | restart persistence (test_migration test_persistence_across_restart). The original
-     | agent/projects.py ProjectStore was recovered byte-exact and is tested
-     | (tests/test_recovered_modules.py) but is NOT wired into core/web/telegram.
+     | Verified: Built-verified (local) - updated 2026-12-20
+     | Recovered agent/projects.py ProjectStore is now wired in through agent/project_bridge.py
+     | (ProjectBridge): main.py CLI (scope cli), /api/chat and /api/projects in agent/web.py
+     | (scope web), Telegram /project (scope tg:<chat>). ProjectStore is the source of truth
+     | (PROJECTS_DB, default projects.sqlite next to MEMORY_DB); writes are mirrored into
+     | memory.py project tables so old callers keep working. The active project and the last 20
+     | turns are restored after a restart. Tests: tests/test_projects_wiring.py (CLI, web and
+     | Telegram restart resume, mirror, normalisation), test_cli_build
+     | test_mock_chat_end_to_end_and_restart (two separate processes), plus the old
+     | test_migration / test_web / test_telegram project tests.
 
 G3   | Scheduled / proactive tasks (APScheduler)
      | Claimed: Built (Local/Mock Tested)
-     | Verified: Partial
-     | agent/scheduler.py, agent/job_runner.py, agent/jobs.py, cron_add/queue_add in
-     | agent/tools/ext_tools.py; tests test_scheduler, test_extensions_p1_p3 (cron reschedule,
-     | runner executes), test_delta (retry, idempotency, unattended fails closed). No
-     | APScheduler; in-process thread only, started by main.py when PROACTIVE_MINUTES is set.
-     | No resident daemon or restart-recovery of a running scheduler was verified.
+     | Verified: Built-verified (local, offline) - updated 2026-12-20; not run as a service on a host
+     | New agent/standing_scheduler.py StandingScheduler (re-exported from agent/scheduler.py):
+     | jobs and run history in SQLite (SCHEDULER_DB, default scheduler.sqlite next to
+     | MEMORY_DB); leases; on start recovers in-flight jobs left 'running' by a dead process
+     | (run closed as 'interrupted', job re-run) and missed runs (run once, coalesced, missed
+     | slot count recorded). Kinds: task (Agent unattended, fails closed), job_queue (drains
+     | JobStore: queue_add/cron_add//api/jobs), proactive, callable. Entry: hark.py --scheduler
+     | (loop) and hark.py --tick (one pass). GET /api/scheduler lists jobs and runs when a
+     | scheduler is attached to Backend (not attached by default --serve). Tests:
+     | tests/test_standing_scheduler.py (10, incl. crash/restart recovery by reopening the DB),
+     | test_cli_build test_tick_runs_queue_job and test_scheduler_loop_bounded (subprocesses).
+     | Still no APScheduler, no OS service unit, and no live resident run on a server.
 
 G4   | Panels / action buttons (approve/deny)
      | Claimed: Built (Local/Mock Tested)
@@ -61,41 +71,60 @@ G4   | Panels / action buttons (approve/deny)
 
 G5   | Personal assistant: email, calendar
      | Claimed: Built (Config/Local Tested)
-     | Verified: Partial
-     | agent/tools/comms.py has send_email (smtplib), read_inbox (imaplib), local ICS
-     | add/list calendar. Only test_agent test_unconfigured_email_errors exercises it; no test
-     | of a send/read round trip or of the ICS calendar.
+     | Verified: Built-verified (offline, fake HTTP); not live. Status: configured / not configured
+     | Old path unchanged: agent/tools/comms.py (smtplib/imaplib/ICS). New (2026-12-20 integrations pass): Gmail
+     | list/read/draft/send and Calendar list/create over Google REST in
+     | agent/integrations/google.py, tools gmail_* and gcal_* (send/create approval-gated).
+     | tests/test_integrations_google.py. See G9.
 
 G6   | Personal assistant: ordering
      | Claimed: Built (Flag-Gated / Mock Tested)
-     | Verified: Partial
-     | agent/tools/commerce.py stripe_order (21 lines): HARK_ENABLE_PAYMENTS gate,
-     | needs_approval=True, returns an "ORDER PREVIEW (not charged)". No Stripe client code at
-     | all. Gate covered by test_security test_irreversible_all_gated and test_extensions.
+     | Verified: Built-verified (offline, fake HTTP); not live. Status: configured / not configured
+     | (2026-12-20 integrations pass) agent/integrations/stripe_pay.py: Checkout Session for orders (line_items,
+     | quantity, success/cancel URLs), payee + amount in the preview, approval token, Idempotency-Key,
+     | amount cap STRIPE_MAX_AMOUNT_CENTS. Tools stripe_payment_prepare (no effect) and
+     | stripe_payment_execute (needs_approval). Old stripe_order preview tool left as is.
+     | tests/test_integrations_stripe.py.
 
 G7   | Payments (Stripe + approval gate)
      | Claimed: Built (Flag-Gated / Mock Tested)
-     | Verified: Partial
-     | Same file as G6. Approval gate verified; the Stripe adapter itself does not exist.
+     | Verified: Built-verified (offline, fake HTTP); not live. Status: configured / not configured
+     | (2026-12-20 integrations pass) PaymentIntent via POST /v1/payment_intents (STRIPE_SECRET_KEY, bracket form
+     | encoding, Connect destination for acct_ payees), single-use approval token bound to the exact
+     | params (agent/integrations/approval.py, default deny), deterministic Idempotency-Key reused on
+     | retry, webhook Stripe-Signature verification with tolerance (STRIPE_WEBHOOK_SECRET).
+     | No webhook HTTP route yet (core hook: agent/web.py). tests/test_integrations_stripe.py.
 
 G8   | Slack / SMS channels
      | Claimed: Built (Flag-Gated / Mock Tested)
-     | Verified: Partial
-     | agent/channels_p3.py (28 lines): Slack posts to SLACK_WEBHOOK_URL when enabled; SMS
-     | returns a mock string. Inbound channels and allow-list reuse are not implemented here.
-     | Gate tested in test_extensions_p1_p3 (test_gated).
+     | Verified: Built-verified (offline, fake HTTP); not live. Status: configured / not configured
+     | (2026-12-20 integrations pass) agent/integrations/slack.py: chat.postMessage with SLACK_BOT_TOKEN
+     | (approval-gated), v0 signature verification (SLACK_SIGNING_SECRET, replay window), Events
+     | intake with allow-list SLACK_ALLOWED_USERS (empty = refuse), retry de-dupe, routes to a
+     | queue callback. agent/integrations/twilio_sms.py: Twilio Messages REST (approval-gated,
+     | E.164, optional HARK_SMS_ALLOWED_TO), inbound X-Twilio-Signature check. Old
+     | agent/channels_p3.py unchanged. No inbound HTTP route yet (core hook: agent/web.py).
+     | tests/test_integrations_messaging.py.
 
 G9   | Google Calendar and Gmail OAuth, two-way
      | Claimed: Built (Flag-Gated / Mock Tested)
-     | Verified: Partial
-     | agent/google_oauth.py (28 lines): flag gate + returns "MOCK-QUEUED ..." strings. No
-     | OAuth flow, no token handling, no sync in either direction.
+     | Verified: Built-verified (offline, fake HTTP); not live. Status: configured / not configured
+     | (2026-12-20 integrations pass) agent/integrations/google.py: authorization code + PKCE (S256), server-side
+     | single-use state, refresh with skew, tokens encrypted at rest (agent/integrations/
+     | token_vault.py, HKDF + HMAC-CTR + encrypt-then-MAC, key HARK_TOKEN_KEY, file 0600, no key =
+     | refuse). Tools google_oauth_start / google_oauth_finish. agent/google_oauth.py still returns
+     | MOCK-QUEUED because tests/test_extensions_p1_p3.py line 133 asserts it (not owned by this
+     | pass; core hook: delegate to integrations.google and update that test). No /oauth/callback
+     | route yet (core hook). tests/test_integrations_google.py.
 
 G10  | Image generation for design subagent
      | Claimed: Built (Optional/Local Tested)
-     | Verified: Partial
-     | generate_image_asset in agent/tools/design.py behind HARK_ENABLE_IMAGE_GEN; only the
-     | disabled path is tested (test_extensions_p1_p3 line 143). Enabled path not exercised.
+     | Verified: Built-verified (offline, fake HTTP); not live. Status: configured / not configured
+     | (2026-12-20 integrations pass) agent/integrations/imagegen.py: ImageProvider interface, OpenAI images
+     | (OPENAI_API_KEY) and Cloudflare Workers AI (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN);
+     | no approval; daily cost cap HARK_IMAGE_BUDGET_CENTS with reserve/refund ledger, refused
+     | before any call when over. Tool image_generate. Old generate_image_asset (Pillow) unchanged.
+     | tests/test_integrations_media.py.
 
 G11  | Vector memory instead of keyword SQLite
      | Claimed: Built (Local Tested)
@@ -106,19 +135,30 @@ G11  | Vector memory instead of keyword SQLite
 
 G12  | Coding agent, docs/sheets/decks, app builder, subagents, arena, SVG, landing, specialties
      | Claimed: Built
-     | Verified: Built-verified (tools); Partial (subagents, arena)
-     | Agent() registers 31 tools (create_doc, create_sheet, create_deck, scaffold_app,
+     | Verified: Built-verified (tools); Built-verified (mock) for subagents and arena - 2026-12-20
+     | Agent() registers the builtin tools (create_doc, create_sheet, create_deck, scaffold_app,
      | generate_svg, build_landing_page, run_code, run_tests, save/run_specialty, ...);
-     | test_agent test_24_baseline_tools, test_registry. agent/subagents.py and agent/arena.py
-     | exist but no test exercises Orchestrator or Arena.
+     | test_agent test_24_baseline_tools, test_registry. agent/subagents.py Orchestrator and
+     | agent/arena.py Arena now build their clients through agent/providers.py (make_llm /
+     | default_llm), so --provider mock runs them offline. Orchestrator.delegate_detailed
+     | returns plan, per-subagent ok/error/latency, merged answer; one failing subagent does not
+     | sink the rest. Arena takes provider:model specs; compare_many runs a blind round robin
+     | and ranks by wins. Tests: tests/test_subagents_arena.py (8). Only the mock provider
+     | was used; no real model has judged or delegated.
 
 G13  | Never refuse URLs; fetch in code
      | Claimed: Built
-     | Verified: Partial
+     | Verified: Built-verified (local server) - updated 2026-12-20
      | agent/urlreader.py fetch_url + agent/tools/netsafe.py SSRF guard with redirect
      | re-checks; test_security test_blocks_private_and_creds, test_untrusted_prefix_present.
-     | The original auto-attach of URL content to the user message (attach_urls/extract_urls)
-     | is absent from the live core; the agent must call web_fetch itself.
+     | New agent/url_attach.py, called from Agent.run before the model call (depth 0,
+     | HARK_AUTO_URLS=0 disables): up to 3 URLs per message, page cap HARK_URL_PAGE_CHARS and
+     | byte cap, content wrapped in UNTRUSTED markers, long pages chunked (2000-char chunks,
+     | map_reduce per G15, model summariser with extractive fallback) with the cut disclosed;
+     | a blocked or failed URL is noted inline and the turn continues. Tests:
+     | tests/test_url_attach.py (7) against a local http server on 127.0.0.1 with the proxy
+     | bypassed and a test-only loopback validator; the production guard still blocks
+     | 127.0.0.1 (asserted). No public site was fetched in tests.
 
 G14  | github_read, cron_add, queue_add, skydive_inspect
      | Claimed: Built (Local/Mock Tested)
@@ -147,11 +187,17 @@ G17  | Plain ASCII output mode
 
 G18  | Provider fallback chain (Ollama, then Groq / Gemini / Cloudflare)
      | Claimed: Built (Local/Mock Tested)
-     | Verified: Partial
-     | agent/llm_chain.py FallbackLLM with backoff and circuit breaker (test_delta
-     | test_breaker_opens_and_skips, test_extensions test_falls_through_and_reports).
-     | agent/llm.py only knows ollama, groq, openrouter (+ generic LLM_BASE_URL). No Gemini or
-     | Cloudflare adapter.
+     | Verified: Built-verified (fake HTTP) - updated 2026-12-20; no real provider called
+     | agent/providers.py adds GeminiLLM (generateContent, key in x-goog-api-key header) and
+     | CloudflareLLM (Workers AI accounts/<id>/ai/run/<model>), stdlib urllib, env-only keys
+     | (GEMINI_API_KEY, CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN); text only, no tool calls.
+     | agent/llm_chain.py FallbackLLM: ordered chain (LLM_FALLBACK list, or auto = ollama,
+     | groq, gemini, cloudflare), unset providers skipped without a call, per-provider timeout
+     | (HARK_TIMEOUT_<PROVIDER>, hard deadline), error classes config/auth/rate_limit/timeout/
+     | server/bad_request/network/unknown, backoff only after retryable errors, circuit
+     | breaker kept. Tests: tests/test_providers_fallback.py (15) with a local fake server,
+     | plus the older test_delta / test_extensions fallback tests. Model defaults
+     | (gemini-2.5-flash, @cf/meta/llama-3.1-8b-instruct) are unverified against the live APIs.
 
 G19  | Cloudflare Worker (TypeScript) gateway
      | Claimed: Built (Scaffold / Not Live-Deployed)
@@ -212,10 +258,13 @@ G27  | Home bento cards
 
 G28  | Skill sheet: preview, Copy, Send to Telegram (WebApp.sendData)
      | Claimed: Built (Browser/DOM Tested)
-     | Verified: Partial
-     | app.html contains sendData and clipboard code. The live backend has no handler for
-     | web_app_data (the original TelegramGateway.parse_miniapp is absent from live
-     | agent/telegram_bot.py), so Send-to-Telegram has no receiving end.
+     | Verified: Partial (backend built-verified offline; not wired)
+     | (2026-12-20 integrations pass) agent/integrations/telegram_webapp.py: initData HMAC (WebAppData key from
+     | TELEGRAM_BOT_TOKEN), auth_date freshness, owner allow-list TELEGRAM_ALLOWED_IDS (empty =
+     | refuse), sender must match initData user, routes to JobStore.add with an idempotency key.
+     | Hook helper agent/integrations/telegram_hooks.py web_app_data_reply(). Still needed: call it
+     | from agent/telegram_bot.py handle_message (core), and app.html must include
+     | Telegram.WebApp.initData in the sendData JSON. tests/test_integrations_telegram_webapp.py.
 
 G29  | Queue view: provider chain, safety, limits
      | Claimed: Built (Local/API Tested)
@@ -236,10 +285,13 @@ G31  | Deep-launch buttons and Add Group
 
 G32  | Voice, photo and document understanding
      | Claimed: Built (Local Tested)
-     | Verified: Partial
-     | agent/telegram_bot.py lines 140-156 save media into the workspace and say plainly that
-     | transcription (voice) and vision/OCR (photo) are UNSUPPORTED. test_telegram
-     | test_document_saved_confined, test_voice_notice. Storage yes, understanding no.
+     | Verified: Partial (understanding built-verified offline; Telegram path not wired)
+     | (2026-12-20 integrations pass) agent/integrations/media.py: voice -> OpenAI-compatible transcription
+     | (HARK_STT_API_KEY, HARK_STT_BASE_URL, HARK_STT_MODEL), photo -> OpenAI-compatible vision
+     | (HARK_VISION_*), documents -> local pdf (stdlib text-layer parser) / docx / txt extraction;
+     | size limits voice 20 MB, photo 10 MB, document 10 MB; unconfigured or scanned input says so,
+     | never fakes. Tool media_understand; hook helper telegram_hooks.media_note() for
+     | agent/telegram_bot.py (core hook). tests/test_integrations_media.py.
 
 G33  | Topics and group work (forum topics)
      | Claimed: Built (Local Tested)
@@ -256,10 +308,12 @@ G34  | Websites: build and publish
 
 G35  | Large payloads in object store (R2 / S3 / EFS)
      | Claimed: Built (Flag-Gated / Local Tested)
-     | Verified: Partial
-     | agent/objectstore.py: local and EFS-path drivers work (test_extensions
-     | test_gated_local_driver, test_delta); r2/s3 return "driver not implemented in this
-     | build" (objectstore.py line 58-62). Recovered storage_p3.ObjectStoreAdapter is local only.
+     | Verified: Built-verified (offline, fake HTTP); not live. Status: configured / not configured
+     | (2026-12-20 integrations pass) agent/integrations/object_store.py: S3-compatible client (path-style, SigV4,
+     | checked against the AWS documented GET-object signature), PayloadStore with inline threshold
+     | HARK_PAYLOAD_INLINE_MAX, S3/R2 when HARK_S3_* set, else local HARK_PAYLOAD_DIR, sha256 check,
+     | hard cap. Old agent/objectstore.py (r2/s3 "not implemented") unchanged; core hook to delegate.
+     | tests/test_integrations_storage.py.
 
 G36  | Web Engineering skill: 17 documents
      | Claimed: Built (Reconciled)
@@ -279,21 +333,31 @@ G37  | Original b33ko-hark-suite.zip archive
 X1   | hark.py CLI entry point and build.py
      | Claimed: existed in a later build (b33ko-build-handoff.txt: "python hark.py --provider
      | mock", "python build.py --backend", 151 tests passed)
-     | Verified: Missing
-     | No source listing for either file exists in any handoff extract (only mentions). Not
-     | recovered and not invented. main.py is the working entry point (now has --help).
+     | Verified: Built-verified (local) - 2026-12-20; NEW files, not recovered originals
+     | No original listing exists, so both were written fresh. hark-open/hark.py: chat
+     | [-m TEXT] [--project], --web/--serve, --tick, --scheduler, --telegram, --provider NAME,
+     | --model, --help; hands off to main.py (run_cli, build_standing_scheduler) and agent/*.
+     | hark-open/build.py: unittest discover in temp data dirs; --backend adds an in-process
+     | HTTP smoke with the mock provider (401 without token, /api/status, /api/chat, projects).
+     | requirements.txt pinned (openai==1.109.1 required for OpenAI-compatible endpoints; the
+     | rest optional). The handoff's "--web --enhanced --pick" flags were not implemented
+     | (no spec). Tests: tests/test_cli_build.py (9).
 
 X2   | Mock provider (--provider mock)
      | Claimed: only provider that passed the clock handshake
-     | Verified: Missing
-     | No mock provider in live agent/llm.py or in the recovered original llm.py. Tests use
-     | in-test fake LLMs instead.
+     | Verified: Built-verified (local) - 2026-12-20
+     | agent/mock_llm.py MockLLM, selected by --provider mock or LLM_PROVIDER=mock. Deterministic,
+     | offline, every reply prefixed "[MOCK PROVIDER - deterministic offline stub, not a real
+     | model]"; hark.py prints a MOCK banner on stderr. Knows the planner, judge, merge and
+     | chunk-summary prompts so subagents, arena and URL chunking run end to end offline.
 
 X3   | 151-test suite
      | Claimed: 151 passed
-     | Verified: Missing
-     | Live suite is 96 tests (89 + 3 recovered rating tests + 4 recovered-module tests). The
-     | recovered original suite has 32. The 151-test build is not in the handoff.
+     | Verified: Missing (original); live suite now larger - 2026-12-20
+     | The 151-test build is still not in the handoff. Live suite on 2026-12-20: 96 baseline tests +
+     | 55 added in this pass (cli_build 9, projects_wiring 6, providers_fallback 15,
+     | standing_scheduler 10, subagents_arena 8, url_attach 7) + the separate integrations
+     | pass's tests; see the latest full-run count at the end of this file.
 
 X4   | Five-star rating / truth-label classifier (agent/rating_agent.py)
      | Claimed: in source listing, not in gap table
@@ -314,14 +378,40 @@ X6   | Authenticated localhost HTTP API
      | main.py --serve bound 127.0.0.1, 401 without token, 200 with token (this audit).
 
 X7   | Test hygiene
-     | Verified: Partial
-     | A full test run writes into hark-open/data/memory.sqlite (adds projects "alpha",
-     | "test_b33ko") and hark-open/workspace/tg-9.bin, tg-10.ogg. Some test uses the default
-     | MEMORY_DB / workspace instead of a temp dir. Not fixed in this audit.
+     | Verified: Built-verified - 2026-12-20
+     | tests/_hark_test_env.py is imported first by every pre-existing and new test module and
+     | points MEMORY_DB, PROJECTS_DB, SCHEDULER_DB and HARK_WORKSPACE at a per-run temp dir
+     | (removed at exit). Subprocess tests pass their own temp dirs. Checked: sha256 of
+     | hark-open/data/memory.sqlite and the hark-open/workspace files identical before and after
+     | a full run, and no new files appear there. tests/test_cli_build HygieneTest asserts it.
+     | The earlier pollution (projects "alpha", "test_b33ko", workspace/tg-9.bin, tg-10.ogg) is
+     | still on disk from before; it was left in place, not deleted.
 
 ------------------------------------------------------------------------------------------
 SUMMARY
 Built-verified (incl. local/mock/file qualifiers): G1 G2 G4 G11 G14 G15 G16 G17 G20 G21 G23
   G24 G25 G26 G29 G30 G31 G33 G36, X4 X5 X6 (G12 tools part)
-Partial: G3 G5 G6 G7 G8 G9 G10 G12(subagents/arena) G13 G18 G19 G22 G27 G28 G32 G34 G35 X7
-Missing: G37 (mitigated), X1 hark.py/build.py, X2 mock provider, X3 151-test build
+Built-verified offline/fake-HTTP, not live (2026-12-20): G5 G6 G7 G8 G9 G10 G35
+Built-verified local/mock/fake-HTTP, not live (2026-12-20 core pass): G2 (ProjectStore
+  wired) G3 G12 (subagents/arena) G13 G18 X1 X2 X7
+Partial: G19 G22 G27 G28 G32 G34
+Missing: G37 (mitigated), X3 151-test build (original)
+
+INTEGRATIONS PASS 2026-12-20 (EAT)
+- New package hark-open/agent/integrations/ (57 offline tests in tests/test_integrations_*.py).
+- Registered via agent/tools/registry.py (setdefault, builtins win). integrations_status tool
+  reports only "configured" / "not configured" from env presence; no service was contacted.
+- Full suite after this pass: 208 tests, OK (NO_PROXY=127.0.0.1).
+
+CORE PASS 2026-12-20 (EAT): X1 X2 X7, ProjectStore wiring (G2), G3, G18, G13, G12
+- New: hark-open/hark.py, build.py, agent/mock_llm.py, agent/providers.py,
+  agent/project_bridge.py, agent/standing_scheduler.py, agent/url_attach.py,
+  tests/_hark_test_env.py and 6 test files (55 tests).
+- Changed: agent/core.py, agent/llm_chain.py, agent/urlreader.py, agent/subagents.py,
+  agent/arena.py, agent/web.py, agent/telegram_bot.py, agent/scheduler.py (re-export), main.py,
+  requirements.txt, .env.example (appended names only), one import line in each old test file.
+- Not touched: agent/tools/registry.py, agent/integrations/, src/, api/, git.
+- Full suite: python3 -m unittest discover -s tests -> 208 tests, OK, both with HTTP(S)_PROXY
+  set and unset. python3 build.py --backend -> unittest OK + backend smoke OK (mock provider).
+  repo data/ and workspace/ unchanged by the run (sha256 compared).
+- Nothing in this pass contacted Gemini, Cloudflare, Groq, Ollama or any public site.

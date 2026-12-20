@@ -25,16 +25,20 @@ def load_catalog(path):
 
 
 class Backend:
-    def __init__(self, memory=None, plugins=None, catalog_path="./catalog/catalog.json"):
+    def __init__(self, memory=None, plugins=None, catalog_path="./catalog/catalog.json",
+                 projects=None, scheduler=None):
         from .memory import Memory
         from .plugins import PluginRegistry
+        from .project_bridge import ProjectBridge
         self.memory = memory or Memory()
+        self.projects = projects or ProjectBridge(self.memory)
         self.plugins = plugins or PluginRegistry()
         self.catalog_path = catalog_path
         self.pending_approvals = {}  # id -> {tool, args, by}
         self._next_approval = 1
         self.token = os.getenv("HARK_API_TOKEN", "")
         self.origin = os.getenv("HARK_CORS_ORIGIN", "")
+        self.scheduler = scheduler  # optional StandingScheduler for /api/scheduler
 
     # -- approval helpers used by tests and UI --
     def request_approval(self, tool, args, by="api"):
@@ -111,9 +115,10 @@ def make_handler(backend):
             if not self._auth():
                 return self._send(401, {"error": "missing or bad token"})
             if parsed.path == "/api/status":
-                from .llm_chain import parse_fallback
-                chain = parse_fallback(os.getenv("LLM_FALLBACK", "")) or [
-                    (os.getenv("LLM_PROVIDER", "ollama"), os.getenv("LLM_MODEL", "llama3.1"))]
+                from .llm_chain import resolve_chain
+                _prov = os.getenv("LLM_PROVIDER", "ollama")
+                chain = resolve_chain() or [
+                    (_prov, "mock-1" if _prov == "mock" else os.getenv("LLM_MODEL", "llama3.1"))]
                 return self._send(200, {
                     "ok": True, "provider_chain": [f"{p}:{m}" for p, m in chain],
                     "ascii": os.getenv("HARK_PLAIN_ASCII") == "1",
@@ -130,7 +135,13 @@ def make_handler(backend):
                     catalog_cache["rows"] = load_catalog(backend.catalog_path)
                 return self._send(200, {"items": catalog_cache["rows"]})
             if parsed.path == "/api/projects":
-                return self._send(200, {"projects": backend.memory.project_list()})
+                return self._send(200, {"projects": backend.projects.list()})
+            if parsed.path == "/api/scheduler":
+                if backend.scheduler is None:
+                    return self._send(200, {"enabled": False, "jobs": [], "runs": []})
+                return self._send(200, {"enabled": True,
+                                        "jobs": backend.scheduler.jobs(),
+                                        "runs": backend.scheduler.runs(limit=50)})
             if parsed.path == "/api/approvals":
                 return self._send(200, {"pending": [
                     {"id": k, **v} for k, v in backend.pending_approvals.items()]})
@@ -156,13 +167,15 @@ def make_handler(backend):
                 msg = str(body.get("message", ""))[:20000]
                 if not msg:
                     return self._send(400, {"error": "message required"})
-                proj = str(body.get("project", "default"))[:60]
-                backend.memory.project_get_or_create(proj)
-                backend.memory.project_add_message(proj, "user", msg)
+                proj = backend.projects.open(str(body.get("project", "default"))[:60],
+                                             scope="web")
                 agent = Agent(memory=backend.memory, plugins=backend.plugins)
+                agent.history = backend.projects.history(proj, 20)  # resume the thread
+                backend.projects.add(proj, "user", msg)
                 reply = agent.run(msg)
-                backend.memory.project_add_message(proj, "assistant", reply)
-                return self._send(200, {"reply": reply, "project": proj})
+                backend.projects.add(proj, "assistant", reply)
+                return self._send(200, {"reply": reply, "project": proj,
+                                        "provider": getattr(agent.llm, "last_provider", None)})
             if parsed.path == "/api/approve":
                 try:
                     aid = int(body.get("id"))

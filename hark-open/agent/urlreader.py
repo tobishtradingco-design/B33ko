@@ -20,15 +20,23 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _opener():
-    return urllib.request.build_opener(_NoRedirect)
+def _opener(proxies=None):
+    """proxies=None uses the environment's HTTP(S)_PROXY; {} connects directly."""
+    if proxies is None:
+        return urllib.request.build_opener(_NoRedirect)
+    return urllib.request.build_opener(urllib.request.ProxyHandler(proxies), _NoRedirect)
 
 
-def fetch_url(url, max_chars=30000, timeout=20):
+def fetch_url(url, max_chars=30000, timeout=20, validator=None, proxies=None,
+              max_bytes=None):
+    """validator defaults to the SSRF guard and is re-applied on every redirect hop.
+    Only tests pass a different validator (to reach a local fixture server)."""
     url = str(url)
-    opener = _opener()
+    opener = _opener(proxies)
+    validator = validator or validate_url
+    cap = int(max_bytes or MAX_BYTES)
     for _ in range(5):
-        validate_url(url)
+        validator(url)
         req = urllib.request.Request(url, headers={"User-Agent": "b33ko-hark/1.0"})
         try:
             resp = opener.open(req, timeout=timeout)
@@ -45,10 +53,10 @@ def fetch_url(url, max_chars=30000, timeout=20):
             from urllib.parse import urljoin
             url = urljoin(url, loc)
             continue
-        raw = resp.read(MAX_BYTES + 1)
-        truncated = len(raw) > MAX_BYTES
-        text = raw[:MAX_BYTES].decode("utf-8", errors="replace")
-        text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
+        raw = resp.read(cap + 1)
+        truncated = len(raw) > cap
+        text = raw[:cap].decode("utf-8", errors="replace")
+        text = re.sub(r"<(script|style)[\s\S]*?</\1>", " ", text, flags=re.I)
         text = re.sub(r"<[^>]+>", " ", text)
         text = re.sub(r"\s+", " ", text).strip()
         if os.getenv("HARK_PLAIN_ASCII") == "1":
@@ -56,5 +64,6 @@ def fetch_url(url, max_chars=30000, timeout=20):
         cut = len(text) > max_chars or truncated
         return {"url": url, "status": resp.status, "chars": len(text),
                 "text": text[:max_chars],
+                "bytes_truncated": truncated,
                 "cut": ("explicit: output truncated" if cut else "none")}
     raise ValueError("fetch failed: too many redirects")

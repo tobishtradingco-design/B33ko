@@ -1,12 +1,12 @@
 """Hark Open CLI. Commands: /project <n> /team <goal> /arena <a> <b> <prompt> /memory /tools /quit
 Run with --telegram for the gateway, --serve for the dashboard API."""
 import json
+import os
 import sys
 try:
     from dotenv import load_dotenv
     load_dotenv()
 except ImportError:
-    import os
     try:
         for line in open(".env"):
             line = line.strip()
@@ -17,6 +17,7 @@ except ImportError:
         pass
 from agent.core import Agent
 from agent.scheduler import Scheduler, proactive_check
+from agent.project_bridge import ProjectBridge
 
 
 def cli_approve(name, args):
@@ -25,6 +26,7 @@ def cli_approve(name, args):
 
 
 USAGE = """usage: python main.py [--serve | --telegram | --help]
+       (preferred entry: python hark.py --help; adds --provider, --tick, --scheduler)
 
   (no flag)   interactive CLI (needs an LLM endpoint, default local Ollama)
   --serve     dashboard HTTP API on HARK_HOST:HARK_PORT (default 127.0.0.1:8787;
@@ -34,7 +36,8 @@ USAGE = """usage: python main.py [--serve | --telegram | --help]
 
 CLI commands: /project <name>  /team <goal>  /arena <modelA> <modelB> <prompt>
               /memory  /tools  /quit
-Tests (offline, no model needed): python -m unittest discover -s tests"""
+Offline end-to-end run: python hark.py --provider mock chat -m "hello"  (MOCK replies)
+Tests (offline, no model needed): python -m unittest discover -s tests  or  python build.py"""
 
 
 def main():
@@ -49,54 +52,90 @@ def main():
         from agent.web import serve
         serve()
         return
-    agent = Agent(approve=cli_approve)
-    project = "default"
-    agent.memory.project_get_or_create(project)
-    print("Startup summary:\n" + agent.memory.startup_summary())
-    import os
+    run_cli()
+
+
+def build_standing_scheduler(memory, notify=print):
+    """StandingScheduler sharing the agent's memory, with the built-in jobs:
+    job-queue (drain queue_add/cron_add/api jobs every HARK_QUEUE_SECONDS, default 30)
+    and proactive (every PROACTIVE_MINUTES when set)."""
+    from agent.standing_scheduler import StandingScheduler
+    sch = StandingScheduler(memory=memory, notify=notify,
+                            agent_factory=lambda: Agent(memory=memory, unattended=True))
+    sch.add_job("job-queue", int(os.getenv("HARK_QUEUE_SECONDS", "30")), kind="job_queue")
     if os.getenv("PROACTIVE_MINUTES"):
+        sch.add_job("proactive", int(os.environ["PROACTIVE_MINUTES"]) * 60, kind="proactive")
+    return sch
+
+
+def handle_line(agent, bridge, project, line, out=print):
+    """One CLI line. Returns (project, keep_going)."""
+    if line == "/quit":
+        return project, False
+    try:
+        if line == "/tools":
+            out(", ".join(agent.tools.names()))
+        elif line == "/memory":
+            out("\n".join(f"- {f}" for f in agent.memory.all_facts()) or "(empty)")
+        elif line.startswith("/project"):
+            project = bridge.open(line.partition(" ")[2].strip() or "default", scope="cli")
+            agent.history = bridge.history(project, 20)
+            out(f"Project '{project}':")
+            for m in bridge.recent(project, 10):
+                out(f"  {m['role']}: {m['content'][:160]}")
+        elif line.startswith("/team "):
+            from agent.subagents import Orchestrator
+            out(Orchestrator(agent.llm).delegate(line[6:]))
+        elif line.startswith("/arena "):
+            from agent.arena import Arena
+            parts = line[7:].split(" ", 2)
+            if len(parts) < 3:
+                out("usage: /arena <providerA:modelA> <providerB:modelB> <prompt>")
+            else:
+                a, b, prompt = parts
+                r = Arena(judge=agent.llm).compare(prompt, a, b)
+                out(f"Winner: {r['winner']}\n{r['verdict']}")
+        else:
+            bridge.add(project, "user", line)
+            reply = agent.run(line)
+            bridge.add(project, "assistant", reply)
+            out(reply)
+    except Exception as e:
+        out(f"Error: {type(e).__name__}: {e}")
+    return project, True
+
+
+def run_cli(agent=None, input_fn=input, out=print, lines=None):
+    """Interactive CLI. The active project is kept in ProjectStore (scope 'cli'), so a
+    restart resumes the same thread. `lines` runs a fixed list instead of reading input."""
+    agent = agent or Agent(approve=cli_approve)
+    bridge = ProjectBridge(agent.memory)
+    project = bridge.open(bridge.active("cli"), scope="cli")
+    agent.history = bridge.history(project, 20)
+    out("Startup summary:\n" + agent.memory.startup_summary())
+    sch = None
+    if os.getenv("PROACTIVE_MINUTES") and lines is None:
         sch = Scheduler()
         sch.add("proactive", int(os.environ["PROACTIVE_MINUTES"]) * 60,
                 lambda: proactive_check(Agent(memory=agent.memory),
-                                        lambda m: print(f"\n[heads-up] {m}\n> ", end="")))
+                                        lambda m: out(f"\n[heads-up] {m}\n> ")))
         sch.start()
-    print("Hark Open ready. /project <name>, /tools, /memory, /team, /arena, /quit")
+    out(f"Hark Open ready (project '{project}'). /project <name>, /tools, /memory, /team, /arena, /quit")
+    feed = iter(lines) if lines is not None else None
     while True:
         try:
-            line = input(f"[{project}]> ").strip()
-        except (EOFError, KeyboardInterrupt):
+            line = next(feed) if feed is not None else input_fn(f"[{project}]> ")
+        except (EOFError, KeyboardInterrupt, StopIteration):
             break
+        line = line.strip()
         if not line:
             continue
-        if line == "/quit":
+        project, go = handle_line(agent, bridge, project, line, out)
+        if not go:
             break
-        try:
-            if line == "/tools":
-                print(", ".join(agent.tools.names()))
-            elif line == "/memory":
-                print("\n".join(f"- {f}" for f in agent.memory.all_facts()) or "(empty)")
-            elif line.startswith("/project"):
-                project = (line.partition(" ")[2].strip() or "default").lower().replace(" ", "-")
-                agent.memory.project_get_or_create(project)
-                print(f"Project '{project}':")
-                for m in agent.memory.project_messages(project, 10):
-                    print(f"  {m['role']}: {m['content'][:160]}")
-            elif line.startswith("/team "):
-                from agent.subagents import Orchestrator
-                print(Orchestrator(agent.llm).delegate(line[6:]))
-            elif line.startswith("/arena "):
-                from agent.arena import Arena
-                a, b, prompt = line[7:].split(" ", 2)
-                r = Arena().compare(prompt, a, b)
-                print(f"Winner: {r['winner']}\n{r['verdict']}")
-            else:
-                agent.memory.project_add_message(project, "user", line)
-                reply = agent.run(line)
-                agent.memory.project_add_message(project, "assistant", reply)
-                print(reply)
-        except Exception as e:
-            print(f"Error: {type(e).__name__}: {e}")
-
+    if sch:
+        sch.stop()
+    return project
 
 if __name__ == "__main__":
     main()

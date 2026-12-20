@@ -44,3 +44,7 @@ def proactive_check(agent, notify):
     reply = (agent.run(PROACTIVE_PROMPT) or "").strip()
     if reply and reply.upper() != "NOTHING":
         notify(reply)
+
+
+# Persistent, restart-recovering scheduler (G3). Kept in its own module; re-exported here.
+from .standing_scheduler import StandingScheduler  # noqa: E402,F401

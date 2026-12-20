@@ -1,4 +1,8 @@
 """Tests for five-star quality evaluation and truth-labeled status classification."""
+try:
+    from . import _hark_test_env  # noqa: F401  (X7: temp data dirs)
+except ImportError:
+    import _hark_test_env  # noqa: F401
 import os
 import sys
 import tempfile

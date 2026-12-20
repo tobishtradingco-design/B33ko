@@ -1,8 +1,17 @@
-openai>=1.40
-# All below are optional; the agent degrades gracefully without them.
-# python-dotenv
-# playwright
-# python-docx
-# openpyxl
-# python-pptx
-# pillow
+# Pinned to the third-party packages the code actually imports (checked 2026-12-20 by
+# scanning agent/, main.py, hark.py, build.py). Everything else is the standard library.
+# Python 3.11+ (tested here on 3.12). The unittest suite needs none of these.
+#
+# Required for real model calls through OpenAI-compatible endpoints (agent/llm.py:
+# ollama, groq, openrouter, LLM_BASE_URL). Not needed for --provider mock, gemini or
+# cloudflare, which use the stdlib. Last 1.x release, matching the 1.x client API used.
+openai==1.109.1
+#
+# Optional: the code degrades gracefully when these are missing (lazy imports).
+python-dotenv==1.2.4   # main.py .env loading (falls back to a tiny parser)
+python-docx==1.2.0     # agent/tools/docs.py create_doc
+openpyxl==3.1.5        # agent/tools/docs.py create_sheet
+python-pptx==1.0.2     # agent/tools/docs.py create_deck
+pillow==13.0.0         # agent/tools/design.py image handling
+playwright==1.66.1     # agent/tools/web.py browser (falls back to plain fetch); also needs
+                       # `python -m playwright install chromium`

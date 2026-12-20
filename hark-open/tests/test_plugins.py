@@ -1,3 +1,7 @@
+try:
+    from . import _hark_test_env  # noqa: F401  (X7: temp data dirs)
+except ImportError:
+    import _hark_test_env  # noqa: F401
 import io
 import json
 import os

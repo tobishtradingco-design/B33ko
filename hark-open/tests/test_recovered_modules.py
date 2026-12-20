@@ -5,6 +5,10 @@ tests/test_extensions_p1_p3.py (recovered byte-exact, see
 recovered/original-suite/RECOVERY_MANIFEST.txt). The remaining cases are new
 and only pin behaviour the recovered code already documents.
 """
+try:
+    from . import _hark_test_env  # noqa: F401  (X7: temp data dirs)
+except ImportError:
+    import _hark_test_env  # noqa: F401
 import os
 import tempfile
 import unittest
