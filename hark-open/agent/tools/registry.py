@@ -14,6 +14,9 @@ class ToolRegistry:
         for mod in builtin.MODULES:
             for t in mod.tools(ctx):
                 self._tools[t["name"]] = t
+        from ..integrations import tools as integration_tools  # Stripe/Google/Slack/SMS/...
+        for t in integration_tools.tools(ctx):
+            self._tools.setdefault(t["name"], t)
 
     def get(self, name):
         return self._tools.get(name)
