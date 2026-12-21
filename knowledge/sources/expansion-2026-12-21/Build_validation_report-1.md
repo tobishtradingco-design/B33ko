@@ -1,0 +1,6 @@
+|Check|Build validation report Validation of the expanded build completed on 2026-12-21. Result|||
+|---|---|---|---|
+|Python compile check (python3 -m compileall -||||
+|q app tests) Unit tests (python3 -m unittest discover -s tests -|Passed|||
+|v)||Passed: 12 tests||
+|aiogram dispatcher registration smoke test Opt-in skill cron registration smoke test Dependency resolution Live Telegram polling Live LLM, Tavily, media-provider, or MCP request Docker image build / Compose deployment|Passed: Passed: Coverage includes fail-closed allowlists, MCP exact-tool configuration, skill catalogue and scheduled metadata, built-in tool catalogue, conversation/fact persistence, one-time reminder retry behavior, recurring reminder rescheduling, public-HTTPS restrictions, and workspace path/type restrictions. The dispatcher smoke test does not authenticate with Telegram. Local validation does not mean the bot has been registered or deployed.|morning_briefing fail clearly aiogram 3.34.0, resolved together Not run; no bot token supplied|Passed: 13 message handlers registered registered; unknown slugs mcp 2.4.0, Pydantic 2.14.4 Not run; no credentials/services configured Not run; no deployment host configured|

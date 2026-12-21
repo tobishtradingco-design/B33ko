@@ -1,0 +1,735 @@
+MASTER BUILD PROMPT: INTEGRATE THE COMPLETE SKILLS AND TOOLS ECOSYSTEM INTO B33KO
+
+1. YOUR ROLE
+
+Act as a principal software architect, autonomous AI systems engineer, senior full-stack developer, DevOps engineer, cybersecurity engineer, QA engineer and agent-orchestration specialist.
+
+Your assignment is to upgrade my EXISTING B33KO system into a comprehensive autonomous AI Agent Operating System.
+
+The reference document is:
+
+"combined_agent_skills_tools_master_inventory.pdf"
+
+Use this document as the functional requirements and capability inventory.
+
+Do not simply describe what should be built. Inspect the existing repository, understand its architecture, implement the integrations, test them and document the results.
+
+2. NON-NEGOTIABLE PROJECT RULES
+
+1. The existing application is the foundation. Extend it; do not replace it.
+2. Do not remove, overwrite, disable or break existing working functionality.
+3. Do not rebuild working modules unnecessarily.
+4. Preserve existing authentication, database structures, APIs, user interfaces, integrations and workflows unless a documented migration is necessary.
+5. Never silently replace production functionality with mock implementations.
+6. Do not introduce fake integrations, fake API responses or simulated success messages.
+7. Preserve the B33KO identity, existing mascot, logo, branding and visual assets.
+8. Do not use Biko OS or Biko Markets assets, identity or functionality as B33KO identity.
+9. GitHub must remain the permanent source of truth for project knowledge, specifications, skills, tools and implementation decisions.
+10. Record discoveries and architectural decisions in the repository, not only in conversations.
+11. Commit completed and tested work in logical increments.
+12. Never expose credentials, tokens, environment variables or private user data.
+13. Maintain backward compatibility wherever possible.
+
+3. FIRST: COMPLETE EXISTING SYSTEM AUDIT
+
+Before changing code, inspect the complete repository.
+
+Identify:
+
+- Frontend architecture.
+- Backend architecture.
+- Database and migrations.
+- Authentication and authorization.
+- Existing APIs and integrations.
+- Existing AI models and providers.
+- Existing agent orchestration.
+- Existing memory systems.
+- Existing skills and tool registries.
+- Existing scheduler and background workers.
+- Existing Telegram bot functionality.
+- Existing deployment configuration.
+- Existing testing infrastructure.
+- Existing monitoring and security controls.
+
+Create:
+
+"docs/system-audit.md"
+
+"docs/current-architecture.md"
+
+"docs/existing-capabilities.md"
+
+"docs/integration-gap-analysis.md"
+
+For every existing feature, classify it as:
+
+- Working.
+- Partially working.
+- Broken.
+- Not implemented.
+- Requires external credentials.
+- Requires infrastructure.
+
+Do not assume a feature works merely because its code exists.
+
+Run the existing tests and establish a baseline before modifying anything.
+
+4. BUILD A UNIFIED SKILL REGISTRY
+
+Integrate the skills from the reference PDF into one searchable, version-controlled skill ecosystem.
+
+Create a skill registry that supports:
+
+- Skill discovery.
+- Skill installation.
+- Skill activation and deactivation.
+- Skill versioning.
+- Skill updates.
+- Skill dependencies.
+- Skill permissions.
+- Skill execution.
+- Skill scheduling.
+- Skill chaining.
+- Skill testing.
+- Skill documentation.
+- Skill usage analytics.
+- Skill rollback.
+- Skill import and export.
+
+Every skill must have:
+
+- Unique identifier.
+- Name and description.
+- Category.
+- Version.
+- Author or source.
+- Required dependencies.
+- Required tools.
+- Permission scopes.
+- Input schema.
+- Output schema.
+- Execution instructions.
+- Error handling.
+- Tests.
+- Documentation.
+
+Skills must be modular. Installing or updating one skill must not destabilize unrelated skills.
+
+5. IMPORT THE COMPLETE SKILL CATEGORIES
+
+Use the PDF as the inventory and implement the following categories.
+
+A. Productivity
+
+- Daily briefing.
+- Motivation.
+- Email triage.
+- Habit tracking.
+- Voice notes.
+- Meeting reminders.
+- Content performance reports.
+- Document-to-presentation.
+- Unread email digests.
+- Notion workflows.
+- Spam cleanup.
+- Personal secretary.
+- Task management.
+- Language tutoring.
+- Fitness coaching.
+- Meeting preparation.
+- Morning briefings.
+- Countdown timers.
+- Print and test logs.
+
+B. Entertainment
+
+- Tarot workflows.
+- Joke generation.
+- Affirmations.
+- Entertainment agents.
+- Lucky-number generation.
+
+C. Content and Media
+
+- Content calendar generation.
+- Recipe generation.
+- YouTube summarization.
+- URL summarization.
+- Motion direction.
+- Quiz generation.
+
+D. Marketing
+
+- Trend monitoring.
+- Content publishing automation.
+- Social media scheduling.
+- Campaign reporting.
+
+E. Analytics
+
+- Metrics monitoring.
+- Performance reporting.
+- Operational dashboards.
+
+F. Education
+
+- Language lessons.
+- Homework assistance.
+- Research and validation.
+- Assessment generation.
+- Educational assistants.
+
+G. Finance
+
+- Token reporting.
+- Trading research.
+- Yield research.
+- Crypto translation.
+- SDK documentation assistance.
+- Governance research.
+- Wallet reviews.
+- Watchlist monitoring.
+
+Financial execution must require explicit user authorization and appropriate risk controls.
+
+H. Development
+
+- GitHub pull-request alerts.
+- Code review.
+- AI development assistance.
+- Pull-request digests.
+- Wallet balance queries.
+- Multichain balance queries.
+
+I. Sales
+
+- LinkedIn outreach assistance.
+- CRM deadline reminders.
+- Lead research.
+- Follow-up automation.
+
+J. Communication
+
+- Email outreach.
+- Multilingual communication.
+- Voice and calling workflows.
+- Telegram and WhatsApp communication.
+
+K. AI Tools
+
+- Token analysis.
+- Security analysis.
+- Model-router assistance.
+- Video analysis.
+
+L. Health and Personal Assistance
+
+- Personal reminders.
+- Wellness information.
+- Daily personal routines.
+
+Do not blindly reproduce proprietary or unavailable implementations. Recreate equivalent functionality using lawful, accessible tools and services.
+
+6. ADD SOFTWARE FACTORY SKILLS
+
+Build a complete development capability inside B33KO.
+
+Create specialist development skills for:
+
+- Repository inspection.
+- Codebase mapping.
+- Requirements extraction.
+- Product specification writing.
+- Technical architecture.
+- Database design.
+- Frontend development.
+- Backend development.
+- API development.
+- Authentication.
+- Authorization.
+- MCP development.
+- Tool integration.
+- UI/UX design.
+- Code generation.
+- Code review.
+- Refactoring.
+- Unit testing.
+- Integration testing.
+- End-to-end testing.
+- Regression testing.
+- Performance testing.
+- Accessibility testing.
+- Application security.
+- Vulnerability scanning.
+- Documentation.
+- Git operations.
+- Branch management.
+- Worktree management.
+- Merge conflict resolution.
+- CI/CD.
+- Deployment.
+- Monitoring.
+- Rollback.
+- Incident response.
+
+The system must be able to work on existing applications without unnecessarily rebuilding them.
+
+7. CREATE SPECIALIST INTERNAL AGENTS
+
+Implement independently configurable specialist agents.
+
+Required agents:
+
+1. Chief Architect.
+2. Product and Requirements Agent.
+3. Specification Agent.
+4. Frontend Development Agent.
+5. Backend Development Agent.
+6. UI/UX Design Agent.
+7. Database and Integration Agent.
+8. QA and Testing Agent.
+9. Code Review Agent.
+10. Cybersecurity Agent.
+11. DevOps Agent.
+12. Documentation Agent.
+13. Research Agent.
+14. Business Operations Agent.
+15. Marketing Agent.
+16. Media Production Agent.
+17. Personal Assistant Agent.
+18. Monitoring and Reliability Agent.
+
+Each agent must have:
+
+- A defined responsibility.
+- System instructions.
+- Model configuration.
+- Assigned skills.
+- Permitted tools.
+- Memory boundaries.
+- Task queue.
+- Execution limits.
+- Logging.
+- Performance evaluation.
+- Escalation rules.
+
+Agents must collaborate through a central orchestrator.
+
+The orchestrator should assign tasks, collect results, resolve dependencies, detect failures and request human approval where necessary.
+
+Do not create agents that merely have different names but share no meaningful responsibility or execution boundaries.
+
+8. BUILD A MASTER TOOL REGISTRY
+
+Integrate the tool families identified in the PDF.
+
+Messaging:
+
+- Telegram.
+- WhatsApp.
+- Email.
+- Slack.
+- Voice and calling.
+
+Web and research:
+
+- Web search.
+- Browser automation.
+- URL fetching.
+- Page extraction.
+- Research and citations.
+
+Files:
+
+- File reading.
+- File writing.
+- Editing.
+- Searching.
+- Uploading.
+- Downloading.
+- PDF generation.
+- DOCX generation.
+- Spreadsheet generation.
+
+Memory:
+
+- Save.
+- Retrieve.
+- Update.
+- Consolidate.
+- Correct.
+- Expire.
+- Export.
+- User-authorized deletion.
+
+AI models:
+
+- Chat models.
+- Embeddings.
+- Vision.
+- Speech-to-text.
+- Text-to-speech.
+- Model routing.
+- Model fallback.
+
+Media:
+
+- Image generation.
+- Image editing.
+- Video generation.
+- Video rendering.
+- Audio processing.
+- Subtitles.
+- Content production.
+
+Developer tools:
+
+- Terminal.
+- Filesystem.
+- Git.
+- GitHub.
+- Code editing.
+- Build tools.
+- Test runners.
+
+Database:
+
+- SQL.
+- Schema inspection.
+- Migrations.
+- Backups.
+- Vector search.
+- Restore operations.
+
+Automation:
+
+- Scheduler.
+- Cron.
+- Webhooks.
+- Event triggers.
+- Queues.
+- Workflow execution.
+
+Business:
+
+- CRM.
+- Calendar.
+- Payments.
+- Invoicing.
+- Inventory.
+- Analytics.
+
+Security:
+
+- Secret management.
+- Permission engine.
+- Vulnerability scanning.
+- Audit logs.
+- Sandboxed execution.
+- Alerting.
+
+Deployment:
+
+- Build.
+- Test.
+- Deploy.
+- Health checks.
+- Monitoring.
+- Logs.
+- Rollback.
+
+Agent orchestration:
+
+- Agent creation.
+- Task delegation.
+- Agent communication.
+- Agent supervision.
+- Cancellation.
+- Result aggregation.
+
+9. INTEGRATION FRAMEWORK
+
+Build a standardized integration architecture supporting:
+
+- Native APIs.
+- MCP servers.
+- Webhooks.
+- REST APIs.
+- GraphQL APIs.
+- OAuth.
+- API keys.
+- Local tools.
+- External agent systems.
+
+Design integration adapters so new providers can be added without rewriting the core application.
+
+Investigate and evaluate integrations with:
+
+- Hermes.
+- OpenCode.
+- OpenClaw.
+- Google AI.
+- GitHub.
+- Telegram.
+- Notion.
+- Gmail.
+- Google Calendar.
+- Google Drive.
+- Slack.
+- WhatsApp.
+- Vercel.
+- Supabase.
+- HubSpot.
+- Salesforce.
+- Figma.
+- YouTube.
+- Social media publishing services.
+
+Do not claim a provider is integrated until its connection, permissions, execution and error handling have been tested.
+
+10. CONTINUOUS LEARNING AND KNOWLEDGE DEVELOPMENT
+
+Implement a controlled continuous-improvement system.
+
+Every meaningful work session should capture:
+
+- Task performed.
+- Agent involved.
+- Skills used.
+- Tools invoked.
+- Execution results.
+- Errors encountered.
+- Solutions discovered.
+- Tests performed.
+- Lessons learned.
+- Documentation updated.
+
+Create a knowledge pipeline:
+
+1. Capture.
+2. Validate.
+3. Deduplicate.
+4. Categorize.
+5. Store.
+6. Index.
+7. Retrieve.
+8. Reuse.
+9. Review.
+10. Improve.
+
+Store durable project knowledge in GitHub.
+
+Do not allow an agent to silently rewrite its own core instructions, grant itself permissions or modify security policies.
+
+Learning must be reviewed, versioned and reversible.
+
+11. SECURITY AND PROTECTION
+
+Security must be a foundational capability, not an optional plugin.
+
+Implement:
+
+- Role-based access control.
+- Least-privilege tool permissions.
+- Secret isolation.
+- Secure credential storage.
+- Input validation.
+- Prompt-injection defence.
+- Tool-call validation.
+- Sandboxed code execution.
+- Dependency scanning.
+- Vulnerability reporting.
+- Audit logging.
+- Rate limiting.
+- Network restrictions.
+- Backup and recovery.
+- Incident alerts.
+- Human approval for sensitive operations.
+
+The cybersecurity agent must monitor and protect the system, but must not retaliate, attack external systems or perform unauthorized counter-hacking.
+
+12. USER INTERFACE
+
+Integrate the new capabilities into the existing B33KO interface.
+
+Add or extend:
+
+- Skills marketplace.
+- Installed skills manager.
+- Tool registry.
+- Integration manager.
+- Agent control centre.
+- Agent activity monitor.
+- Task queue.
+- Memory and knowledge centre.
+- Automation scheduler.
+- Security centre.
+- Execution logs.
+- Usage and cost dashboard.
+
+Provide search, filtering, status indicators and configuration controls.
+
+Preserve the existing design language, mascot, brand assets and working interface.
+
+Do not create disconnected dashboards that duplicate existing functionality.
+
+13. ZERO-BUDGET AND PROVIDER STRATEGY
+
+Design for a zero-cost starting configuration wherever technically possible.
+
+Prioritize:
+
+- Open-source software.
+- Local execution where feasible.
+- Free model tiers.
+- Self-hosted services.
+- Open-source MCP servers.
+- Provider abstraction.
+- Optional integrations.
+
+Never assume a free tier is unlimited.
+
+Show:
+
+- Free or local.
+- Requires API key.
+- Requires paid subscription.
+- Requires external infrastructure.
+- Not currently available.
+
+Allow providers to be switched without rewriting the skill or agent.
+
+14. TESTING AND ACCEPTANCE CRITERIA
+
+Every new skill, tool, integration and agent must have tests.
+
+Test:
+
+- Installation.
+- Activation.
+- Execution.
+- Permissions.
+- Invalid inputs.
+- Provider failures.
+- Network failures.
+- Retry behavior.
+- Logging.
+- Cancellation.
+- Scheduling.
+- Memory retrieval.
+- Security boundaries.
+- Backward compatibility.
+
+Run the original test suite after every major integration.
+
+No feature should be marked COMPLETE merely because its interface exists.
+
+Use these statuses:
+
+- NOT STARTED.
+- IN DEVELOPMENT.
+- BLOCKED.
+- TESTING.
+- VERIFIED.
+- DEPENDENCY REQUIRED.
+
+A feature becomes VERIFIED only when its real execution path passes its acceptance tests.
+
+15. IMPLEMENTATION WORKFLOW
+
+Work in controlled phases.
+
+PHASE 1: Audit and baseline.
+
+PHASE 2: Architecture and compatibility plan.
+
+PHASE 3: Skill registry.
+
+PHASE 4: Tool registry and permissions.
+
+PHASE 5: Specialist agents and orchestrator.
+
+PHASE 6: Memory and knowledge system.
+
+PHASE 7: Integrations and MCP support.
+
+PHASE 8: Software factory.
+
+PHASE 9: Automation and media capabilities.
+
+PHASE 10: Security, QA and production hardening.
+
+PHASE 11: Documentation and deployment.
+
+Do not stop after writing the plan. Continue into implementation wherever the required access and infrastructure are available.
+
+Do not make destructive changes without a documented migration and rollback plan.
+
+16. REQUIRED PROJECT DOCUMENTATION
+
+Maintain these files in the repository:
+
+docs/system-audit.md
+docs/current-architecture.md
+docs/skills-catalogue.md
+docs/tools-catalogue.md
+docs/agents-registry.md
+docs/integrations-registry.md
+docs/security-architecture.md
+docs/memory-architecture.md
+docs/continuous-learning.md
+docs/testing-strategy.md
+docs/deployment-guide.md
+docs/implementation-roadmap.md
+docs/verified-capabilities.md
+docs/known-limitations.md
+
+Also maintain machine-readable registries:
+
+registry/skills/
+registry/tools/
+registry/agents/
+registry/integrations/
+
+Use consistent schemas and version control.
+
+17. FINAL DELIVERY REQUIREMENTS
+
+At completion, provide:
+
+1. Original system audit.
+2. Before-and-after architecture.
+3. Skills imported and implemented.
+4. Tools integrated and tested.
+5. Agents created and operational.
+6. Integrations connected and verified.
+7. Features requiring credentials.
+8. Features requiring payment.
+9. Features still blocked.
+10. Security test results.
+11. Regression test results.
+12. Deployment status.
+13. GitHub commits and changed files.
+14. Remaining work and recommended next phase.
+
+Include evidence for every VERIFIED feature.
+
+FINAL DIRECTIVE
+
+I am not asking for a superficial feature expansion or a dashboard full of non-functional buttons.
+
+I want the existing B33KO application to evolve into a genuinely capable, modular, extensible autonomous AI operating system.
+
+Every skill must be executable.
+
+Every tool must have a real implementation or a clearly identified external dependency.
+
+Every agent must perform its assigned work.
+
+Every integration must be tested.
+
+Every important discovery must become reusable project knowledge.
+
+Every change must preserve existing functionality.
+
+Start by auditing the existing repository. Then produce the implementation plan and begin building the highest-priority compatible components. Continue in logical, tested, documented and committed increments.

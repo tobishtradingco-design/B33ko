@@ -1,0 +1,760 @@
+### Complete skills and tools inventory
+
+This is the consolidated inventory for the three products, separated into:
+
+* Existing Mira skills.
+
+* Lapa enterprise-agent capabilities and tools.
+
+* Fabrika software-development skills and tools.
+
+* Additional tools needed to reconstruct the combined system.
+
+Important distinction: A skill is a reusable capability or instruction. A tool is an executable integration, API, command or operation. An agent is the worker that uses those skills and tools.
+
+### 1\. Mira: all 67 published skills
+
+The Mira public catalogue currently reports 67 skills across 12 categories. skills.mira.tg
+
+### Productivity (24)
+
+* Daily Briefing
+
+* Daily Motivation
+
+* Email Triage
+
+* Habit Tracker
+
+* Voice Notes to Notion
+
+* Meeting Reminders
+
+* Content Performance Report
+
+* Doc to Presentation
+
+* Daily Unread Email Digest
+
+* Notion to Landing Page
+
+* Daily Spam Cleanup
+
+* Mira Secretary
+
+* Task Manager
+
+* Language Tutor
+
+* TinyVerse DNA Calculator
+
+* Fitness Coach
+
+* Muse
+
+* Notion Secretary
+
+* Chef
+
+* Phone Report Batch
+
+* Meeting Prep
+
+* Morning Brief
+
+* Countdown Timer
+
+* Print Test Log
+
+### Entertainment (5)
+
+* Daily Tarot
+
+* Joke of the Day
+
+* Daily Affirmation
+
+* Clown Jester
+
+* Lucky Number 360
+
+### Content and media (6)
+
+* Content Calendar Creator
+
+* Daily Breakfast Recipe
+
+* YouTube Summary
+
+* URL → TL;DR
+
+* Motion Director
+
+* Engineering Quiz Maker
+
+### Marketing (2)
+
+* Daily Trend Watching
+
+* Content Auto-Posting
+
+### Analytics (1)
+
+38\. Metrics Monitoring
+
+### Education (5)
+
+* Daily English Lessons
+
+* Homework Helper
+
+* Comprehensive Research & Validation Protocol
+
+* Evolve 5 – Unit 11.1 Test
+
+* دكتور الذكاء الاصطناعي
+
+### Finance (8)
+
+* Daily Token Report
+
+* TON Trade Copilot
+
+* TON Yield Finder
+
+* Crypto Translator
+
+* SDK Trader FAQ
+
+* TON Governance Finder
+
+* Tonyx Reviewer
+
+* Watch-list Scan
+
+### Development (6)
+
+* GitHub PR Alerts
+
+* Code Review
+
+* Quantum AI Agent
+
+* PR Digest
+
+* Wallet Balance
+
+* Multichain Balance
+
+### Sales (2)
+
+* Cold Outreach on LinkedIn
+
+* CRM Task Deadline Reminder
+
+### Communication (3)
+
+* Email Outreach Automation
+
+* Kazakh Social Coach
+
+* Kira Mira Caller
+
+### AI tools (4)
+
+* Token Analyzer
+
+* WhatsApp Security Lab
+
+* Router Helper
+
+* Video Read
+
+### Health (1)
+
+67\. Daily Prayer
+
+These are catalogue entries, not a guarantee that every integration or external service is available without authorization or payment.
+
+### 2\. Mira: tools and integrations
+
+Mira advertises more than 1,000 connected tools and services. Its integration catalogue includes native integrations, managed connectors and MCP-compatible connections. mira.tg +1
+
+Communication
+
+* Telegram
+
+* Gmail
+
+* Slack
+
+* WhatsApp-related workflows
+
+* Email services
+
+Productivity
+
+* Google Calendar
+
+* Google Drive
+
+* Google Sheets
+
+* Notion
+
+* Airtable
+
+Development
+
+* GitHub
+
+* Jira
+
+* Linear
+
+* Vercel
+
+* MCP servers
+
+Sales and CRM
+
+* HubSpot
+
+* Salesforce
+
+* LinkedIn
+
+Finance
+
+* Stripe
+
+* Binance
+
+* Bybit
+
+* TON wallet integrations
+
+Content and design
+
+* Instagram
+
+* YouTube
+
+* Figma
+
+* Social publishing integrations
+
+Built-in agent capabilities
+
+* Text conversations
+
+* Voice-message processing
+
+* Image understanding
+
+* Document analysis
+
+* Web research
+
+* Image generation
+
+* Video generation
+
+* Music generation
+
+* Reminders
+
+* Recurring tasks
+
+* Group-chat management
+
+* Memory retrieval
+
+* Skill execution
+
+* Scheduled publishing
+
+### 3\. Lapa: enterprise skills and tools
+
+Lapa does not publish an equivalent fixed catalogue of individual downloadable skills. It builds custom agents around business workflows. The following is its publicly described capability inventory. Agentic AI Infrastructure +1
+
+### Agent skills
+
+| Agent            | Skills                                                                        |
+| ---------------- | ----------------------------------------------------------------------------- |
+| Receptionist     | Answer calls, qualify callers, book appointments, route inquiries             |
+| Voice agent      | Inbound calls, outbound calls, conversation handling, escalation              |
+| Customer support | Answer questions, retrieve knowledge, collect information, hand off to humans |
+| Sales agent      | Prospecting, lead qualification, follow-ups, deal progression                 |
+| Scheduling agent | Book appointments, manage calendars, coordinate availability                  |
+| CRM agent        | Read records, update customer data, manage sales pipelines                    |
+| Workflow agent   | Execute multi-step processes, synchronize data, trigger actions               |
+| Knowledge agent  | RAG, document retrieval, long-term knowledge access                           |
+| Enterprise agent | Coordinate APIs, business applications and specialized agents                 |
+
+### Lapa tools
+
+AI and reasoning
+
+* GPT-4o
+
+* Claude
+
+* Gemini Pro
+
+* Fine-tuned models
+
+* Model selection
+
+* Prompt engineering
+
+* Fallback routing
+
+Voice
+
+* Speech-to-text
+
+* Text-to-speech
+
+* Real-time audio streaming
+
+* Voice customization
+
+* Voice cloning
+
+* Interruption handling
+
+* Silence detection
+
+* Conversation management
+
+Automation
+
+* Event triggers
+
+* Workflow execution
+
+* Parallel execution
+
+* Retry handling
+
+* Error recovery
+
+* Multi-agent orchestration
+
+Enterprise integration
+
+* Salesforce
+
+* HubSpot
+
+* ServiceTitan
+
+* REST APIs
+
+* GraphQL APIs
+
+* Webhooks
+
+* Custom adapters
+
+Memory and security
+
+* Vector databases
+
+* RAG
+
+* Knowledge graphs
+
+* Long-term memory
+
+* Audit logs
+
+* Role-based access
+
+* Encryption
+
+The exact internal implementation of these tools is not publicly verified.
+
+### 4\. Fabrika: software-development skills and tools
+
+For this section, I distinguish the previously identified `berkaycubuk/fabrika` software factory from other projects called Fabrika or Fabrica.
+
+### Development agent roles
+
+These are the roles to implement in the combined factory; the exact names and roster of the previously identified repository need further source inspection.
+
+| Agent               | Responsibility                            |
+| ------------------- | ----------------------------------------- |
+| Chief Architect     | Overall system architecture               |
+| Planner             | Break projects into tasks                 |
+| Specification Agent | Requirements and technical specifications |
+| Backend Developer   | APIs, databases and services              |
+| Frontend Developer  | UI and frontend implementation            |
+| UI/UX Designer      | Design systems and interfaces             |
+| QA Engineer         | Automated and manual testing              |
+| Code Reviewer       | Review code quality                       |
+| Security Engineer   | Vulnerability detection and security      |
+| DevOps Engineer     | Deployment and infrastructure             |
+| Documentation Agent | Technical documentation                   |
+| Release Manager     | Approvals, releases and versioning        |
+
+### Development skills
+
+* Project analysis
+
+* Repository inspection
+
+* Requirements extraction
+
+* Architecture design
+
+* Technical specification writing
+
+* Task decomposition
+
+* Dependency mapping
+
+* UI design
+
+* Frontend development
+
+* Backend development
+
+* API development
+
+* Database design
+
+* Database migrations
+
+* Authentication implementation
+
+* Authorization implementation
+
+* Integration development
+
+* MCP server development
+
+* Tool development
+
+* Automated testing
+
+* End-to-end testing
+
+* Regression testing
+
+* Performance testing
+
+* Security auditing
+
+* Vulnerability remediation
+
+* Code review
+
+* Refactoring
+
+* Documentation generation
+
+* Git management
+
+* Branch management
+
+* Worktree isolation
+
+* Merge conflict resolution
+
+* CI/CD
+
+* Deployment
+
+* Rollback
+
+* Monitoring
+
+* Incident response
+
+These 36 are a proposed reconstruction checklist, not a claim that all are shipped Fabrika skills.
+
+### Software factory tools
+
+* Git
+
+* GitHub
+
+* Git worktrees
+
+* Shell execution
+
+* File system access
+
+* Code editors
+
+* Coding-agent adapters
+
+* Build tools
+
+* TypeScript compiler
+
+* Linters
+
+* Unit-test runners
+
+* Integration-test runners
+
+* Browser automation
+
+* API testing
+
+* Database clients
+
+* CI/CD pipelines
+
+* Deployment adapters
+
+* Logging
+
+* Audit trails
+
+Naming warning: The separate `staltz/fabrica` project describes composable skills, rules and routines that can be provisioned across coding agents. It is not interchangeable with the previously investigated Fabrika product. staltz/fabrica · GitHub
+
+### 5\. Combined system: additional skills to build
+
+To reproduce the three products in one autonomous agent OS, I would extend the inventories with these capabilities.
+
+A. Core intelligence
+
+Essential
+
+* Intent detection
+
+* Model routing
+
+* Multi-model fallback
+
+* Autonomous planning
+
+* Task decomposition
+
+* Tool selection
+
+* Context management
+
+* Self-evaluation
+
+* Reflection
+
+* Error recovery
+
+* Continuous improvement
+
+* Knowledge extraction
+
+B. Memory intelligence
+
+* Short-term memory
+
+* Long-term memory
+
+* Episodic memory
+
+* Semantic memory
+
+* Procedural memory
+
+* User profiles
+
+* Group memory
+
+* Project memory
+
+* Memory consolidation
+
+* Memory retrieval
+
+* Memory expiration
+
+* Memory correction
+
+C. Security and protection
+
+* Authentication
+
+* Authorization
+
+* RBAC
+
+* Secret management
+
+* Prompt-injection detection
+
+* Malicious tool-call detection
+
+* Dependency scanning
+
+* Vulnerability scanning
+
+* Network monitoring
+
+* Audit logging
+
+* Incident response
+
+* Backup and recovery
+
+* Sandbox isolation
+
+* Approval workflows
+
+D. Communication
+
+* Telegram management
+
+* WhatsApp integration
+
+* Email management
+
+* Voice conversations
+
+* Call routing
+
+* Meeting management
+
+* Notifications
+
+* Group moderation
+
+* Multilingual communication
+
+E. Media production
+
+* Image generation
+
+* Image editing
+
+* Image analysis
+
+* Video generation
+
+* Video editing
+
+* Motion graphics
+
+* Voice generation
+
+* Speech recognition
+
+* Music generation
+
+* Subtitles
+
+* Avatar generation
+
+* Content repurposing
+
+F. Business operations
+
+* CRM
+
+* ERP
+
+* Sales automation
+
+* Marketing automation
+
+* Customer support
+
+* Invoicing
+
+* Reporting
+
+* Inventory
+
+* Scheduling
+
+* Lead generation
+
+* Analytics
+
+* Financial reporting
+
+G. Software factory
+
+* Autonomous coding
+
+* Architecture
+
+* UI/UX
+
+* Backend
+
+* Frontend
+
+* Database
+
+* QA
+
+* Cybersecurity
+
+* DevOps
+
+* Deployment
+
+* Git management
+
+* Documentation
+
+* Code optimization
+
+* Regression prevention
+
+H. Autonomous operations
+
+* Cron scheduling
+
+* Recurring workflows
+
+* Event-driven execution
+
+* Background agents
+
+* Task queues
+
+* Agent delegation
+
+* Agent collaboration
+
+* Monitoring
+
+* Daily reports
+
+* Goal tracking
+
+* Approval management
+
+* Persistent execution
+
+### 6\. Recommended master tool registry
+
+These are the executable tool groups I would build into the system.
+
+| Tool group | Individual tools                             |
+| ---------- | -------------------------------------------- |
+| Messaging  | Telegram, WhatsApp, email, Slack             |
+| Web        | Search, browser, URL fetch, page extraction  |
+| Files      | Read, write, edit, search, upload, download  |
+| Memory     | Save, retrieve, update, consolidate, delete  |
+| Models     | Chat, embeddings, vision, transcription, TTS |
+| Media      | Image, video, audio, editing                 |
+| Developer  | Terminal, Git, GitHub, code editor           |
+| Database   | SQL, migrations, backups, vector search      |
+| Automation | Scheduler, queues, triggers, webhooks        |
+| Business   | CRM, calendar, payments, invoices            |
+| Security   | Scanner, audit, permissions, sandbox         |
+| Deployment | Build, test, deploy, monitor, rollback       |
+| Research   | Multi-source search, extraction, citations   |
+| Agents     | Spawn, delegate, communicate, supervise      |
+| Monitoring | Logs, metrics, alerts, health checks         |
+
+My recommendation: Make every skill a versioned, independently installable module and every tool a permission-controlled executable. Agents should receive only the tools they need, rather than unrestricted access to everything.
+
+This creates a system that can expand without having to rewrite its central engine.
