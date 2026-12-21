@@ -1,0 +1,723 @@
+[
+  {
+    "category": "Looks and style",
+    "about": "style and self-care",
+    "name": "Find my color season",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Looks and style",
+    "about": "style and self-care",
+    "name": "Tell me my body type",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Looks and style",
+    "about": "style and self-care",
+    "name": "Put together an outfit from my clothes",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Looks and style",
+    "about": "style and self-care",
+    "name": "Build a capsule for the season",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Looks and style",
+    "about": "style and self-care",
+    "name": "Pick skincare for my skin type",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Looks and style",
+    "about": "style and self-care",
+    "name": "Break down cosmetic ingredients",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For you: support and health",
+    "about": "about you",
+    "name": "Sort out my thoughts",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For you: support and health",
+    "about": "about you",
+    "name": "Help me make a decision",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For you: support and health",
+    "about": "about you",
+    "name": "Track my cycle",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For you: support and health",
+    "about": "about you",
+    "name": "Prep me for a hard conversation",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For you: support and health",
+    "about": "about you",
+    "name": "Help me calm down",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For you: support and health",
+    "about": "about you",
+    "name": "Help me figure out what I want",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For you: support and health",
+    "about": "about you",
+    "name": "Just listen",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fitness and nutrition",
+    "about": "health and fitness",
+    "name": "Keep my food diary",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fitness and nutrition",
+    "about": "health and fitness",
+    "name": "Make a workout plan",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fitness and nutrition",
+    "about": "health and fitness",
+    "name": "Make a meal plan for my goal",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fun",
+    "about": "play and have fun",
+    "name": "Make a meme from my photo",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fun",
+    "about": "play and have fun",
+    "name": "Pick a movie or show for tonight",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fun",
+    "about": "play and have fun",
+    "name": "Host a quiz for friends",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fun",
+    "about": "play and have fun",
+    "name": "Argue with me or play a role",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fun",
+    "about": "play and have fun",
+    "name": "Which movie or TV character am I",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fun",
+    "about": "play and have fun",
+    "name": "Roast my playlist or profile",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fortune telling",
+    "about": "forecasts for fun",
+    "name": "Do a weekly reading",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fortune telling",
+    "about": "forecasts for fun",
+    "name": "Check compatibility by birth dates",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fortune telling",
+    "about": "forecasts for fun",
+    "name": "Do a career reading",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fortune telling",
+    "about": "forecasts for fun",
+    "name": "Draw a card of the day",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fortune telling",
+    "about": "forecasts for fun",
+    "name": "Make a monthly horoscope",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Fortune telling",
+    "about": "forecasts for fun",
+    "name": "Calculate my life path number",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For parents",
+    "about": "kids and school",
+    "name": "Find something for my kid to do",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For parents",
+    "about": "kids and school",
+    "name": "Help with homework",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For parents",
+    "about": "kids and school",
+    "name": "Plan a family menu",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For parents",
+    "about": "kids and school",
+    "name": "Make a back-to-school list",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For parents",
+    "about": "kids and school",
+    "name": "Help with a school craft",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For parents",
+    "about": "kids and school",
+    "name": "Find common ground with your child",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "For parents",
+    "about": "kids and school",
+    "name": "Answer a kid's why",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Finance",
+    "about": "money under control",
+    "name": "Plan your family budget",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Home",
+    "about": "around the house",
+    "name": "Make a shopping list",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Home",
+    "about": "around the house",
+    "name": "Make a cleaning plan",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Home",
+    "about": "around the house",
+    "name": "Figure out what to cook",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Home",
+    "about": "around the house",
+    "name": "Help me get a stain out",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Home",
+    "about": "around the house",
+    "name": "How to care for an item",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Home",
+    "about": "around the house",
+    "name": "Decode an appliance manual",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Home",
+    "about": "around the house",
+    "name": "Work out how much material I need",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Home",
+    "about": "around the house",
+    "name": "Make a renovation estimate",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Home",
+    "about": "around the house",
+    "name": "How to care for a plant",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Social media content",
+    "about": "so you always have something to post",
+    "name": "Make a monthly content plan",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Social media content",
+    "about": "so you always have something to post",
+    "name": "Write a reel script",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Social media content",
+    "about": "so you always have something to post",
+    "name": "Make a cover",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Social media content",
+    "about": "so you always have something to post",
+    "name": "Write a blog post",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Social media content",
+    "about": "so you always have something to post",
+    "name": "Come up with reel ideas",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Social media content",
+    "about": "so you always have something to post",
+    "name": "Draw an avatar",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Social media content",
+    "about": "so you always have something to post",
+    "name": "A stream of image ideas",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Social media content",
+    "about": "so you always have something to post",
+    "name": "Prepare and publish a post",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Social media content",
+    "about": "so you always have something to post",
+    "name": "Stats analysis",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Social media content",
+    "about": "so you always have something to post",
+    "name": "Sort out your Instagram DMs",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Handy",
+    "about": "quick answers on the go",
+    "name": "Suggest a gift",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Handy",
+    "about": "quick answers on the go",
+    "name": "Get the news in 5 minutes",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Handy",
+    "about": "quick answers on the go",
+    "name": "Compare prices across stores",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Handy",
+    "about": "quick answers on the go",
+    "name": "Tell me the weekend weather",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Handy",
+    "about": "quick answers on the go",
+    "name": "Show the exchange rate",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Work and clients",
+    "about": "land clients and earn",
+    "name": "Make a landing page",
+    "status": "In v1.0",
+    "tool": "build_landing_page"
+  },
+  {
+    "category": "Work and clients",
+    "about": "land clients and earn",
+    "name": "Website with user accounts",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Work and clients",
+    "about": "land clients and earn",
+    "name": "Find clients and write to them",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Work and clients",
+    "about": "land clients and earn",
+    "name": "Answer a client",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Work and clients",
+    "about": "land clients and earn",
+    "name": "Calculate a salary",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Work and clients",
+    "about": "land clients and earn",
+    "name": "Put clients in a spreadsheet",
+    "status": "In v1.0",
+    "tool": "create_sheet"
+  },
+  {
+    "category": "Work and clients",
+    "about": "land clients and earn",
+    "name": "Call transcripts",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Documents",
+    "about": "done like a pro",
+    "name": "Draft a contract",
+    "status": "In v1.0",
+    "tool": "create_doc"
+  },
+  {
+    "category": "Documents",
+    "about": "done like a pro",
+    "name": "Write a business proposal",
+    "status": "In v1.0",
+    "tool": "create_doc"
+  },
+  {
+    "category": "Documents",
+    "about": "done like a pro",
+    "name": "Make a presentation",
+    "status": "In v1.0",
+    "tool": "create_deck"
+  },
+  {
+    "category": "Documents",
+    "about": "done like a pro",
+    "name": "Put together a resume",
+    "status": "In v1.0",
+    "tool": "create_doc"
+  },
+  {
+    "category": "Documents",
+    "about": "done like a pro",
+    "name": "Write a complaint",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Documents",
+    "about": "done like a pro",
+    "name": "Explain a contract in plain language",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Documents",
+    "about": "done like a pro",
+    "name": "Get the text from a scan",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Documents",
+    "about": "done like a pro",
+    "name": "Check spelling and grammar",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Learning",
+    "about": "understand and learn",
+    "name": "Learn English step by step",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Learning",
+    "about": "understand and learn",
+    "name": "Explain like I'm five",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Learning",
+    "about": "understand and learn",
+    "name": "Help me prepare for an exam",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Learning",
+    "about": "understand and learn",
+    "name": "Learn it without cramming",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Learning",
+    "about": "understand and learn",
+    "name": "Summarize a book",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Learning",
+    "about": "understand and learn",
+    "name": "Take notes on a lecture",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Learning",
+    "about": "understand and learn",
+    "name": "Help me with my term paper",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "New Year",
+    "about": "gifts and greetings",
+    "name": "Find a cheaper gift",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "New Year",
+    "about": "gifts and greetings",
+    "name": "Send New Year cards",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "New Year",
+    "about": "gifts and greetings",
+    "name": "Sum up your year",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "New Year",
+    "about": "gifts and greetings",
+    "name": "Plan your holidays",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Getting organized",
+    "about": "sort things out and plan",
+    "name": "Turn chaos into a to-do list",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Getting organized",
+    "about": "sort things out and plan",
+    "name": "Time management without overload",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Getting organized",
+    "about": "sort things out and plan",
+    "name": "What to get done today",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Getting organized",
+    "about": "sort things out and plan",
+    "name": "Find a file on Drive",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Getting organized",
+    "about": "sort things out and plan",
+    "name": "Sort files into folders",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Getting organized",
+    "about": "sort things out and plan",
+    "name": "Keep a project in Notion",
+    "status": "Blueprint",
+    "tool": null
+  },
+  {
+    "category": "Monitoring",
+    "about": "I keep an eye on what matters",
+    "name": "Watch my mail",
+    "status": "Record only",
+    "tool": null
+  },
+  {
+    "category": "Monitoring",
+    "about": "I keep an eye on what matters",
+    "name": "Alert me when the exchange rate moves",
+    "status": "Record only",
+    "tool": null
+  },
+  {
+    "category": "Monitoring",
+    "about": "I keep an eye on what matters",
+    "name": "Tell me when an item gets cheaper",
+    "status": "Record only",
+    "tool": null
+  },
+  {
+    "category": "Monitoring",
+    "about": "I keep an eye on what matters",
+    "name": "Follow news in Telegram channels",
+    "status": "Record only",
+    "tool": null
+  },
+  {
+    "category": "Monitoring",
+    "about": "I keep an eye on what matters",
+    "name": "Pocket realtor",
+    "status": "Record only",
+    "tool": null
+  },
+  {
+    "category": "Monitoring",
+    "about": "I keep an eye on what matters",
+    "name": "Watch prices on Avito",
+    "status": "Record only",
+    "tool": null
+  },
+  {
+    "category": "Reminders",
+    "about": "I won't let you forget",
+    "name": "Don't miss a meeting",
+    "status": "Record only",
+    "tool": null
+  },
+  {
+    "category": "Reminders",
+    "about": "I won't let you forget",
+    "name": "Drink water / take pills",
+    "status": "Record only",
+    "tool": null
+  },
+  {
+    "category": "Reminders",
+    "about": "I won't let you forget",
+    "name": "Task deadline",
+    "status": "Record only",
+    "tool": null
+  },
+  {
+    "category": "Reminders",
+    "about": "I won't let you forget",
+    "name": "Congratulate your family on a holiday",
+    "status": "Record only",
+    "tool": null
+  },
+  {
+    "category": "Reminders",
+    "about": "I won't let you forget",
+    "name": "Buy groceries / a gift",
+    "status": "Record only",
+    "tool": null
+  }
+]

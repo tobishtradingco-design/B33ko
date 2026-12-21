@@ -1,0 +1,8 @@
+openai>=1.40
+# Optional upgrades (agent falls back gracefully without them):
+# python-dotenv
+# playwright
+# python-docx
+# openpyxl
+# python-pptx
+# mcp

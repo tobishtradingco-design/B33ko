@@ -1,0 +1,26 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "127.0.0.1:11434:11434"
+  hark-open:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8787:8787"
+    depends_on:
+      - ollama
+    environment:
+      - HARK_WEB_HOST=0.0.0.0
+      - HARK_WEB_PORT=8787
+      - LLM_PROVIDER=ollama
+      - LLM_BASE_URL=http://ollama:11434/v1
+      - HERMES_URL=http://127.0.0.1:8001/mcp
+      - OPENCLAW_URL=http://127.0.0.1:8002/mcp
+      - AGENTZERO_URL=http://127.0.0.1:8080/mcp
+      - OPENHANDS_URL=http://127.0.0.1:3000/mcp
+      - PLAYWRIGHT_URL=http://127.0.0.1:8004/mcp
+      - GITHUB_MCP_URL=http://127.0.0.1:8005/mcp
+      - FILESYSTEM_MCP_URL=http://127.0.0.1:8006/mcp
+      - MEMORY_MCP_URL=http://127.0.0.1:8007/mcp

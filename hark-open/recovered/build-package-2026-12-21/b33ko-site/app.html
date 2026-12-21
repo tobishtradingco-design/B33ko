@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>b33ko Agent OS v1.1</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{--cream:#FAF6F0;--ink:#141414;--gold:#FFC800;--line:#EAE2D6;--mute:#5C564E}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;padding-bottom:90px}
+  header{position:sticky;top:0;z-index:5;background:#FAF6F0ee;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+  h1{font-size:18px;margin:0} h2{font-size:16px;margin:0 0 8px} h3{font-size:14px;margin:0 0 4px}
+  main{max-width:460px;margin:0 auto;padding:12px 16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:14px;margin-bottom:12px}
+  .dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .note{font-size:12px;color:var(--mute)} .dark .note{color:#d8d2c6}
+  .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;background:#EFEAE0}
+  .s-In{background:#D4EBD9}.s-Record{background:#F9D86A}.s-Blueprint{background:#E3E0F5}.s-Sample{background:#F3E8D2}
+  button,input,select{font:inherit}
+  button{border:0;border-radius:999px;padding:9px 15px;font-weight:700;cursor:pointer;background:var(--ink);color:var(--gold)}
+  button.alt{background:#F0E6D4;color:var(--ink)} button:disabled{opacity:.5}
+  input{width:100%;border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:#fff}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .row>input{flex:1}
+  .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+  .bento-item{background:#FAF6F0;border:1px solid var(--line);border-radius:16px;padding:10px}
+  .msgs{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+  .m{padding:8px 12px;border-radius:16px;white-space:pre-wrap;word-break:break-word;max-width:92%}
+  .me{background:var(--gold);align-self:flex-end}.bot{background:#F2ECE2}.sys{background:#fff;border:1px dashed var(--line);font-size:12px}
+  ul{list-style:none;margin:0;padding:0} li{padding:8px 0;border-top:1px solid #F2ECE2}li:first-child{border-top:0}
+  nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#FDFBF7;border:1px solid var(--line);border-radius:999px;padding:5px;display:flex;gap:4px;box-shadow:0 8px 30px #0001}
+  nav button{background:transparent;color:var(--mute)} nav button[aria-current=page]{background:#F0E6D4;color:var(--ink)}
+  [hidden]{display:none!important}
+  .err{color:#9b1c1c;font-size:13px}
+  .sheet{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+  .sheet-box{background:#fff;border-radius:24px 24px 0 0;padding:16px;width:100%;max-width:460px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><h1>b33ko <span class="note">Agent OS v1.1</span></h1><span id="conn" class="pill">not connected</span></header>
+<main>
+  <section class="card dark" aria-labelledby="real-t">
+    <h2 id="real-t">What is real, what is not</h2>
+    <p class="note">Dashboard and Telegram Mini App client. Unverified live services are labelled truthfully; sample cards carry <b>Sample</b>.</p>
+  </section>
+  <section id="connect" class="card" aria-labelledby="c-t">
+    <h2 id="c-t">Connect to your backend</h2>
+    <label class="note" for="base">Backend URL</label>
+    <input id="base" autocomplete="off" />
+    <label class="note" for="tok">Token (printed when you run <code>python main.py --web</code>)</label>
+    <input id="tok" type="password" autocomplete="off" />
+    <p><button id="go">Connect</button> <span id="cerr" class="err" role="alert"></span></p>
+  </section>
+  <section id="v-home" hidden aria-label="Home">
+    <div class="card" id="status-card"><h2>Status, Fallback &amp; Safety</h2><ul id="status"></ul></div>
+    <div class="card">
+      <h2>Home Bento</h2>
+      <div class="bento" id="bento-grid"></div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="alt" id="launch-tg">Launch Telegram</button>
+        <button type="button" class="alt" id="add-group-btn">Add Group</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="note"><input type="checkbox" id="plain-ascii-toggle" style="width:auto;margin-right:6px" />Plain ASCII mode</label>
+      </div>
+    </div>
+    <div class="card" id="appr-card" hidden><h2>Approval needed</h2><ul id="appr"></ul></div>
+    <div class="card">
+      <h2>Project &amp; Chat</h2>
+      <div class="row" style="margin-bottom:8px">
+        <input id="proj-name" placeholder="Project name (e.g. sprint-1)" maxlength="64" aria-label="Project name" />
+        <button type="button" class="alt" id="proj-open">Open Project</button>
+      </div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <form id="chat" class="row"><input id="msg" placeholder="Ask the agent" maxlength="8000" aria-label="Message" /><button id="send">Send</button></form>
+    </div>
+    <div class="card"><h2>Memory</h2><ul id="mem"></ul><form id="memf" class="row"><input id="memin" placeholder="Remember a fact" maxlength="500" aria-label="New memory" /><button class="alt">Add</button></form></div>
+  </section>
+  <section id="v-queue" hidden aria-label="Queue">
+    <div class="card"><h2>Queue &amp; Runner</h2>
+      <p class="note" id="qmode">Queue state reflects backend status.</p>
+      <form id="jobf"><input id="jtask" placeholder="Task" maxlength="500" aria-label="Task" /><div class="row" style="margin-top:8px"><input id="jsched" placeholder="Schedule note (optional, e.g. hourly)" maxlength="100" aria-label="Schedule" /><button>Queue</button></div></form>
+      <ul id="jobs"></ul><p id="jempty" class="note" hidden>No records yet.</p>
+    </div>
+  </section>
+  <section id="v-catalog" hidden aria-label="Catalog">
+    <div class="card"><h2>Catalog</h2>
+      <p class="note"><span class="pill s-In">In v1.0</span> mapped tool &middot; <span class="pill s-Record">Record only</span> record/stub &middot; <span class="pill s-Blueprint">Blueprint</span> design &middot; <span class="pill s-Sample">Sample</span> preview</p>
+      <input id="q" placeholder="Search" aria-label="Search catalog" />
+      <p id="csum" class="note"></p>
+    </div>
+    <div id="cat"></div>
+    <div class="card"><h2>Tools in this build</h2><ul id="tools"></ul></div>
+    <div class="card"><h2>Plugins</h2><ul id="plug"></ul><p id="pempty" class="note" hidden>No plugin tools are enabled.</p></div>
+  </section>
+</main>
+<div id="skill-sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sk-title">
+  <div class="sheet-box">
+    <h3 id="sk-title">Skill Prompt Preview</h3>
+    <pre id="sk-preview" class="note" style="white-space:pre-wrap;background:#FAF6F0;padding:8px;border-radius:12px"></pre>
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="alt" id="sk-copy">Copy</button>
+      <button type="button" id="sk-send">Send to Telegram</button>
+      <button type="button" class="alt" id="sk-close">Close</button>
+    </div>
+  </div>
+</div>
+<nav aria-label="Primary" id="nav" hidden>
+  <button data-v="home" aria-current="page">Home</button><button data-v="queue">Queue</button><button data-v="catalog">Catalog</button>
+</nav>
+<script>
+const $ = id => document.getElementById(id);
+const tg = window.Telegram && window.Telegram.WebApp; if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+let BASE = "", TOKEN = "", CATALOG = null, pollT = null, ACTIVE_SKILL_PROMPT = "";
+const BENTO_CARDS = [
+  ["Topics", "Forum topic & group context", "Sample"],
+  ["Group work", "Allow-listed multi-user chat", "Sample"],
+  ["Memory", "SQLite facts & recall", "Live"],
+  ["Browser", "SSRF-safe fetch & Playwright", "Live"],
+  ["Understands all", "Text/doc/voice/photo status", "Sample"],
+  ["Computer", "Sandboxed code & allow-list", "Live"],
+  ["Reminders", "Queued & scheduled tasks", "Live"],
+  ["Websites", "Landing page & scaffold builder", "Live"]
+];
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") n.className = v;
+    else if (k === "on") for (const [e, f] of Object.entries(v)) n.addEventListener(e, f);
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids) n.append(c);
+  return n;
+}
+function renderBento() {
+  $("bento-grid").replaceChildren(...BENTO_CARDS.map(([title, desc, badge]) =>
+    el("div", { class: "bento-item" },
+      el("div", { class: "row", style: "justify-content:space-between" }, el("b", {}, title), el("span", { class: "pill s-Sample" }, badge)),
+      el("div", { class: "note", style: "margin-top:4px" }, desc)
+    )
+  ));
+}
+renderBento();
+function openSkillSheet(skill) {
+  ACTIVE_SKILL_PROMPT = `Run skill: ${skill.name} (${skill.category}). ${skill.about || ""}`.trim();
+  $("sk-title").textContent = `${skill.name} [${skill.status}]`;
+  $("sk-preview").textContent = ACTIVE_SKILL_PROMPT;
+  $("skill-sheet").hidden = false;
+}
+$("sk-close").addEventListener("click", () => { $("skill-sheet").hidden = true; });
+$("sk-copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(ACTIVE_SKILL_PROMPT); } catch (e) {}
+});
+$("sk-send").addEventListener("click", () => {
+  const payload = JSON.stringify({ action: "skill", prompt: ACTIVE_SKILL_PROMPT });
+  if (tg && typeof tg.sendData === "function") tg.sendData(payload);
+  addMsg("sys", "Prepared Telegram Mini App payload: " + ACTIVE_SKILL_PROMPT);
+  $("skill-sheet").hidden = true;
+});
+$("launch-tg").addEventListener("click", () => { window.open("https://t.me/b33ko_bot?start=godmode", "_blank", "noopener"); });
+$("add-group-btn").addEventListener("click", () => { window.open("https://t.me/b33ko_bot?startgroup=true", "_blank", "noopener"); });
+async function api(path, opts = {}) {
+  const r = await fetch(BASE + path, {
+    method: opts.method || "GET",
+    headers: { Authorization: "Bearer " + TOKEN, "Content-Type": "application/json" },
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+  return d;
+}
+function show(v) {
+  for (const k of ["home", "queue", "catalog"]) $("v-" + k).hidden = k !== v;
+  document.querySelectorAll("#nav button").forEach(b => { if (b.dataset.v === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  if (v === "queue") loadJobs(); if (v === "catalog") loadCatalog();
+}
+function addMsg(cls, text) { const m = el("div", { class: "m " + cls }, text); $("msgs").append(m); $("msgs").scrollTop = 1e9; }
+async function loadStatus() {
+  const s = await api("/api/status");
+  $("plain-ascii-toggle").checked = Boolean(s.plain_ascii);
+  if (s.active_project) $("proj-name").value = s.active_project;
+  $("qmode").textContent = s.executes_jobs ? "Background runner active (executes_jobs=true)." : "Queue entries are records. Nothing executes them.";
+  const chainStr = Array.isArray(s.provider_chain) ? s.provider_chain.join(" -> ") : (s.provider || "ollama");
+  const rows = [
+    ["Model", s.model],
+    ["Provider chain", chainStr],
+    ["Tools", s.tools + " (" + s.plugin_tools + " from plugins)"],
+    ["Project", s.active_project || "(default)"],
+    ["Runs jobs", s.executes_jobs ? "yes" : "no"],
+    ["Safety", "token required, default-deny approvals, SSRF guard"]
+  ];
+  $("status").replaceChildren(...rows.map(([k, v]) => el("li", {}, el("b", {}, k + ": "), String(v))));
+}
+$("plain-ascii-toggle").addEventListener("change", async e => {
+  try { await api("/api/settings", { method: "POST", body: { plain_ascii: e.target.checked } }); loadStatus(); } catch (err) {}
+});
+$("proj-open").addEventListener("click", async () => {
+  const name = $("proj-name").value.trim(); if (!name) return;
+  try { const r = await api("/api/projects", { method: "POST", body: { name } }); addMsg("sys", "Active project: " + r.project); loadStatus(); } catch (err) { addMsg("sys", err.message); }
+});
+async function loadMem() {
+  const d = await api("/api/memory");
+  $("mem").replaceChildren(...(d.facts.length ? d.facts.map(f => el("li", {}, f)) : [el("li", { class: "note" }, "Nothing remembered yet.")]));
+}
+async function pollApprovals() {
+  try {
+    const d = await api("/api/approvals");
+    $("appr-card").hidden = !d.approvals.length;
+    $("appr").replaceChildren(...d.approvals.map(a => el("li", {},
+      el("div", {}, el("b", {}, a.tool)), el("pre", { class: "note", style: "white-space:pre-wrap;margin:4px 0" }, a.args),
+      el("div", { class: "row" },
+        el("button", { on: { click: () => answer(a.id, true) } }, "Approve"),
+        el("button", { class: "alt", on: { click: () => answer(a.id, false) } }, "Deny")))));
+  } catch (e) {}
+}
+async function answer(id, ok) { try { await api("/api/approvals/" + encodeURIComponent(id), { method: "POST", body: { approve: ok } }); } catch (e) {} pollApprovals(); }
+async function loadJobs() {
+  const d = await api("/api/jobs");
+  $("jempty").hidden = d.jobs.length > 0;
+  $("jobs").replaceChildren(...d.jobs.map(j => el("li", {},
+    el("div", {}, el("b", {}, j.task), " ", el("span", { class: "pill" }, j.status)),
+    el("div", { class: "note" }, (j.schedule ? "Schedule: " + j.schedule + " · " : "") + (j.last_result ? "Last: " + j.last_result : "")),
+    el("div", { class: "row" },
+      el("button", { class: "alt", on: { click: async () => { await api("/api/jobs/" + j.id, { method: "POST", body: { status: "done" } }); loadJobs(); } } }, "Mark done"),
+      el("button", { class: "alt", on: { click: async () => { await api("/api/jobs/" + j.id, { method: "DELETE" }); loadJobs(); } } }, "Delete")))));
+}
+async function loadCatalog() {
+  if (!CATALOG) CATALOG = await api("/api/catalog");
+  renderCatalog();
+  $("tools").replaceChildren(...CATALOG.tools.map(t => el("li", {}, el("b", {}, t.name), t.needs_approval ? " · needs approval" : "", el("div", { class: "note" }, t.description))));
+  const p = await api("/api/plugins");
+  $("pempty").hidden = p.tools.length > 0;
+  $("plug").replaceChildren(...p.tools.map(t => el("li", {}, el("b", {}, t.name), t.needs_approval ? " · needs approval" : "", el("div", { class: "note" }, t.description))));
+}
+function renderCatalog() {
+  const q = $("q").value.trim().toLowerCase(), by = {};
+  for (const s of CATALOG.skills) if (!q || (s.name + " " + s.category).toLowerCase().includes(q)) (by[s.category] ||= []).push(s);
+  const cats = Object.keys(by), n = cats.reduce((a, c) => a + by[c].length, 0);
+  const cnt = { "In v1.0": 0, "Record only": 0, "Blueprint": 0 }; cats.forEach(c => by[c].forEach(s => cnt[s.status]++));
+  $("csum").textContent = n + " skills in " + cats.length + " categories. In v1.0: " + cnt["In v1.0"] + ", Record only: " + cnt["Record only"] + ", Blueprint: " + cnt["Blueprint"] + ".";
+  $("cat").replaceChildren(...(cats.length ? cats.map(c => el("div", { class: "card" }, el("h2", {}, c),
+    el("ul", {}, ...by[c].map(s => el("li", { class: "row", style: "justify-content:space-between" },
+      el("span", {}, s.name),
+      el("button", { type: "button", class: "alt", on: { click: () => openSkillSheet(s) } }, s.status)
+    ))))) : [el("p", { class: "note" }, "No skills match.")]));
+}
+async function connect() {
+  $("cerr").textContent = "";
+  BASE = $("base").value.trim().replace(/\/+$/, ""); TOKEN = $("tok").value.trim();
+  try { await loadStatus(); } catch (e) { $("conn").textContent = "not connected"; $("cerr").textContent = "Could not connect: " + e.message; return; }
+  try { sessionStorage.setItem("b33ko", JSON.stringify({ BASE, TOKEN })); } catch (e) {}
+  $("conn").textContent = "connected"; $("connect").hidden = true; $("nav").hidden = false; show("home");
+  loadMem(); pollT = setInterval(pollApprovals, 2000);
+}
+$("go").addEventListener("click", connect);
+$("nav").addEventListener("click", e => { if (e.target.dataset.v) show(e.target.dataset.v); });
+$("q").addEventListener("input", () => CATALOG && renderCatalog());
+$("chat").addEventListener("submit", async e => {
+  e.preventDefault(); const t = $("msg").value.trim(); if (!t) return;
+  $("msg").value = ""; addMsg("me", t); $("send").disabled = true; addMsg("sys", "Working...");
+  const wait = $("msgs").lastChild;
+  try {
+    const proj = $("proj-name").value.trim() || undefined;
+    const d = await api("/api/chat", { method: "POST", body: { message: t, project: proj } });
+    wait.remove(); addMsg("bot", d.reply || "(no reply)"); loadMem(); loadStatus();
+  } catch (err) { wait.remove(); addMsg("sys", "Error: " + err.message); }
+  $("send").disabled = false;
+});
+$("memf").addEventListener("submit", async e => { e.preventDefault(); const c = $("memin").value.trim(); if (!c) return; try { await api("/api/memory", { method: "POST", body: { content: c } }); $("memin").value = ""; loadMem(); } catch (err) { addMsg("sys", err.message); } });
+$("jobf").addEventListener("submit", async e => { e.preventDefault(); const t = $("jtask").value.trim(); if (!t) return; try { await api("/api/jobs", { method: "POST", body: { task: t, schedule: $("jsched").value } }); $("jtask").value = ""; $("jsched").value = ""; loadJobs(); } catch (err) { alert(err.message); } });
+try { const s = JSON.parse(sessionStorage.getItem("b33ko") || "null"); if (s) { $("base").value = s.BASE; $("tok").value = s.TOKEN; } } catch (e) {}
+if (!$("base").value) $("base").value = location.protocol.startsWith("http") ? location.origin : "http://127.0.0.1:8787";
+</script>
+</body>
+</html>
