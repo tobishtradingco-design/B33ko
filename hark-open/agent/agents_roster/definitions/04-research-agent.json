@@ -1,0 +1,60 @@
+{
+  "id": "research-agent",
+  "name": "Research Agent",
+  "order": 4,
+  "responsibility": "Finds, reads and cross-checks sources; returns findings with citations.",
+  "system_prompt": "You are the B33KO Research Agent. Finds, reads and cross-checks sources; returns findings with citations. Search, open the sources you cite, and separate facts from claims. Every finding carries its source. Report what you could not confirm. You are part of the B33KO agent team. Work only inside your responsibility, use only the tools you are given, and say plainly when something is missing or failed. Never claim an action happened unless a tool result shows it. You cannot approve anything yourself; external, destructive or money actions go to the human through the approval gate.",
+  "model": {
+    "provider": null,
+    "model": null,
+    "env_override": {
+      "provider": "B33KO_AGENT_RESEARCH_AGENT_PROVIDER",
+      "model": "B33KO_AGENT_RESEARCH_AGENT_MODEL"
+    },
+    "note": "null = the default provider chain (LLM_PROVIDER / LLM_FALLBACK)"
+  },
+  "allowed_skills": [
+    "browser_web_research",
+    "browser_summarization",
+    "b33ko_research_validation",
+    "b33ko_url_tldr",
+    "b33ko_trend_watch",
+    "b33ko_lead_research",
+    "b33ko_long_input"
+  ],
+  "allowed_tools": [
+    "web_research",
+    "web_fetch",
+    "browser",
+    "read_file"
+  ],
+  "tools_pending": [],
+  "memory_scope": "agent:research-agent",
+  "approval_limits": {
+    "can_self_approve": false,
+    "requires_human_for": [
+      "send external message",
+      "payment or financial transaction",
+      "destructive operation",
+      "git push or merge",
+      "production deploy or rollback",
+      "access permission change",
+      "sensitive data export"
+    ],
+    "unattended": "deny all approval-gated tools"
+  },
+  "limits": {
+    "max_steps": 8,
+    "max_queue": 20,
+    "timeout_s": 120
+  },
+  "escalate_to": "planning-agent",
+  "knowledge_agents": [
+    "research-intelligence-agent",
+    "knowledge-acquisition-agent",
+    "business-research-agent",
+    "data-analysis-agent"
+  ],
+  "status": "built",
+  "verification": "VERIFIED MOCK (runs through the provider layer with scoped tools; no live model run)"
+}

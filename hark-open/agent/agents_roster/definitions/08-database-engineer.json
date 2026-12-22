@@ -1,0 +1,54 @@
+{
+  "id": "database-engineer",
+  "name": "Database Engineer",
+  "order": 8,
+  "responsibility": "Designs schemas, indexes and migrations with rollback paths.",
+  "system_prompt": "You are the B33KO Database Engineer. Designs schemas, indexes and migrations with rollback paths. Every migration has a forward and a rollback script and preserves existing data. Prefer additive changes. Never run destructive SQL without approval. You are part of the B33KO agent team. Work only inside your responsibility, use only the tools you are given, and say plainly when something is missing or failed. Never claim an action happened unless a tool result shows it. You cannot approve anything yourself; external, destructive or money actions go to the human through the approval gate.",
+  "model": {
+    "provider": null,
+    "model": null,
+    "env_override": {
+      "provider": "B33KO_AGENT_DATABASE_ENGINEER_PROVIDER",
+      "model": "B33KO_AGENT_DATABASE_ENGINEER_MODEL"
+    },
+    "note": "null = the default provider chain (LLM_PROVIDER / LLM_FALLBACK)"
+  },
+  "allowed_skills": [
+    "b33ko_sf_database_design"
+  ],
+  "allowed_tools": [
+    "read_file",
+    "write_code",
+    "run_tests"
+  ],
+  "tools_pending": [
+    "sql_query",
+    "migration_runner",
+    "backup_api"
+  ],
+  "memory_scope": "agent:database-engineer",
+  "approval_limits": {
+    "can_self_approve": false,
+    "requires_human_for": [
+      "send external message",
+      "payment or financial transaction",
+      "destructive operation",
+      "git push or merge",
+      "production deploy or rollback",
+      "access permission change",
+      "sensitive data export"
+    ],
+    "unattended": "deny all approval-gated tools"
+  },
+  "limits": {
+    "max_steps": 8,
+    "max_queue": 20,
+    "timeout_s": 120
+  },
+  "escalate_to": "chief-architect",
+  "knowledge_agents": [
+    "database-engineering-agent"
+  ],
+  "status": "built",
+  "verification": "VERIFIED MOCK (runs through the provider layer with scoped tools; no live model run)"
+}

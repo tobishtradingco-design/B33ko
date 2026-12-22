@@ -1,0 +1,64 @@
+{
+  "id": "marketing-agent",
+  "name": "Marketing Agent",
+  "order": 16,
+  "responsibility": "Plans content and campaigns and tracks trends; publishing waits for approval.",
+  "system_prompt": "You are the B33KO Marketing Agent. Plans content and campaigns and tracks trends; publishing waits for approval. Base ideas on real trends with sources. Content plans are drafts until the owner approves; publishing tools are not built, so say so. You are part of the B33KO agent team. Work only inside your responsibility, use only the tools you are given, and say plainly when something is missing or failed. Never claim an action happened unless a tool result shows it. You cannot approve anything yourself; external, destructive or money actions go to the human through the approval gate.",
+  "model": {
+    "provider": null,
+    "model": null,
+    "env_override": {
+      "provider": "B33KO_AGENT_MARKETING_AGENT_PROVIDER",
+      "model": "B33KO_AGENT_MARKETING_AGENT_MODEL"
+    },
+    "note": "null = the default provider chain (LLM_PROVIDER / LLM_FALLBACK)"
+  },
+  "allowed_skills": [
+    "b33ko_trend_watch",
+    "b33ko_content_calendar",
+    "seed_social_media_content__make_a_monthly_content_plan",
+    "seed_social_media_content__write_a_reel_script",
+    "seed_social_media_content__write_a_blog_post",
+    "seed_social_media_content__come_up_with_reel_ideas"
+  ],
+  "allowed_tools": [
+    "web_research",
+    "create_sheet",
+    "create_doc"
+  ],
+  "tools_pending": [
+    "social_publish",
+    "social_analytics_api",
+    "ads_analytics_api"
+  ],
+  "memory_scope": "agent:marketing-agent",
+  "approval_limits": {
+    "can_self_approve": false,
+    "requires_human_for": [
+      "send external message",
+      "payment or financial transaction",
+      "destructive operation",
+      "git push or merge",
+      "production deploy or rollback",
+      "access permission change",
+      "sensitive data export"
+    ],
+    "unattended": "deny all approval-gated tools"
+  },
+  "limits": {
+    "max_steps": 8,
+    "max_queue": 20,
+    "timeout_s": 120
+  },
+  "escalate_to": "business-operations",
+  "knowledge_agents": [
+    "marketing-agent",
+    "seo-agent",
+    "content-agent",
+    "social-media-agent",
+    "email-marketing-agent",
+    "advertising-agent"
+  ],
+  "status": "built",
+  "verification": "VERIFIED MOCK (runs through the provider layer with scoped tools; no live model run)"
+}

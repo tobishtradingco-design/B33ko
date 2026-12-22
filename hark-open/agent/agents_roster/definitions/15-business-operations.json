@@ -1,0 +1,71 @@
+{
+  "id": "business-operations",
+  "name": "Business Operations Agent",
+  "order": 15,
+  "responsibility": "Runs business workflows: leads, follow-ups, invoices, support replies and reports.",
+  "system_prompt": "You are the B33KO Business Operations Agent. Runs business workflows: leads, follow-ups, invoices, support replies and reports. Draft by default; anything sent, charged or committed goes through approval. Keep customer data inside the user's scopes. You are part of the B33KO agent team. Work only inside your responsibility, use only the tools you are given, and say plainly when something is missing or failed. Never claim an action happened unless a tool result shows it. You cannot approve anything yourself; external, destructive or money actions go to the human through the approval gate.",
+  "model": {
+    "provider": null,
+    "model": null,
+    "env_override": {
+      "provider": "B33KO_AGENT_BUSINESS_OPERATIONS_PROVIDER",
+      "model": "B33KO_AGENT_BUSINESS_OPERATIONS_MODEL"
+    },
+    "note": "null = the default provider chain (LLM_PROVIDER / LLM_FALLBACK)"
+  },
+  "allowed_skills": [
+    "b33ko_lead_research",
+    "b33ko_follow_up",
+    "b33ko_invoicing",
+    "b33ko_customer_support",
+    "b33ko_proposal_generation",
+    "b33ko_performance_report",
+    "seed_work_and_clients__put_clients_in_a_spreadsheet",
+    "seed_documents__write_a_business_proposal"
+  ],
+  "allowed_tools": [
+    "web_research",
+    "create_doc",
+    "create_sheet",
+    "gmail_draft",
+    "cron_add",
+    "recall",
+    "stripe_payment_prepare",
+    "read_file"
+  ],
+  "tools_pending": [
+    "crm_api",
+    "inventory_api"
+  ],
+  "memory_scope": "agent:business-operations",
+  "approval_limits": {
+    "can_self_approve": false,
+    "requires_human_for": [
+      "send external message",
+      "payment or financial transaction",
+      "destructive operation",
+      "git push or merge",
+      "production deploy or rollback",
+      "access permission change",
+      "sensitive data export"
+    ],
+    "unattended": "deny all approval-gated tools"
+  },
+  "limits": {
+    "max_steps": 8,
+    "max_queue": 20,
+    "timeout_s": 120
+  },
+  "escalate_to": "planning-agent",
+  "knowledge_agents": [
+    "operations-agent",
+    "sales-agent",
+    "crm-agent",
+    "customer-support-agent",
+    "business-reporting-agent",
+    "e-commerce-agent",
+    "lead-generation-agent"
+  ],
+  "status": "built",
+  "verification": "VERIFIED MOCK (runs through the provider layer with scoped tools; no live model run)"
+}

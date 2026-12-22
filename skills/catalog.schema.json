@@ -1,0 +1,240 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://b33ko/skills/catalog.schema.json",
+  "title": "B33KO unified skill catalog",
+  "description": "Schema for skills/catalog.json v2. Validated offline by hark-open/agent/skillpacks/schema.py (stdlib subset: type, required, enum, properties, items, pattern, minLength).",
+  "type": "object",
+  "required": [
+    "version",
+    "schema",
+    "last_updated",
+    "total_skills",
+    "status_values",
+    "categories",
+    "skills"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^2\\."
+    },
+    "schema": {
+      "type": "string"
+    },
+    "last_updated": {
+      "type": "string"
+    },
+    "total_skills": {
+      "type": "integer"
+    },
+    "status_counts": {
+      "type": "object"
+    },
+    "status_values": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "built",
+          "partial",
+          "planned"
+        ]
+      }
+    },
+    "lifecycle_values": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "approval_levels": {
+      "type": "object"
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "live_tools_at_generation": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/skill"
+      }
+    }
+  },
+  "definitions": {
+    "io": {
+      "type": "object",
+      "description": "Map of field name to {type, required?, description}"
+    },
+    "skill": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "category",
+        "description",
+        "version",
+        "required_tools",
+        "missing_tools",
+        "approval_level",
+        "status",
+        "lifecycle",
+        "verification",
+        "inputs",
+        "outputs",
+        "kind",
+        "author",
+        "source",
+        "permissions",
+        "error_handling",
+        "tests"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_&-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "group": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "author": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "prompt",
+            "platform"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "built",
+            "partial",
+            "planned"
+          ]
+        },
+        "lifecycle": {
+          "type": "string",
+          "enum": [
+            "DISCOVERED",
+            "CATALOGUED",
+            "BLUEPRINT",
+            "IMPLEMENTING",
+            "TESTING",
+            "VERIFIED",
+            "AVAILABLE",
+            "DEPRECATED"
+          ]
+        },
+        "verification": {
+          "type": "string"
+        },
+        "required_tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing_tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "approval_level": {
+          "type": "string",
+          "enum": [
+            "none",
+            "tool_gated",
+            "explicit"
+          ]
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inputs": {
+          "$ref": "#/definitions/io"
+        },
+        "outputs": {
+          "$ref": "#/definitions/io"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "error_handling": {
+          "type": "string"
+        },
+        "tests": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inventory_ref": {
+          "type": "string"
+        },
+        "implemented_in": {
+          "type": "string"
+        },
+        "blocker": {
+          "type": "string"
+        },
+        "legacy_status": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "prompt_file": {
+          "type": "string"
+        },
+        "legacy_tool": {},
+        "legacy_about": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
