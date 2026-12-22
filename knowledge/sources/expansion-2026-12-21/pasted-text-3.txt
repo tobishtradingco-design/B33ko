@@ -1,0 +1,815 @@
+B33KO / HARK OPEN
+MASTER INTEGRATION, EXPANSION AND PRODUCTION-READINESS DIRECTIVE
+
+ROLE
+
+Act as a principal AI systems architect, senior Python engineer, autonomous agent developer, MCP integration engineer, cybersecurity specialist, DevOps engineer, QA engineer and software factory architect.
+
+Your assignment is to continue developing my existing B33KO / Hark Open system into a comprehensive autonomous AI operating system.
+
+You are not starting a new project.
+
+You are extending an existing implementation containing runtime tools, a Telegram gateway, a skill catalog, plugin templates, memory, projects, scheduled jobs, workflows and a web interface.
+
+Your responsibility is to inspect what exists, preserve working functionality, resolve incomplete implementation, integrate the additional capabilities and bring the system to a genuinely usable production standard.
+
+PRIMARY SOURCE DOCUMENTS
+
+Use all supplied project documents as the source of truth:
+
+1. B33KO / Hark Open Exhaustive Build and Vetted Audit.
+2. B33KO / Hark Open Complete Tools, Plugins, Catalog and Skills Reference.
+3. Skills and Tools Reference.
+4. Complete Build, Audit, Traceability and Test Report.
+5. Combined AI Agent OS Master Skills and Tools Inventory.
+6. Previous combined Mira, Lapa2AI and Fabrika research and implementation requirements.
+
+Inspect the actual repository and files before making assumptions.
+
+If the original b33ko-hark-suite.zip archive is unavailable, explicitly record that limitation. Do not invent its contents.
+
+==================================================
+
+1. PRESERVE AND AUDIT THE EXISTING SYSTEM
+   ==================================================
+
+Before making changes:
+
+- Inspect the entire repository.
+- Map every existing module.
+- Identify existing entry points.
+- Inspect the database and migrations.
+- Inspect Telegram handlers.
+- Inspect the AI model and provider adapters.
+- Inspect the tool registry.
+- Inspect the skill catalog.
+- Inspect all available SKILL.md files.
+- Inspect the plugin configuration.
+- Inspect the scheduler and job runner.
+- Inspect project persistence.
+- Inspect the dashboard and APIs.
+- Inspect deployment files.
+- Inspect existing tests.
+
+Reconcile the actual implementation with the supplied audit documents.
+
+The documented baseline includes:
+
+- 24 runtime tools across seven groups.
+- Extended tools including github_read, skydive_inspect, cron_add and queue_add.
+- Flag-gated stripe_order and generate_image_asset.
+- 20 plugin templates.
+- 103 skills across 17 categories.
+- Persistent memory and resumable projects.
+- Telegram gateway and dashboard functionality.
+
+Do not assume these features are currently operational simply because they appear in the report.
+
+Verify each feature against the current source code and execution tests.
+
+Create:
+
+docs/FINAL_SYSTEM_AUDIT.md
+docs/IMPLEMENTATION_STATUS.md
+docs/ARCHITECTURE.md
+docs/FEATURE_TRACEABILITY.md
+docs/PRODUCTION_READINESS.md
+
+Never remove existing functionality to simplify development.
+
+Never silently replace a real implementation with a mock.
+
+==================================================
+2. RECONCILE THE SKILL CATALOG
+
+The existing catalog contains 103 skills in 17 categories.
+
+Its documented status distribution is:
+
+- 6 In v1.0.
+- 11 Record only.
+- 86 Blueprint.
+
+Preserve the complete catalog and its identifiers.
+
+Do not misrepresent Blueprint or Record only entries as executable skills.
+
+Create a unified skill lifecycle:
+
+DISCOVERED
+CATALOGUED
+BLUEPRINT
+IMPLEMENTING
+TESTING
+VERIFIED
+AVAILABLE
+DEPRECATED
+
+Every skill must have a clear status.
+
+Build the skill management system to support:
+
+- Search.
+- Categories.
+- Tags.
+- Installation.
+- Activation.
+- Deactivation.
+- Versioning.
+- Dependencies.
+- Permission scopes.
+- Execution.
+- Scheduling.
+- Chaining.
+- Skill updates.
+- Testing.
+- Rollback.
+- Usage analytics.
+- Documentation.
+- Import and export.
+
+Each executable skill must contain:
+
+- Unique ID.
+- Name.
+- Description.
+- Category.
+- Version.
+- Instructions.
+- Input schema.
+- Output schema.
+- Required tools.
+- Required permissions.
+- Dependencies.
+- Error handling.
+- Tests.
+- Documentation.
+
+Import the skills that are actually available in the supplied reference files.
+
+For skills that only have descriptions, build specifications and implementation plans rather than pretending their full implementation exists.
+
+Do not fabricate missing SKILL.md files.
+
+==================================================
+3. EXPAND THE RUNTIME TOOL ECOSYSTEM
+
+Preserve and test all existing runtime tools.
+
+The baseline tool inventory includes:
+
+ASSISTANT:
+
+- remember
+- recall
+- current_time
+- read_file
+- run_code
+
+COMMUNICATION:
+
+- send_email
+- read_inbox
+- add_calendar_event
+- list_calendar_events
+
+WEB:
+
+- browser
+- web_fetch
+- web_research
+
+CODING:
+
+- write_code
+- run_tests
+- run_command
+
+DOCUMENTS:
+
+- create_doc
+- create_sheet
+- create_deck
+
+DESIGN:
+
+- generate_svg
+- build_landing_page
+- scaffold_app
+
+WORKFLOWS:
+
+- save_specialty
+- run_specialty
+- list_specialties
+
+Extended tools:
+
+- github_read
+- skydive_inspect
+- cron_add
+- queue_add
+
+Flag-gated tools:
+
+- stripe_order
+- generate_image_asset
+
+Preserve the existing tool contracts and compatibility.
+
+Build a unified tool registry supporting:
+
+- Tool discovery.
+- Input and output schemas.
+- Tool descriptions.
+- Permission scopes.
+- Approval requirements.
+- Timeouts.
+- Rate limits.
+- Execution status.
+- Error handling.
+- Audit trails.
+- Tool health checks.
+- Versioning.
+- Enable and disable controls.
+
+Every advertised tool must have a real execution path.
+
+==================================================
+4. IMPLEMENT THE PLUGIN AND MCP ECOSYSTEM
+
+Preserve the 20 existing connector templates.
+
+MCP connectors:
+
+- Hermes.
+- OpenClaw.
+- OpenHands.
+- Agent Zero.
+- Cline / Roo Code.
+- Playwright.
+- GitHub.
+- Filesystem.
+- Memory.
+- Scheduler.
+
+HTTP connector templates:
+
+- AutoGen.
+- CrewAI.
+- LangGraph.
+- LlamaIndex.
+- AutoGPT.
+- Dify.
+- n8n.
+- Flowise.
+- Semantic Kernel.
+- Skydive.
+
+Implement proper connection management.
+
+For MCP, support the real protocol lifecycle:
+
+1. Initialize.
+2. Negotiate protocol version.
+3. Track session identifiers.
+4. Send initialized notification.
+5. List available tools.
+6. Validate tool arguments.
+7. Execute tool calls.
+8. Handle errors and timeouts.
+9. Reconnect safely.
+10. Record execution results.
+
+Do not assume that a configured endpoint means the connector works.
+
+Display connector states:
+
+- NOT CONFIGURED.
+- DISCONNECTED.
+- CONNECTING.
+- CONNECTED.
+- AUTHENTICATION REQUIRED.
+- ERROR.
+- VERIFIED.
+
+Test with real servers wherever access is available.
+
+Use mock servers only for tests and clearly identify those tests.
+
+==================================================
+5. BUILD THE CENTRAL AGENT ORCHESTRATOR
+
+Create one central orchestration layer responsible for:
+
+- Understanding user intent.
+- Breaking down complex tasks.
+- Selecting suitable agents.
+- Selecting skills.
+- Selecting tools.
+- Managing execution.
+- Tracking dependencies.
+- Delegating subtasks.
+- Collecting results.
+- Handling failures.
+- Verifying output.
+- Requesting approval.
+- Saving durable knowledge.
+
+Agents must not independently bypass the central permission system.
+
+Implement specialist agents:
+
+1. Chief Architect.
+2. Planning Agent.
+3. Requirements and Specification Agent.
+4. Research Agent.
+5. Frontend Developer.
+6. Backend Developer.
+7. UI/UX Designer.
+8. Database Engineer.
+9. Integration Engineer.
+10. QA Engineer.
+11. Code Reviewer.
+12. Cybersecurity Engineer.
+13. DevOps Engineer.
+14. Documentation Agent.
+15. Business Operations Agent.
+16. Marketing Agent.
+17. Media Production Agent.
+18. Personal Assistant.
+19. Monitoring Agent.
+20. Release Manager.
+
+Each agent must have:
+
+- Defined responsibilities.
+- Assigned instructions.
+- Allowed models.
+- Assigned skills.
+- Permitted tools.
+- Memory boundaries.
+- Task limits.
+- Execution logs.
+- Result validation.
+- Escalation rules.
+
+Build real collaboration and delegation rather than creating superficial agent labels.
+
+==================================================
+6. IMPLEMENT THE SOFTWARE FACTORY
+
+B33KO must be capable of developing and maintaining existing applications.
+
+Implement a complete software development workflow:
+
+1. Inspect repository.
+2. Map architecture.
+3. Understand existing functionality.
+4. Extract requirements.
+5. Write specifications.
+6. Plan implementation.
+7. Break work into tasks.
+8. Create isolated development branches or worktrees.
+9. Implement changes.
+10. Run tests.
+11. Review code.
+12. Perform security checks.
+13. Produce documentation.
+14. Request approval where required.
+15. Merge changes.
+16. Deploy.
+17. Monitor.
+18. Roll back if necessary.
+
+Support:
+
+- Python.
+- JavaScript.
+- TypeScript.
+- React.
+- HTML and CSS.
+- Node.js.
+- APIs.
+- SQL.
+- Database migrations.
+- Docker.
+- CI/CD.
+- GitHub.
+- MCP development.
+
+Add specialized capabilities for:
+
+- Architecture design.
+- Backend engineering.
+- Frontend engineering.
+- UI/UX design.
+- API development.
+- Database engineering.
+- Automated testing.
+- Regression testing.
+- Performance testing.
+- Accessibility.
+- Security reviews.
+- Documentation.
+- Deployment.
+
+Use isolated execution environments for code execution.
+
+Never execute arbitrary user-supplied commands directly on the production host.
+
+==================================================
+7. MEMORY AND CONTINUOUS KNOWLEDGE
+
+Extend the existing persistent memory system.
+
+Support:
+
+- Short-term memory.
+- Long-term memory.
+- Project memory.
+- Episodic memory.
+- Semantic memory.
+- Procedural memory.
+- Skill knowledge.
+- Tool usage history.
+- Agent execution history.
+- Decision records.
+
+Capture useful information from completed tasks:
+
+- What was requested.
+- What was attempted.
+- Which agent worked.
+- Which skills were used.
+- Which tools were invoked.
+- What succeeded.
+- What failed.
+- How errors were resolved.
+- Which tests passed.
+- Which documentation changed.
+
+Build a controlled learning pipeline:
+
+CAPTURE
+VALIDATE
+DEDUPLICATE
+CLASSIFY
+STORE
+INDEX
+RETRIEVE
+REUSE
+REVIEW
+IMPROVE
+
+Do not permit automatic uncontrolled changes to core instructions, permissions or security policies.
+
+GitHub must remain the durable source of truth for project knowledge and implementation decisions.
+
+==================================================
+8. TELEGRAM GATEWAY
+
+Preserve the existing Telegram bot and its access controls.
+
+Extend it with:
+
+- Text understanding.
+- Document handling.
+- Photo handling.
+- Voice handling.
+- Transcription where configured.
+- Group chat support.
+- Forum topic awareness.
+- Inline approval and denial.
+- Project switching.
+- Skill invocation.
+- Agent delegation.
+- Scheduled task creation.
+- Task status reporting.
+- Execution summaries.
+- File delivery.
+
+Support resumable projects through Telegram.
+
+Make long-running tasks asynchronous.
+
+Users must receive a truthful status:
+
+- RECEIVED.
+- PLANNING.
+- RUNNING.
+- WAITING FOR APPROVAL.
+- QUEUED.
+- FAILED.
+- COMPLETED.
+
+Do not claim a task completed before the actual execution result is available.
+
+==================================================
+9. SCHEDULER AND BACKGROUND WORKERS
+
+Preserve the existing cron_add, queue_add and job runner functionality.
+
+Extend the system to support:
+
+- One-time tasks.
+- Recurring tasks.
+- Scheduled agent execution.
+- Scheduled skill execution.
+- Background research.
+- Monitoring jobs.
+- Notifications.
+- Retry policies.
+- Failure reporting.
+- Cancellation.
+- Persistent job history.
+
+Jobs must survive application restarts.
+
+Irreversible actions must remain blocked unless an authorized approval mechanism is available.
+
+==================================================
+10. MEMORY, RESEARCH AND KNOWLEDGE TOOLS
+
+Expand research capabilities:
+
+- Multi-source research.
+- Browser navigation.
+- Web extraction.
+- Source comparison.
+- Fact checking.
+- Citation capture.
+- PDF analysis.
+- Document analysis.
+- Structured research reports.
+
+Implement long-input handling and recursive summarization.
+
+Clearly disclose truncation.
+
+Do not invent sources, search results or research findings.
+
+==================================================
+11. MEDIA AND CONTENT CAPABILITIES
+
+Create modular support for:
+
+- Image generation.
+- Image editing.
+- Image analysis.
+- Video generation.
+- Video editing.
+- Audio processing.
+- Speech synthesis.
+- Speech transcription.
+- Subtitles.
+- Presentation creation.
+- Social media content.
+- Content scheduling.
+
+Integrate providers through adapters.
+
+Keep image generation optional and flag-gated where appropriate.
+
+A missing provider must result in an explicit dependency message, not a fake successful render.
+
+==================================================
+12. BUSINESS AND PRODUCTIVITY INTEGRATIONS
+
+Build optional integration adapters for:
+
+- Gmail.
+- Google Calendar.
+- Google Drive.
+- Slack.
+- WhatsApp.
+- Notion.
+- Airtable.
+- GitHub.
+- Jira.
+- Linear.
+- Vercel.
+- HubSpot.
+- Salesforce.
+- Stripe.
+- YouTube.
+- Figma.
+- Social publishing services.
+
+Implement OAuth where supported.
+
+Keep credentials outside source code.
+
+Never enable an external integration merely because its configuration template exists.
+
+==================================================
+13. SECURITY
+
+Make security a foundational system capability.
+
+Implement:
+
+- Role-based access control.
+- Least-privilege permissions.
+- Secret isolation.
+- Approval workflows.
+- Input validation.
+- Prompt-injection resistance.
+- Tool-call validation.
+- Sandboxed code execution.
+- Dependency scanning.
+- Vulnerability detection.
+- Audit logs.
+- Rate limits.
+- Network restrictions.
+- Backup and recovery.
+- Incident alerts.
+
+Require explicit approval for:
+
+- Sending external messages.
+- Payments.
+- Financial transactions.
+- Destructive operations.
+- Production deployment when not pre-authorized.
+- Changes to access permissions.
+- Sensitive data exports.
+
+Never permit counter-hacking or unauthorized actions against external systems.
+
+==================================================
+14. DASHBOARD
+
+Extend the existing dashboard rather than creating a disconnected application.
+
+Provide:
+
+- Agent control centre.
+- Skill marketplace.
+- Installed skills manager.
+- Tool registry.
+- Plugin manager.
+- Integration manager.
+- Project manager.
+- Task queue.
+- Scheduler.
+- Memory centre.
+- Knowledge centre.
+- Security centre.
+- Execution logs.
+- Model and provider settings.
+- Usage monitoring.
+- Cost monitoring.
+- System health.
+
+Clearly distinguish working features from samples, blueprints and unavailable integrations.
+
+==================================================
+15. ZERO-COST AND OPEN-SOURCE STRATEGY
+
+Prioritize:
+
+- Open-source software.
+- Free model tiers.
+- Local model execution.
+- Self-hosted services.
+- Open MCP servers.
+- Reusable provider adapters.
+- Free infrastructure where practical.
+
+Support optional Ollama deployment.
+
+Allow model-provider fallback.
+
+Never assume a free tier is unlimited.
+
+Every integration must identify:
+
+- Free/local.
+- API key required.
+- OAuth required.
+- Paid service.
+- Infrastructure required.
+- Not configured.
+- Verified.
+
+==================================================
+16. IMPLEMENTATION PRIORITIES
+
+Work in this order.
+
+P0: Repository integrity, security and baseline tests.
+
+P1: Resolve incomplete execution paths, real MCP protocol, persistent projects, reliable job execution, provider fallback and Telegram functionality.
+
+P2: Complete skills and tools registry, dashboard controls, document and voice handling, agent orchestration and memory improvements.
+
+P3: Software factory, specialist agents, external integrations, media generation, vector memory and deployment automation.
+
+P4: Advanced analytics, continuous learning, optimization and further integrations.
+
+Do not start by implementing dozens of unrelated features simultaneously.
+
+Complete each phase with tests, documentation and a clear status report.
+
+==================================================
+17. TESTING AND VERIFICATION
+
+The supplied report records 29 passing local/mock tests.
+
+Treat that as historical evidence, not proof that the current repository still passes.
+
+Run the full existing test suite before modifications.
+
+After every major implementation phase:
+
+- Run unit tests.
+- Run integration tests.
+- Run regression tests.
+- Run security tests.
+- Run API tests.
+- Run Telegram handler tests.
+- Run scheduler tests.
+- Run MCP protocol tests.
+- Run dashboard tests.
+- Run deployment checks.
+
+Use real external services only when credentials and access are available.
+
+Mark verification accurately:
+
+- VERIFIED LIVE.
+- VERIFIED LOCAL.
+- VERIFIED MOCK.
+- IMPLEMENTED NOT TESTED.
+- BLOCKED.
+- NOT IMPLEMENTED.
+
+Never present mock verification as live verification.
+
+==================================================
+18. REQUIRED DOCUMENTATION
+
+Maintain:
+
+docs/FINAL_SYSTEM_AUDIT.md
+docs/ARCHITECTURE.md
+docs/TOOLS_REGISTRY.md
+docs/SKILLS_REGISTRY.md
+docs/AGENTS_REGISTRY.md
+docs/PLUGINS_REGISTRY.md
+docs/INTEGRATIONS_REGISTRY.md
+docs/MEMORY_SYSTEM.md
+docs/SECURITY_ARCHITECTURE.md
+docs/SOFTWARE_FACTORY.md
+docs/TELEGRAM_GATEWAY.md
+docs/TEST_RESULTS.md
+docs/DEPLOYMENT.md
+docs/KNOWN_LIMITATIONS.md
+docs/IMPLEMENTATION_ROADMAP.md
+
+Maintain machine-readable registries for skills, tools, agents and integrations.
+
+Commit important changes to GitHub in logical increments.
+
+==================================================
+19. FINAL ACCEPTANCE STANDARD
+
+The project is not complete because it has a large catalog or impressive dashboard.
+
+It is complete only when:
+
+- Existing functionality remains intact.
+- Tools execute successfully.
+- Skills perform real tasks.
+- Agents collaborate and delegate.
+- MCP connectors follow the actual protocol.
+- Projects persist across restarts.
+- Scheduled jobs execute reliably.
+- Telegram supports the implemented workflows.
+- Permissions are enforced.
+- Sensitive actions require approval.
+- The software factory can develop and test applications.
+- Memory and knowledge are reusable.
+- Integrations are honestly labelled.
+- Documentation reflects the actual code.
+- Tests provide evidence of functionality.
+- Deployment and recovery procedures are documented.
+
+FINAL INSTRUCTION
+
+Start by auditing the actual repository against the supplied documents.
+
+Reconcile every feature and identify what is already working, what is incomplete and what is missing.
+
+Preserve the existing system.
+
+Then implement the highest-priority gaps, test every change, document the results and commit completed work.
+
+Do not stop after writing another roadmap.
+
+Do not create a superficial demonstration.
+
+Build the actual working system, incrementally and safely.
+
+The objective is a complete, modular, secure, extensible autonomous AI operating system under the B33KO identity.
