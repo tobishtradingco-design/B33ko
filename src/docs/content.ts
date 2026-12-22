@@ -51,7 +51,7 @@ transferred or verified.
 - TELEGRAM_BOT_TOKEN for @b33ko_bot + TELEGRAM_ALLOWED_IDS.
 - OPENROUTER_API_KEY, GROQ_API_KEY, GEMINI_API_KEY, OLLAMA_BASE_URL.
 - CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID.
-- APP_API_KEY bootstrap secret (operator must set) and production
+- ADMIN_API_KEY bootstrap secret (operator must set) and production
   hosting credentials beyond this Vercel + Supabase project.
 `,
   },
@@ -65,7 +65,7 @@ transferred or verified.
   responsive, no secrets in the bundle. All data via /api/*.
 - API: Vercel serverless functions (api/*.js, Node). Every route:
   CORS, instance-local rate limit (120 req/min/IP), auth
-  (Supabase JWT role or APP_API_KEY bootstrap), input validation,
+  (Supabase JWT role or ADMIN_API_KEY bootstrap), input validation,
   audit + activity writes, sanitized errors.
 - Database: Supabase Postgres, 15 tables (see migrations/001_init.sql).
   The database holds no credentials by design; settings/integration
@@ -98,7 +98,7 @@ transferred or verified.
     body: `# API reference
 
 Auth: Authorization: Bearer <supabase JWT> (role from app_users) or
-X-API-Key: <APP_API_KEY> (admin automation). Default deny otherwise.
+X-API-Key: <ADMIN_API_KEY> (admin automation). Default deny otherwise.
 
 - GET  /api/health            public liveness + build id
 - GET  /api/status            live counts, integrations, recent activity
@@ -144,8 +144,8 @@ Errors: {error, message} with 400 validation, 401 auth, 403 default-deny,
 ## Steps
 1. npm ci
 2. cp .env.example .env and fill server values (never commit .env).
-   Required for full function: NEXT_PUBLIC_SUPABASE_URL,
-   NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, APP_API_KEY.
+   Required for full function: VITE_SUPABASE_URL,
+   VITE_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, ADMIN_API_KEY.
    Optional: OLLAMA_BASE_URL, OPENROUTER_API_KEY, GROQ_API_KEY,
    GEMINI_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_ALLOWED_IDS,
    TELEGRAM_WEBHOOK_SECRET, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID.
@@ -220,7 +220,7 @@ Legend: VERIFIED (evidence), FAILED, BLOCKED (missing input), MOCKED
   beyond build; responsive + persistent-by-construction (Supabase).
 
 ## Missing for full production verification
-TELEGRAM_BOT_TOKEN + allow-list, provider API keys, APP_API_KEY,
+TELEGRAM_BOT_TOKEN + allow-list, provider API keys, ADMIN_API_KEY,
 original ZIP sources, preview dashboard source, load/security pen-test.
 `,
   },

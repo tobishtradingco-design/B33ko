@@ -1,5 +1,41 @@
 import supabase from './db-client.js';
-import { BUILD_ID, cors, ok, fail, rateLimitDurable, authContext, deny } from './_lib.js';
+import { BUILD_ID, cors, ok, fail, rateLimitDurable, authContext, deny, RATE_LIMIT_PER_MINUTE, rateLimitBackend, allowedOrigins } from './_lib.js';
+import { MAX_JOBS_PER_TICK, LEASE_SECONDS } from './worker.js';
+
+// Same order api/worker.js tries for 'llm' jobs. Names and booleans only, never values.
+export const PROVIDER_CHAIN = [
+  { provider: 'openrouter', credential_env: 'OPENROUTER_API_KEY' },
+  { provider: 'groq', credential_env: 'GROQ_API_KEY' },
+  { provider: 'gemini', credential_env: 'GEMINI_API_KEY' },
+];
+
+// Non-secret runtime limits for the Queue view (G29). "configured" means the env var
+// is set; nothing here contacts a provider, so nothing is labelled live.
+export function runtimeLimits(env = process.env) {
+  const has = (k) => !!(env[k] || '');
+  const allowIds = (env.TELEGRAM_ALLOWED_IDS || '').split(',').map((x) => x.trim()).filter(Boolean);
+  return {
+    provider_chain: PROVIDER_CHAIN.map((p) => ({ ...p, status: has(p.credential_env) ? 'configured' : 'not configured' })),
+    safety_limits: {
+      approval_default: 'deny',
+      admin_api_key: has('ADMIN_API_KEY') ? 'configured' : 'not configured',
+      telegram_webhook_secret: has('TELEGRAM_WEBHOOK_SECRET') ? 'configured' : 'not configured',
+      telegram_allowlist_count: allowIds.length,
+      cors_allowed_origins_count: allowedOrigins().length,
+      rate_limit_per_minute: RATE_LIMIT_PER_MINUTE,
+      rate_limit_backend: rateLimitBackend(),
+      web_fetch_ssrf_guard: true,
+    },
+    queue_limits: {
+      max_jobs_per_tick: MAX_JOBS_PER_TICK,
+      lease_seconds: LEASE_SECONDS,
+      max_attempts_default: 3,
+      max_attempts_cap: 10,
+      list_limit_cap: 500,
+      llm_prompt_max_chars: 8000,
+    },
+  };
+}
 
 export default async function handler(req, res) {
   cors(req, res);
@@ -36,6 +72,6 @@ export default async function handler(req, res) {
     const integ = await supabase.from('integrations').select('name,provider,mode,last_check_at,last_result').order('name');
     const recent = await supabase.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(8);
     const diag = await supabase.from('diagnostics').select('check_name,status,checked_at').order('checked_at', { ascending: false }).limit(20);
-    return ok(res, { build: BUILD_ID, time: new Date().toISOString(), counts, integrations: integ.data || [], recentActivity: recent.data || [], diagnostics: diag.data || [] });
+    return ok(res, { build: BUILD_ID, time: new Date().toISOString(), ...runtimeLimits(), counts, integrations: integ.data || [], recentActivity: recent.data || [], diagnostics: diag.data || [] });
   } catch (err) { console.error('status error:', err); return fail(res, 500, 'status_failed', err.message); }
 }

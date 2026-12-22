@@ -29,7 +29,7 @@ export default function Verification() {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 text-sm text-[#57534e]">Missing for full production verification: TELEGRAM_BOT_TOKEN + allow-list, provider API keys, APP_API_KEY, original ZIP sources, preview dashboard source, load/security testing. <Link to="/docs" className="font-bold underline">Docs & recovery →</Link></p>
+      <p className="mt-4 text-sm text-[#57534e]">Missing for full production verification: TELEGRAM_BOT_TOKEN + allow-list, provider API keys, ADMIN_API_KEY, original ZIP sources, preview dashboard source, load/security testing. <Link to="/docs" className="font-bold underline">Docs & recovery →</Link></p>
     </div>
   );
 }

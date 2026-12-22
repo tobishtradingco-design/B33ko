@@ -29,7 +29,9 @@ const catalog = (await import('../api/catalog.js')).default;
 const telegram = (await import('../api/telegram.js')).default;
 const healthMod = await import('../api/health.js');
 const health = healthMod.default;
-const status = (await import('../api/status.js')).default;
+const statusMod = await import('../api/status.js');
+const status = statusMod.default;
+const telegramMod = await import('../api/telegram.js');
 
 let ipCounter = 0;
 function mockReq({ method = 'GET', headers = {}, query = {}, body } = {}) {
@@ -271,6 +273,114 @@ describe('vercel.json (S5)', () => {
     const text = JSON.stringify(cfg);
     assert.ok(!/eyJ[a-zA-Z0-9_-]{10,}/.test(text), 'JWT-like value in vercel.json');
     assert.ok(!/\d{8,10}:[A-Za-z0-9_-]{30,}/.test(text), 'bot-token-like value in vercel.json');
+  });
+});
+
+
+describe('telegram web_app_data (G28)', () => {
+  const BOT = '1234:' + crypto.randomBytes(16).toString('hex');
+  const OWNER = 6100000001;
+  const now = () => 1_800_000_000;
+  const initFor = (id, token = BOT, auth = now()) => telegramMod.signInitData({ auth_date: String(auth), query_id: 'q1', user: JSON.stringify({ id }) }, token);
+  const wad = (id, data, from = id) => ({ chat: { id: from }, from: { id: from }, web_app_data: { data: JSON.stringify(data), button_text: 'Send' } });
+  function deps() {
+    const sent = []; const queued = [];
+    return { sent, queued, botToken: BOT, allowed: [String(OWNER)], now, send: async (s) => { sent.push(s); }, enqueue: async (a) => { queued.push(a); return { task: { id: 77 } }; } };
+  }
+
+  it('verifyInitData accepts a correct signature and rejects tampering, wrong token, staleness', () => {
+    assert.strictEqual(telegramMod.verifyInitData(initFor(OWNER), BOT, now()).ok, true);
+    const tampered = initFor(OWNER).replace('q1', 'q2');
+    assert.strictEqual(telegramMod.verifyInitData(tampered, BOT, now()).ok, false);
+    assert.strictEqual(telegramMod.verifyInitData(initFor(OWNER, '999:other'), BOT, now()).ok, false);
+    assert.strictEqual(telegramMod.verifyInitData(initFor(OWNER, BOT, now() - 2 * 86400), BOT, now()).ok, false);
+    assert.strictEqual(telegramMod.verifyInitData(initFor(OWNER), '', now()).ok, false);
+    assert.strictEqual(telegramMod.verifyInitData('user=1&auth_date=1', BOT, now()).ok, false);
+  });
+  it('owner with valid initData is queued once via the tasks helper', async () => {
+    const d = deps();
+    const out = await telegramMod.handleUpdate(wad(OWNER, { initData: initFor(OWNER), skill: 'Projects', prompt: 'plan Q1' }), d);
+    assert.strictEqual(out.web_app_data, 'queued');
+    assert.strictEqual(d.queued.length, 1);
+    assert.match(d.queued[0].title, /Run skill: Projects/);
+    assert.strictEqual(d.queued[0].payload.user_id, String(OWNER));
+    assert.match(d.queued[0].idempotency_key, /^tgwa-[0-9a-f]{32}$/);
+    assert.ok(!JSON.stringify(d.queued[0]).includes('hash='), 'initData must not be stored');
+    assert.match(d.sent[0], /Queued skill 'Projects' as task #77/);
+  });
+  it('forged, foreign, mismatched-sender and empty-allowlist payloads are refused', async () => {
+    const cases = [
+      wad(OWNER, { initData: initFor(OWNER, '999:forged'), skill: 'x' }),
+      wad(OWNER, { skill: 'x' }),
+      wad(OWNER, { initData: initFor(42), skill: 'x' }),
+      { ...wad(OWNER, { initData: initFor(OWNER), skill: 'x' }), from: { id: OWNER } , chat: { id: OWNER } , web_app_data: { data: 'not json' } },
+      wad(OWNER, { initData: initFor(OWNER), skill: '<script>' }),
+    ];
+    for (const m of cases) {
+      const d = deps();
+      const out = await telegramMod.handleUpdate(m, d);
+      assert.strictEqual(out.web_app_data, 'refused');
+      assert.strictEqual(d.queued.length, 0);
+      assert.match(d.sent[0], /^Not queued/);
+    }
+    // initData of the owner, but sent by another allow-listed account
+    const d = deps(); d.allowed = [String(OWNER), '555'];
+    const out = await telegramMod.handleUpdate(wad(OWNER, { initData: initFor(OWNER), skill: 'x' }, 555), d);
+    assert.strictEqual(out.web_app_data, 'refused');
+    assert.strictEqual(d.queued.length, 0);
+    const empty = deps(); empty.allowed = [];
+    const r = await telegramMod.handleWebAppData(wad(OWNER, { initData: initFor(OWNER), skill: 'x' }), empty);
+    assert.strictEqual(r.ok, false);
+    assert.strictEqual(empty.queued.length, 0);
+  });
+  it('non-allow-listed chat is not handled at all', async () => {
+    const d = deps();
+    const out = await telegramMod.handleUpdate(wad(42, { initData: initFor(42), skill: 'x' }), d);
+    assert.strictEqual(out.handled, false);
+    assert.strictEqual(d.sent.length, 0);
+  });
+});
+
+describe('telegram /start skill_<id> deep links', () => {
+  const skills = [{ id: 'topics_projects', name: 'Projects', status: 'implemented', description: 'Create and manage project contexts' }];
+  it('replies with the catalog description', async () => {
+    const sent = [];
+    const out = await telegramMod.handleUpdate({ chat: { id: 1 }, from: { id: 1 }, text: '/start skill_topics_projects' }, { allowed: ['1'], skills, send: async (s) => sent.push(s) });
+    assert.strictEqual(out.deeplink, 'skill');
+    assert.match(sent[0], /^Projects \[implemented\]\nCreate and manage project contexts/);
+  });
+  it('unknown skill and bad payloads fall back safely', () => {
+    assert.match(telegramMod.skillDeepLink('skill_nope', skills), /Unknown skill/);
+    assert.strictEqual(telegramMod.skillDeepLink('skill_../../x', skills), null);
+    assert.strictEqual(telegramMod.skillDeepLink('godmode', skills), null);
+  });
+  it('real skills/catalog.json loads and every id resolves', () => {
+    const all = telegramMod.loadSkills();
+    assert.ok(all.length > 0);
+    const first = all.find((s) => /^[A-Za-z0-9_-]{1,58}$/.test(s.id));
+    assert.ok(first);
+    assert.ok(telegramMod.skillDeepLink('skill_' + first.id).includes(String(first.description || '').slice(0, 40)));
+  });
+});
+
+describe('status limits (G29)', () => {
+  it('reports provider chain, safety and queue limits without values', () => {
+    const env = { OPENROUTER_API_KEY: 'sk-or-' + crypto.randomBytes(8).toString('hex'), TELEGRAM_ALLOWED_IDS: '1,2', ADMIN_API_KEY: ADMIN_KEY };
+    const out = statusMod.runtimeLimits(env);
+    assert.deepStrictEqual(out.provider_chain.map((p) => p.provider), ['openrouter', 'groq', 'gemini']);
+    assert.strictEqual(out.provider_chain[0].status, 'configured');
+    assert.strictEqual(out.provider_chain[1].status, 'not configured');
+    assert.strictEqual(out.safety_limits.approval_default, 'deny');
+    assert.strictEqual(out.safety_limits.telegram_allowlist_count, 2);
+    assert.strictEqual(out.queue_limits.max_jobs_per_tick, 5);
+    assert.strictEqual(out.queue_limits.lease_seconds, 300);
+    const text = JSON.stringify(out);
+    assert.ok(!text.includes(env.OPENROUTER_API_KEY) && !text.includes(ADMIN_KEY), 'leaked a value');
+    assert.ok(!/live/i.test(text), 'nothing may be labelled live');
+  });
+  it('GET /api/status still requires auth', async () => {
+    const res = await call(status);
+    assert.strictEqual(res.code, 401);
   });
 });
 

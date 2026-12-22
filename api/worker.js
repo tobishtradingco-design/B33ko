@@ -7,8 +7,8 @@ import { cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody,
 // dashboard "Run tick" button, or POST /api/worker {action:'tick'} with auth.
 // Every outcome recorded is the real outcome. Nothing is simulated.
 
-const MAX_JOBS_PER_TICK = 5;
-const LEASE_SECONDS = 300;
+export const MAX_JOBS_PER_TICK = 5;
+export const LEASE_SECONDS = 300;
 
 function isPrivateIp(ip) {
   if (!ip) return true;

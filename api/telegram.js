@@ -1,5 +1,8 @@
+import crypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import supabase from './db-client.js';
 import { BUILD_ID, safeEqual, cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody, v, audit, activity } from './_lib.js';
+import { enqueueTask } from './tasks.js';
 
 const DEEPLINKS = {
   godmode: "Hi! I'm b33ko, busy as a bee. Tell me a task.",
@@ -9,6 +12,100 @@ const DEEPLINKS = {
   files: 'Tell me the file you want (doc, sheet, deck) and what goes in it.',
   home: 'Hi! What should I do?',
 };
+
+// ---------------------------------------------------------------------------
+// Telegram Mini App initData (WebApp.initData) verification.
+// secret = HMAC_SHA256(key="WebAppData", msg=bot_token)
+// hash   = hex HMAC_SHA256(key=secret, msg=data_check_string)
+// data_check_string = sorted "key=value" pairs (hash removed) joined by "\n".
+// Mirrors hark-open/agent/integrations/telegram_webapp.py. Default deny.
+// ---------------------------------------------------------------------------
+export const WEBAPP_MAX_AGE_SECONDS = 24 * 3600;
+
+export function verifyInitData(initData, botToken, nowSeconds = Date.now() / 1000, maxAge = WEBAPP_MAX_AGE_SECONDS) {
+  if (!botToken) return { ok: false, error: 'TELEGRAM_BOT_TOKEN not configured' };
+  if (typeof initData !== 'string' || !initData || initData.length > 8192) return { ok: false, error: 'initData missing or too long' };
+  const params = new URLSearchParams(initData);
+  const fields = {};
+  for (const [k, val] of params) {
+    if (Object.prototype.hasOwnProperty.call(fields, k)) return { ok: false, error: 'duplicate initData keys' };
+    fields[k] = val;
+  }
+  const given = fields.hash || '';
+  delete fields.hash;
+  if (!/^[0-9a-f]{64}$/.test(given)) return { ok: false, error: 'initData has no hash' };
+  const check = Object.keys(fields).sort().map((k) => k + '=' + fields[k]).join('\n');
+  const secret = crypto.createHmac('sha256', 'WebAppData').update(botToken).digest();
+  const want = crypto.createHmac('sha256', secret).update(check).digest('hex');
+  if (!crypto.timingSafeEqual(Buffer.from(want, 'hex'), Buffer.from(given, 'hex'))) return { ok: false, error: 'initData HMAC mismatch' };
+  const auth = Number(fields.auth_date);
+  if (!/^\d{1,12}$/.test(fields.auth_date || '')) return { ok: false, error: 'initData has no auth_date' };
+  if (nowSeconds - auth > maxAge || auth - nowSeconds > 300) return { ok: false, error: 'initData is stale' };
+  let user = null;
+  if (fields.user) {
+    try { user = JSON.parse(fields.user); } catch { return { ok: false, error: 'initData user is not JSON' }; }
+  }
+  return { ok: true, fields, user };
+}
+
+// Test helper: build a correctly signed initData string.
+export function signInitData(fields, botToken) {
+  const check = Object.keys(fields).sort().map((k) => k + '=' + fields[k]).join('\n');
+  const secret = crypto.createHmac('sha256', 'WebAppData').update(botToken).digest();
+  const hash = crypto.createHmac('sha256', secret).update(check).digest('hex');
+  return new URLSearchParams({ ...fields, hash }).toString();
+}
+
+const SKILL_NAME_RE = /^[\w .:/()+&'-]{1,120}$/;
+
+// Pure handler for message.web_app_data. deps.enqueue({title, description, payload,
+// created_by, idempotency_key}) -> { task }; returns { ok, reply, ... }.
+export async function handleWebAppData(msg, deps = {}) {
+  const botToken = deps.botToken ?? process.env.TELEGRAM_BOT_TOKEN ?? '';
+  const allowed = (deps.allowed ?? allowedIds()).map(String);
+  if (!allowed.length) return { ok: false, reply: 'Not queued: TELEGRAM_ALLOWED_IDS is empty (default deny).' };
+  let data;
+  try { data = JSON.parse((msg.web_app_data && msg.web_app_data.data) || ''); } catch { return { ok: false, reply: 'Not queued: web_app_data is not JSON.' }; }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, reply: 'Not queued: web_app_data must be an object.' };
+  const init = typeof data.initData === 'string' ? data.initData : '';
+  delete data.initData;
+  const ver = verifyInitData(init, botToken, deps.now ? deps.now() : Date.now() / 1000);
+  if (!ver.ok) return { ok: false, reply: 'Not queued: ' + ver.error + '.' };
+  const uid = ver.user && Number.isInteger(ver.user.id) ? String(ver.user.id) : '';
+  if (!uid || !allowed.includes(uid)) return { ok: false, reply: 'Not queued: user not on the owner allow-list.' };
+  const sender = msg.from && msg.from.id != null ? String(msg.from.id) : '';
+  if (sender !== uid) return { ok: false, reply: 'Not queued: initData user does not match the sender.' };
+  const skill = typeof data.skill === 'string' ? data.skill.trim() : '';
+  if (!SKILL_NAME_RE.test(skill)) return { ok: false, reply: 'Not queued: skill name missing or invalid.' };
+  const prompt = typeof data.prompt === 'string' ? data.prompt.slice(0, 4000) : '';
+  const idem = 'tgwa-' + crypto.createHash('sha256').update([uid, ver.fields.auth_date, ver.fields.query_id || '', skill, prompt].join('|')).digest('hex').slice(0, 32);
+  const enqueue = deps.enqueue || ((args) => enqueueTask(supabase, args));
+  const out = await enqueue({ title: ('Run skill: ' + skill).slice(0, 200), description: prompt || null, payload: { source: 'telegram_webapp', skill, user_id: uid }, created_by: 'telegram:' + uid, idempotency_key: idem });
+  const id = out && out.task ? out.task.id : '?';
+  return { ok: true, task_id: id, duplicate: !!(out && out.duplicate), reply: (out && out.duplicate ? 'Already queued' : 'Queued') + " skill '" + skill + "' as task #" + id + '.' };
+}
+
+// /start skill_<id> deep links answer with the skill's catalog description.
+let SKILLS = null;
+export function loadSkills() {
+  if (!SKILLS) {
+    try {
+      const raw = JSON.parse(readFileSync(new URL('../skills/catalog.json', import.meta.url), 'utf8'));
+      SKILLS = Array.isArray(raw) ? raw : (raw.skills || []);
+    } catch { SKILLS = []; }
+  }
+  return SKILLS;
+}
+
+export function skillDeepLink(payload, skills = loadSkills()) {
+  const m = /^skill_([A-Za-z0-9_-]{1,58})$/.exec(payload || '');
+  if (!m) return null;
+  const s = skills.find((x) => x && x.id === m[1]);
+  if (!s) return 'Unknown skill "' + m[1] + '". Send /help for commands.';
+  const desc = String(s.description || '').slice(0, 1500);
+  const status = s.status ? ' [' + String(s.status).slice(0, 40) + ']' : '';
+  return (String(s.name || s.id).slice(0, 120) + status + '\n' + desc + '\n\nTell me what you want done and I will file it as a task.').slice(0, 4000);
+}
 
 function allowedIds() {
   return (process.env.TELEGRAM_ALLOWED_IDS || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -32,19 +129,26 @@ export function parseCommand(text) {
   return { command: cmd, arg };
 }
 
-async function handleUpdate(msg) {
+export async function handleUpdate(msg, deps = {}) {
   const chatId = msg && msg.chat ? String(msg.chat.id) : '';
   const fromId = msg && msg.from ? String(msg.from.id) : '';
-  const allowed = allowedIds();
+  const allowed = deps.allowed ?? allowedIds();
   if (!chatId || (!allowed.includes(chatId) && !allowed.includes(fromId))) return { handled: false, reason: 'not_allowlisted' };
+  const send = deps.send || ((s) => tg('sendMessage', { chat_id: chatId, text: s.slice(0, 4000) }));
+  if (msg.web_app_data) {
+    const r = await handleWebAppData(msg, { ...deps, allowed });
+    await send(r.reply);
+    if (r.ok && !deps.enqueue) await activity('telegram:' + fromId, 'task.created', 'task', r.task_id, { source: 'telegram_webapp' });
+    return { handled: true, web_app_data: r.ok ? 'queued' : 'refused', task_id: r.task_id };
+  }
   const text = (msg.text || '').trim();
-  if (!text) { await tg('sendMessage', { chat_id: chatId, text: 'I only understand text commands. Try /help.' }); return { handled: true }; }
+  if (!text) { await send('I only understand text commands. Try /help.'); return { handled: true }; }
   const { command, arg } = parseCommand(text);
-  const send = (s) => tg('sendMessage', { chat_id: chatId, text: s.slice(0, 4000) });
   if (command === 'start') {
     const payload = (arg || 'godmode').split(' ')[0] || 'godmode';
-    await send(DEEPLINKS[payload] || DEEPLINKS.godmode);
-    return { handled: true };
+    const skillReply = skillDeepLink(payload, deps.skills);
+    await send(skillReply || DEEPLINKS[payload] || DEEPLINKS.godmode);
+    return { handled: true, deeplink: skillReply ? 'skill' : payload };
   }
   if (command === 'help') {
     await send('/status - system counts\n/tasks - open tasks\n/task <title> - submit a task\n/approvals - pending approvals\n/yes - approve latest (requester: someone else)\n/no - deny latest\n\nBot: @b33ko_bot');

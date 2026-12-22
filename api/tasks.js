@@ -6,6 +6,27 @@ const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
 const TRANSITIONS = { draft: ['queued', 'cancelled'], queued: ['running', 'cancelled', 'draft'], running: ['needs_approval', 'done', 'failed', 'cancelled'], needs_approval: ['done', 'failed', 'cancelled', 'running'], failed: ['queued', 'cancelled'], cancelled: ['draft'], done: [] };
 const JOB_KINDS = ['note', 'web_fetch', 'llm', 'telegram_notify'];
 
+// Shared enqueue helper (used by api/telegram.js for Mini App web_app_data).
+// Creates a task already in 'queued' plus its pending queue job, the same rows the
+// draft -> queued transition writes. idempotency_key (optional) makes a retried
+// delivery return the existing task instead of queueing it twice.
+export async function enqueueTask(db, { title, description = null, payload = {}, created_by, kind = 'note', idempotency_key = '' }) {
+  const t = String(title || '').slice(0, 200);
+  if (!t) throw new Error('title is required');
+  const jobKind = JOB_KINDS.includes(kind) ? kind : 'note';
+  const p = { ...(payload || {}), job_kind: jobKind };
+  if (idempotency_key) {
+    p.idempotency_key = String(idempotency_key).slice(0, 120);
+    const ex = await db.from('tasks').select('id,status').eq('payload->>idempotency_key', p.idempotency_key).limit(1).maybeSingle();
+    if (ex.data) return { task: ex.data, duplicate: true };
+  }
+  const ins = await db.from('tasks').insert({ title: t, description, priority: 'normal', payload: p, status: 'queued', created_by }).select().single();
+  if (ins.error) throw ins.error;
+  const job = await db.from('queue_jobs').insert({ task_id: ins.data.id, kind: jobKind, label: ('task #' + ins.data.id + ': ' + t).slice(0, 200), status: 'pending', payload: { ...p, task_id: ins.data.id } }).select().single();
+  if (job.error) throw job.error;
+  return { task: ins.data, job: job.data, duplicate: false };
+}
+
 export default async function handler(req, res) {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
