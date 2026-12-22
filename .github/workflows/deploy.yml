@@ -8,12 +8,11 @@ on:
 
 env:
   NODE_VERSION: '20'
+  HAS_VERCEL: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     
     steps:
     - name: Checkout code
@@ -28,11 +27,11 @@ jobs:
     - name: Install dependencies
       run: npm ci
 
+    - name: Run type check
+      run: npx tsc --noEmit -p tsconfig.app.json
+
     - name: Run security tests
       run: npm test
-
-    - name: Run type check
-      run: npx tsc --noEmit
 
     - name: Build frontend
       run: npm run build
@@ -44,7 +43,7 @@ jobs:
         path: dist/
 
     - name: Deploy to Vercel
-      if: github.event_name == 'push' && env.VERCEL_TOKEN != ''
+      if: github.event_name == 'push' && env.HAS_VERCEL == 'true'
       uses: amondnet/vercel-action@v25
       with:
         vercel-token: ${{ secrets.VERCEL_TOKEN }}
@@ -65,7 +64,6 @@ jobs:
       with:
         node-version: ${{ env.NODE_VERSION }}
         cache: 'npm'
-        cache-dependency-path: web-engineering/b33ko-mobile-skill/package-lock.json
 
     - name: Install mobile dependencies
       working-directory: web-engineering/b33ko-mobile-skill
@@ -99,3 +97,20 @@ jobs:
 
     - name: Run health check
       run: python3 -c "import sys; print('Python OK')"
+  hark-open-tests:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Install PyYAML for compose checks
+      run: pip install pyyaml
+    - name: Python unit tests (offline)
+      working-directory: hark-open
+      env:
+        NO_PROXY: 127.0.0.1,localhost
+      run: python3 -m unittest discover -s tests
