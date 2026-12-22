@@ -8,7 +8,8 @@ Standalone (stdlib only) so the backend can import it without the agent package:
     from deploy.gateway_hmac import verify_request
     ok = verify_request(os.environ["HARK_GATEWAY_HMAC_SECRET"], headers, "POST",
                         "/api/telegram/update", raw_body)
-Not yet wired into agent/web.py (owned elsewhere); see docs/DEPLOYMENT.md.
+Wired into agent/web.py as POST /api/telegram/update (agent.web.gateway_hmac loads this
+file); parity with hmac.ts is checked by tests/test_deploy_hmac.py. See docs/DEPLOYMENT.md.
 """
 import hashlib
 import hmac

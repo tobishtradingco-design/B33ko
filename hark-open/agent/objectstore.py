@@ -1,8 +1,44 @@
-"""Large payloads + KV buffers. Local driver real; R2/S3/EFS honest about config.
-Env: HARK_OBJECT_STORE (local dir), HARK_R2_*, HARK_S3_*, HARK_EFS_PATH,
+"""Large payloads + KV buffers. Local and EFS drivers write files; r2/s3 delegate to the
+SigV4 client in agent/integrations/object_store.py. The whole module stays behind the
+DISABLED gate (HARK_OBJECT_STORE dir set, or HARK_ENABLE_OBJECT_STORE=1).
+Status says "configured" / "not configured" from env only; nothing is contacted to report it.
+Env: HARK_OBJECT_STORE (local dir), HARK_EFS_PATH,
+  S3:  HARK_S3_ENDPOINT, HARK_S3_BUCKET, HARK_S3_ACCESS_KEY_ID, HARK_S3_SECRET_ACCESS_KEY,
+       HARK_S3_REGION (default us-east-1)
+  R2:  HARK_R2_ENDPOINT (https://<account>.r2.cloudflarestorage.com), HARK_R2_BUCKET,
+       HARK_R2_ACCESS_KEY_ID, HARK_R2_SECRET_ACCESS_KEY (region is "auto")
 HARK_KV_BACKEND (local|postgres), HARK_POSTGRES_DSN (for KV)."""
 import os
 from pathlib import Path
+
+REMOTE_ENV = {
+    "s3": ("HARK_S3_ENDPOINT", "HARK_S3_BUCKET", "HARK_S3_ACCESS_KEY_ID",
+           "HARK_S3_SECRET_ACCESS_KEY"),
+    "r2": ("HARK_R2_ENDPOINT", "HARK_R2_BUCKET", "HARK_R2_ACCESS_KEY_ID",
+           "HARK_R2_SECRET_ACCESS_KEY"),
+}
+
+
+def _remote_status(backend):
+    miss = [n for n in REMOTE_ENV[backend] if not os.getenv(n)]
+    return {"available": not miss, "status": "not configured" if miss else "configured",
+            "missing": miss,
+            "reason": ("configured (credentials present; not contacted to check)" if not miss
+                       else "unavailable: not configured, set " + ", ".join(miss))}
+
+
+def remote_client(backend, transport=None):
+    """S3Client for 's3' or 'r2' from env (secrets never leave the process env)."""
+    from .integrations.object_store import S3Client
+    if backend == "s3":
+        return S3Client(transport=transport)
+    if backend == "r2":
+        return S3Client(endpoint=os.getenv("HARK_R2_ENDPOINT", ""),
+                        bucket=os.getenv("HARK_R2_BUCKET", ""),
+                        access_key=os.getenv("HARK_R2_ACCESS_KEY_ID", ""),
+                        secret_key=os.getenv("HARK_R2_SECRET_ACCESS_KEY", ""),
+                        region="auto", transport=transport)
+    raise ValueError("unknown backend")
 
 LOCAL_LIMIT = 50 * 1024 * 1024
 
@@ -25,17 +61,13 @@ def backend_status():
         "local": {"available": True, "limit_bytes": LOCAL_LIMIT},
         "efs": {"available": bool(os.getenv("HARK_EFS_PATH")),
                 "path_set": bool(os.getenv("HARK_EFS_PATH"))},
-        "r2": {"available": bool(os.getenv("HARK_R2_ENDPOINT") and os.getenv("HARK_R2_KEY")),
-               "reason": "ok" if (os.getenv("HARK_R2_ENDPOINT") and os.getenv("HARK_R2_KEY"))
-               else "unavailable: HARK_R2_ENDPOINT/HARK_R2_KEY not configured"},
-        "s3": {"available": bool(os.getenv("HARK_S3_BUCKET") and os.getenv("HARK_S3_KEY")),
-               "reason": "ok" if (os.getenv("HARK_S3_BUCKET") and os.getenv("HARK_S3_KEY"))
-               else "unavailable: HARK_S3_BUCKET/HARK_S3_KEY not configured"},
+        "r2": _remote_status("r2"),
+        "s3": _remote_status("s3"),
         "kv": kv_status(),
     }
 
 
-def put(name, data: bytes, backend="local"):
+def put(name, data: bytes, backend="local", transport=None):
     g = _gate()
     if g:
         return g
@@ -56,16 +88,29 @@ def put(name, data: bytes, backend="local"):
         p.write_bytes(data)
         return f"stored {name} ({len(data)} bytes, efs)"
     if backend in ("r2", "s3"):
-        st = backend_status()[backend]
+        st = _remote_status(backend)
         if not st["available"]:
-            return "unavailable: " + st["reason"]
-        return f"unavailable: {backend} driver not implemented in this build (credentials present)."
+            return st["reason"]
+        from .integrations.object_store import ObjectStoreError
+        try:
+            r = remote_client(backend, transport).put(name, bytes(data))
+        except ObjectStoreError as e:
+            return f"ERROR: {backend} put failed: {e}"
+        return f"stored {name} ({len(data)} bytes, {backend}, etag {r['etag'] or '-'})"
     raise ValueError("unknown backend")
 
 
-def get(name, backend="local"):
+def get(name, backend="local", transport=None):
     if ".." in name or "/" in name:
         raise ValueError("bad object name")
+    if backend in ("r2", "s3"):
+        g = _gate()
+        if g:
+            raise ValueError(g)
+        st = _remote_status(backend)
+        if not st["available"]:
+            raise ValueError(st["reason"])
+        return remote_client(backend, transport).get(name)
     if backend == "local":
         return (_root() / name).read_bytes()
     if backend == "efs":
@@ -73,7 +118,7 @@ def get(name, backend="local"):
         if not base:
             raise ValueError("unavailable: HARK_EFS_PATH not configured.")
         return ((Path(base) / name).resolve()).read_bytes()
-    raise ValueError(f"unavailable: {backend} get not implemented in this build.")
+    raise ValueError("unknown backend")
 
 
 def kv_status():

@@ -79,8 +79,7 @@ def main(argv=None):
     apply_provider(args)
     import main as legacy  # loads .env, defines the CLI loop and scheduler wiring
     if args.serve:
-        from agent.web import serve
-        serve()
+        legacy.serve_with_scheduler()  # standing scheduler attached (/api/scheduler)
         return 0
     if args.telegram:
         from agent.telegram_bot import TelegramGateway

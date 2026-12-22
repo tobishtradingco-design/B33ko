@@ -192,6 +192,7 @@ class ObjectStatusTest(unittest.TestCase):
     def test_honest_unavailable(self):
         from agent import objectstore
         for k in ("HARK_R2_ENDPOINT", "HARK_R2_KEY", "HARK_S3_BUCKET", "HARK_S3_KEY",
+                  "HARK_R2_ACCESS_KEY_ID", "HARK_S3_ACCESS_KEY_ID",
                   "HARK_EFS_PATH", "HARK_OBJECT_STORE", "HARK_ENABLE_OBJECT_STORE"):
             os.environ.pop(k, None)
         st = objectstore.backend_status()

@@ -1,6 +1,17 @@
-"""Stdlib dashboard API: 127.0.0.1:8787 default, token on every /api route."""
+"""Stdlib dashboard API: 127.0.0.1:8787 default, token on every /api route.
+
+Routes that cannot carry the dashboard bearer token verify their own signature instead
+(default deny: a missing secret answers 503, a bad signature 401/403):
+  POST /webhooks/stripe        Stripe-Signature (STRIPE_WEBHOOK_SECRET)
+  POST /webhooks/slack         Slack v0 signature (SLACK_SIGNING_SECRET) + SLACK_ALLOWED_USERS
+  GET  /oauth/google/callback  single-use OAuth state issued by google_oauth_start
+  POST /api/webapp-data        Telegram Mini App initData HMAC + TELEGRAM_ALLOWED_IDS
+  POST /api/telegram/update    Cloudflare gateway HMAC (HARK_GATEWAY_HMAC_SECRET)
+"""
+import importlib.util
 import json
 import os
+import threading
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -39,6 +50,74 @@ class Backend:
         self.token = os.getenv("HARK_API_TOKEN", "")
         self.origin = os.getenv("HARK_CORS_ORIGIN", "")
         self.scheduler = scheduler  # optional StandingScheduler for /api/scheduler
+        # Integration handlers, created lazily from env (tests inject fakes).
+        self.slack_events = None
+        self.google_oauth = None
+        self.webapp = None
+        self.telegram_gateway = None
+        self.webhook_events = []  # recent verified Stripe events: {id, type}
+        self._seen_updates = {}
+        self._lock = threading.Lock()
+
+    # -- integration plumbing --
+    def enqueue_task(self, task, meta=None, idempotency_key=""):
+        from .jobs import JobStore
+        return JobStore(self.memory).add("task", {"task": task, **(meta or {})},
+                                         idempotency_key=idempotency_key)
+
+    def get_slack_events(self):
+        if self.slack_events is None:
+            from .integrations.slack import SlackEvents
+            self.slack_events = SlackEvents(
+                lambda text, meta: self.enqueue_task(
+                    text, meta, idempotency_key="slack-" + str(meta.get("event_id") or "")
+                    if meta.get("event_id") else ""))
+        return self.slack_events
+
+    def get_google_oauth(self):
+        if self.google_oauth is None:
+            from .integrations.google import GoogleOAuth
+            self.google_oauth = GoogleOAuth()
+        return self.google_oauth
+
+    def get_webapp(self):
+        if self.webapp is None:
+            from .integrations.telegram_webapp import WebAppDataHandler
+            from .jobs import JobStore
+            self.webapp = WebAppDataHandler(JobStore(self.memory).add)
+        return self.webapp
+
+    def get_telegram_gateway(self):
+        """TelegramGateway for gateway-forwarded updates; None when not configured."""
+        if self.telegram_gateway is None:
+            if not os.getenv("TELEGRAM_BOT_TOKEN") or not os.getenv("TELEGRAM_ALLOWED_IDS"):
+                return None
+            from .telegram_bot import TelegramGateway
+            try:
+                self.telegram_gateway = TelegramGateway()
+            except SystemExit:
+                return None
+        return self.telegram_gateway
+
+    def seen_update(self, update_id):
+        """True when this Telegram update_id was already accepted (gateway retries)."""
+        import time as _t
+        now = _t.time()
+        with self._lock:
+            self._seen_updates = {k: v for k, v in self._seen_updates.items() if v > now - 3600}
+            if update_id in self._seen_updates:
+                return True
+            self._seen_updates[update_id] = now
+        return False
+
+    def record_stripe_event(self, event):
+        with self._lock:
+            eid = str(event.get("id", ""))
+            if eid and any(e["id"] == eid for e in self.webhook_events):
+                return False
+            self.webhook_events.append({"id": eid, "type": str(event.get("type", ""))})
+            del self.webhook_events[:-200]
+        return True
 
     # -- approval helpers used by tests and UI --
     def request_approval(self, tool, args, by="api"):
@@ -54,6 +133,26 @@ class Backend:
         self.memory.audit_approval(rec["tool"], rec["args"],
                                    "approved" if ok else "denied", by)
         return ok
+
+
+_GATEWAY_HMAC = None
+
+
+def gateway_hmac():
+    """Load hark-open/deploy/gateway_hmac.py (stdlib, not a package) once."""
+    global _GATEWAY_HMAC
+    if _GATEWAY_HMAC is None:
+        path = Path(__file__).resolve().parent.parent / "deploy" / "gateway_hmac.py"
+        spec = importlib.util.spec_from_file_location("hark_gateway_hmac", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _GATEWAY_HMAC = mod
+    return _GATEWAY_HMAC
+
+
+# /api routes that authenticate with their own signature instead of the bearer token
+SIGNED_API = ("/api/webapp-data", "/api/telegram/update")
+MAX_WEBHOOK_BODY = 1_000_000
 
 
 def make_handler(backend):
@@ -98,6 +197,85 @@ def make_handler(backend):
             except Exception:
                 return {}
 
+        def _read_raw(self):
+            """Raw body bytes for signature checks. None when too large or malformed."""
+            try:
+                ln = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                return None
+            if ln < 0 or ln > MAX_WEBHOOK_BODY:
+                return None
+            return self.rfile.read(ln) if ln else b""
+
+        def _hdrs(self):
+            return {k: v for k, v in self.headers.items()}
+
+        def _html(self, code, text):
+            import html as _h
+            body = ("<!doctype html><meta charset=\"utf-8\"><title>Hark</title><p>"
+                    + _h.escape(text) + "</p>").encode()
+            return self._send(code, body, "text/html; charset=utf-8")
+
+        def _signed_post(self, path):
+            raw = self._read_raw()
+            if raw is None:
+                return self._send(413, {"error": "body too large or bad Content-Length"})
+            if path == "/webhooks/stripe":
+                from .integrations.stripe_pay import StripeError, verify_webhook
+                from .integrations.status import NotConfigured
+                try:
+                    event = verify_webhook(raw, self.headers.get("Stripe-Signature", ""))
+                except NotConfigured as e:
+                    return self._send(503, {"error": str(e)})
+                except StripeError as e:
+                    return self._send(400, {"error": str(e)})
+                fresh = backend.record_stripe_event(event)
+                return self._send(200, {"received": True, "type": event.get("type"),
+                                        "duplicate": not fresh})
+            if path == "/webhooks/slack":
+                code, out = backend.get_slack_events().handle(raw, self._hdrs())
+                return self._send(code, out)
+            if path == "/api/webapp-data":
+                code, out = backend.get_webapp().handle_http(raw)
+                return self._send(code, out)
+            if path == "/api/telegram/update":
+                return self._telegram_update(raw)
+            return self._send(404, {"error": "not found"})
+
+        def _telegram_update(self, raw):
+            secret = os.getenv("HARK_GATEWAY_HMAC_SECRET", "")
+            if not secret:
+                return self._send(503, {"error": "HARK_GATEWAY_HMAC_SECRET not configured"})
+            if not gateway_hmac().verify_request(secret, self.headers, "POST", self.path, raw):
+                return self._send(401, {"error": "bad or stale gateway signature"})
+            try:
+                update = json.loads(raw.decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                return self._send(400, {"error": "bad json"})
+            if not isinstance(update, dict):
+                return self._send(400, {"error": "update must be an object"})
+            uid = update.get("update_id")
+            if isinstance(uid, int) and backend.seen_update(uid):
+                return self._send(200, {"ok": True, "duplicate": True})
+            gw = backend.get_telegram_gateway()
+            if gw is None:
+                return self._send(503, {"error": "TELEGRAM_BOT_TOKEN / TELEGRAM_ALLOWED_IDS "
+                                                 "not configured"})
+            if "callback_query" in update:
+                fn, arg = gw.handle_callback, update["callback_query"]
+            elif "message" in update:
+                fn, arg = gw.handle_message, update["message"]
+            else:
+                return self._send(200, {"ok": True, "handled": False})
+
+            def run():
+                try:  # the allow-list is enforced inside the gateway handlers
+                    fn(arg)
+                except Exception:
+                    pass
+            threading.Thread(target=run, daemon=True).start()
+            return self._send(200, {"ok": True, "accepted": True})
+
         def do_OPTIONS(self):
             self.send_response(204)
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
@@ -110,6 +288,8 @@ def make_handler(backend):
             if parsed.path == "/":
                 return self._send(200, b"<h1>b33ko x Hark Open backend. Use the dashboard app.</h1>",
                                   "text/html")
+            if parsed.path == "/oauth/google/callback":
+                return self._google_callback(parsed)
             if not parsed.path.startswith("/api/"):
                 return self._send(404, {"error": "not found"})
             if not self._auth():
@@ -155,8 +335,31 @@ def make_handler(backend):
                 return self._send(200, {"facts": facts})
             return self._send(404, {"error": "not found"})
 
+        def _google_callback(self, parsed):
+            from .integrations.google import GoogleError
+            from .integrations.status import NotConfigured
+            qs = urllib.parse.parse_qs(parsed.query)
+            if qs.get("error"):
+                return self._html(400, "Google sign-in was not completed: "
+                                  + qs["error"][0][:100])
+            code = (qs.get("code") or [""])[0]
+            state = (qs.get("state") or [""])[0]
+            if not code or not state:
+                return self._html(400, "Missing code or state.")
+            try:
+                backend.get_google_oauth().exchange(code[:2000], state[:200])
+            except NotConfigured as e:
+                return self._html(503, f"Not configured: {e}")
+            except GoogleError as e:
+                return self._html(400, f"Google sign-in failed: {e}")
+            except Exception as e:
+                return self._html(502, f"Google sign-in failed: {type(e).__name__}")
+            return self._html(200, "Google account connected. You can close this tab.")
+
         def do_POST(self):
             parsed = urllib.parse.urlparse(self.path)
+            if parsed.path in ("/webhooks/stripe", "/webhooks/slack") + SIGNED_API:
+                return self._signed_post(parsed.path)
             if not parsed.path.startswith("/api/"):
                 return self._send(404, {"error": "not found"})
             if not self._auth():

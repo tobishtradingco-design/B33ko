@@ -35,6 +35,12 @@ services:
   hark:
     <<: *hark-common
     command: ["python", "hark.py", "--serve"]
+    environment:
+      HARK_HOST: 0.0.0.0
+      HARK_PORT: "8787"
+      # --serve runs the standing scheduler in-process. Set HARK_SERVE_SCHEDULER=0 in .env
+      # when the scheduler profile below owns the jobs instead.
+      HARK_SERVE_SCHEDULER: "${HARK_SERVE_SCHEDULER:-1}"
     ports:
       - "127.0.0.1:8787:8787"
     healthcheck:

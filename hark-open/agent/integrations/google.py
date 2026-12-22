@@ -45,17 +45,24 @@ def pkce_pair():
     return verifier, challenge
 
 
+# Pending OAuth states are shared by every GoogleOAuth in this process, so a state issued
+# by the google_oauth_start tool is accepted by the web /oauth/google/callback route.
+# (They live in memory: start and callback must run in the same server process.)
+_PENDING = {}
+_PENDING_LOCK = threading.Lock()
+
+
 class GoogleOAuth:
     def __init__(self, client_id=None, client_secret=None, redirect_uri=None,
-                 transport=None, vault=None, clock=time.time):
+                 transport=None, vault=None, clock=time.time, pending=None):
         self.client_id = client_id or os.getenv("GOOGLE_OAUTH_CLIENT_ID", "")
         self.client_secret = client_secret or os.getenv("GOOGLE_OAUTH_CLIENT_SECRET", "")
         self.redirect_uri = redirect_uri or os.getenv("GOOGLE_OAUTH_REDIRECT_URI", "")
         self.http = transport or default_transport()
         self.vault = vault or TokenVault()
         self.clock = clock
-        self._pending = {}
-        self._lock = threading.Lock()
+        self._pending = _PENDING if pending is None else pending
+        self._lock = _PENDING_LOCK if pending is None else threading.Lock()
 
     @staticmethod
     def status():
@@ -75,7 +82,8 @@ class GoogleOAuth:
         state = secrets.token_urlsafe(24)
         with self._lock:
             now = self.clock()
-            self._pending = {k: v for k, v in self._pending.items() if v["exp"] > now}
+            for k in [k for k, v in self._pending.items() if v["exp"] <= now]:
+                del self._pending[k]
             self._pending[state] = {"verifier": verifier, "exp": now + STATE_TTL}
         q = {"client_id": self.client_id, "redirect_uri": self.redirect_uri,
              "response_type": "code", "scope": " ".join(scopes or DEFAULT_SCOPES),

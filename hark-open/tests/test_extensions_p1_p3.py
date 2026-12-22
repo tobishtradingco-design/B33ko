@@ -128,14 +128,110 @@ class ChannelsTest(unittest.TestCase):
 
 
 class GoogleTest(unittest.TestCase):
-    def test_gated_mock(self):
+    """agent/google_oauth.py delegates to agent/integrations/google.py. There is no mock
+    path: partial config names what is missing, an unconnected account says so, and
+    calendar_add only prepares an approval preview (nothing is created)."""
+    KEYS = ("HARK_ENABLE_GOOGLE_OAUTH", "GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET",
+            "GOOGLE_OAUTH_REDIRECT_URI")
+
+    def setUp(self):
+        self.saved = {k: os.environ.pop(k, None) for k in self.KEYS}
+
+    def tearDown(self):
+        for k, v in self.saved.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+
+    def test_gated_and_honest_not_configured(self):
         from agent import google_oauth
-        os.environ.pop("HARK_ENABLE_GOOGLE_OAUTH", None)
         self.assertIn("DISABLED", google_oauth.gmail_draft("a", "s", "b"))
+        self.assertIn("DISABLED", google_oauth.calendar_add("t", "w"))
         os.environ["HARK_ENABLE_GOOGLE_OAUTH"] = "1"
         os.environ["GOOGLE_OAUTH_CLIENT_ID"] = "c"
-        self.assertIn("MOCK-QUEUED", google_oauth.calendar_add("t", "w"))
-        os.environ.pop("HARK_ENABLE_GOOGLE_OAUTH", None)
+        for out in (google_oauth.calendar_add("t", "2026-12-24"),
+                    google_oauth.gmail_draft("a@ex.com", "s", "b")):
+            self.assertTrue(out.startswith("NOT CONFIGURED"), out)
+            self.assertIn("GOOGLE_OAUTH_CLIENT_SECRET", out)
+            self.assertIn("GOOGLE_OAUTH_REDIRECT_URI", out)
+            self.assertNotIn("GOOGLE_OAUTH_CLIENT_ID", out)
+            self.assertNotIn("MOCK", out)
+            self.assertNotIn("QUEUED", out)
+
+    def test_unconnected_then_connected(self):
+        from agent import google_oauth
+        from agent.integrations.approval import ApprovalGate
+        from agent.integrations.token_vault import TokenVault
+        from agent.integrations.transport import FakeTransport
+        os.environ.update({"HARK_ENABLE_GOOGLE_OAUTH": "1", "GOOGLE_OAUTH_CLIENT_ID": "c",
+                           "GOOGLE_OAUTH_CLIENT_SECRET": "s",
+                           "GOOGLE_OAUTH_REDIRECT_URI": "https://ex.test/oauth/google/callback"})
+        vault = TokenVault(os.path.join(tempfile.mkdtemp(), "t.json"), key="k" * 32)
+        http = FakeTransport()
+        out = google_oauth.calendar_add("t", "2026-12-24", transport=http, vault=vault)
+        self.assertTrue(out.startswith("NOT CONFIGURED"), out)
+        self.assertIn("not connected", out)
+        self.assertEqual(http.calls, [])
+        import time as _t
+        vault.put("google", {"access_token": "AT", "refresh_token": "RT",
+                             "expires_at": _t.time() + 3600})
+        gate = ApprovalGate(secret="x")
+        out = google_oauth.calendar_add("Standup", "2026-12-24T09:00:00+03:00",
+                                        "2026-12-24T09:15:00+03:00", transport=http,
+                                        vault=vault, gate=gate)
+        self.assertTrue(out.startswith("APPROVAL REQUIRED"), out)
+        self.assertIn("Standup", out)
+        self.assertEqual(http.calls, [])  # nothing created without an approved token
+        http.responses.append((200, {"id": "d1", "message": {"id": "m1"}}))
+        out = google_oauth.gmail_draft("a@ex.com", "Hi", "body", transport=http, vault=vault)
+        self.assertIn("draft d1", out)
+        self.assertTrue(http.calls[0]["url"].endswith("/drafts"))
+        self.assertEqual(http.calls[0]["headers"]["Authorization"], "Bearer AT")
+
+
+class SmsDelegationTest(unittest.TestCase):
+    KEYS = ("HARK_ENABLE_CHANNELS", "TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN",
+            "TWILIO_FROM_NUMBER", "HARK_SMS_ALLOWED_TO", "SMS_API_URL", "SMS_API_KEY")
+
+    def setUp(self):
+        self.saved = {k: os.environ.pop(k, None) for k in self.KEYS}
+
+    def tearDown(self):
+        for k, v in self.saved.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+
+    def test_gate_config_and_approval(self):
+        from agent import channels_p3
+        from agent.integrations.approval import ApprovalGate
+        from agent.integrations.transport import FakeTransport
+        self.assertIn("DISABLED", channels_p3.send_sms("hi", "+254700000000"))
+        os.environ["HARK_ENABLE_CHANNELS"] = "1"
+        out = channels_p3.send_sms("hi", "+254700000000")
+        self.assertTrue(out.startswith("NOT CONFIGURED"), out)
+        self.assertIn("TWILIO_AUTH_TOKEN", out)
+        os.environ.update({"TWILIO_ACCOUNT_SID": "AC1", "TWILIO_AUTH_TOKEN": "tok",
+                           "TWILIO_FROM_NUMBER": "+15550000000"})
+        http, gate = FakeTransport(), ApprovalGate(secret="y")
+        out = channels_p3.send_sms("hi", "+254700000000", transport=http, gate=gate)
+        self.assertTrue(out.startswith("APPROVAL REQUIRED"), out)
+        self.assertEqual(http.calls, [])
+        pid = out.split("preview ")[1].split(")")[0]
+        out = channels_p3.send_sms("hi", preview_id=pid, approval_token="forged.1.x",
+                                   transport=http, gate=gate)
+        self.assertTrue(out.startswith("DENIED"), out)
+        self.assertEqual(http.calls, [])
+        token = gate.approve(pid, "human")
+        http.responses.append((201, {"sid": "SM1", "status": "queued"}))
+        out = channels_p3.send_sms("hi", preview_id=pid, approval_token=token,
+                                   transport=http, gate=gate)
+        self.assertIn("SMS sent to +254700000000", out)
+        self.assertIn("api.twilio.com", http.calls[0]["url"])
+        out = channels_p3.send_sms("hi", preview_id=pid, approval_token=token,
+                                   transport=http, gate=gate)
+        self.assertTrue(out.startswith("DENIED"), out)  # single use
+        self.assertEqual(len(http.calls), 1)
 
 
 class ImageTest(unittest.TestCase):
@@ -171,6 +267,52 @@ class ObjectStoreTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             objectstore.put("../evil", b"x")
         os.environ.pop("HARK_OBJECT_STORE", None)
+
+
+class ObjectStoreRemoteTest(unittest.TestCase):
+    KEYS = ("HARK_ENABLE_OBJECT_STORE", "HARK_OBJECT_STORE", "HARK_S3_ENDPOINT", "HARK_S3_BUCKET",
+            "HARK_S3_ACCESS_KEY_ID", "HARK_S3_SECRET_ACCESS_KEY", "HARK_S3_REGION",
+            "HARK_R2_ENDPOINT", "HARK_R2_BUCKET", "HARK_R2_ACCESS_KEY_ID",
+            "HARK_R2_SECRET_ACCESS_KEY")
+
+    def setUp(self):
+        self.saved = {k: os.environ.pop(k, None) for k in self.KEYS}
+
+    def tearDown(self):
+        for k, v in self.saved.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+
+    def test_gate_then_not_configured_then_sigv4(self):
+        from agent import objectstore
+        from agent.integrations.transport import FakeTransport, Response
+        self.assertIn("DISABLED", objectstore.put("a.bin", b"x", backend="r2"))
+        with self.assertRaises(ValueError):
+            objectstore.get("a.bin", backend="s3")
+        os.environ["HARK_ENABLE_OBJECT_STORE"] = "1"
+        st = objectstore.backend_status()
+        self.assertEqual(st["r2"]["status"], "not configured")
+        self.assertNotIn("live", json.dumps(st).lower())
+        out = objectstore.put("a.bin", b"x", backend="r2")
+        self.assertIn("not configured", out)
+        self.assertIn("HARK_R2_SECRET_ACCESS_KEY", out)
+        os.environ.update({"HARK_R2_ENDPOINT": "https://acct.r2.cloudflarestorage.com",
+                           "HARK_R2_BUCKET": "bkt", "HARK_R2_ACCESS_KEY_ID": "AK",
+                           "HARK_R2_SECRET_ACCESS_KEY": "SK"})
+        st = objectstore.backend_status()["r2"]
+        self.assertEqual(st["status"], "configured")
+        self.assertIn("not contacted", st["reason"])
+        http = FakeTransport([Response(200, {"etag": '"e1"'}), (200, b"payload")])
+        out = objectstore.put("a.bin", b"payload", backend="r2", transport=http)
+        self.assertIn("r2", out)
+        self.assertIn("e1", out)
+        put = http.calls[0]
+        self.assertEqual((put["method"], put["url"]),
+                         ("PUT", "https://acct.r2.cloudflarestorage.com/bkt/a.bin"))
+        self.assertIn("/auto/s3/aws4_request", put["headers"]["authorization"])
+        self.assertEqual(objectstore.get("a.bin", backend="r2", transport=http), b"payload")
+        self.assertNotIn("SK", json.dumps(objectstore.backend_status()))
 
 
 class AsciiTest(unittest.TestCase):

@@ -17,6 +17,8 @@ EnvironmentFile=/etc/hark/hark.env
 Environment=PYTHONUNBUFFERED=1
 Environment=HARK_HOST=127.0.0.1
 Environment=HARK_PORT=8787
+# hark-scheduler.service runs the standing scheduler; keep --serve from running a second one.
+Environment=HARK_SERVE_SCHEDULER=0
 ExecStart=/opt/b33ko/hark-open/.venv/bin/python hark.py --serve
 Restart=on-failure
 RestartSec=5

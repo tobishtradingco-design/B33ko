@@ -30,7 +30,8 @@ USAGE = """usage: python main.py [--serve | --telegram | --help]
 
   (no flag)   interactive CLI (needs an LLM endpoint, default local Ollama)
   --serve     dashboard HTTP API on HARK_HOST:HARK_PORT (default 127.0.0.1:8787;
-              HARK_API_TOKEN required for /api/*)
+              HARK_API_TOKEN required for /api/*), with the standing scheduler
+              attached (HARK_SERVE_SCHEDULER=0 to leave it to a separate process)
   --telegram  Telegram gateway (needs TELEGRAM_BOT_TOKEN and TELEGRAM_ALLOWED_IDS)
   --help, -h  show this message and exit
 
@@ -49,8 +50,7 @@ def main():
         TelegramGateway().run_forever()
         return
     if "--serve" in sys.argv:
-        from agent.web import serve
-        serve()
+        serve_with_scheduler()
         return
     run_cli()
 
@@ -66,6 +66,38 @@ def build_standing_scheduler(memory, notify=print):
     if os.getenv("PROACTIVE_MINUTES"):
         sch.add_job("proactive", int(os.environ["PROACTIVE_MINUTES"]) * 60, kind="proactive")
     return sch
+
+
+def build_serve_backend(memory=None, start=False):
+    """Backend for --serve with the standing scheduler attached, so /api/scheduler reports
+    it. HARK_SERVE_SCHEDULER=0 leaves it detached (use when a separate
+    `hark.py --scheduler` process, e.g. the compose scheduler profile, owns the jobs).
+    start=True runs the scheduler loop in a daemon thread."""
+    import threading
+    from agent.memory import Memory
+    from agent.web import Backend
+    memory = memory or Memory()
+    sch = None
+    if os.getenv("HARK_SERVE_SCHEDULER", "1") != "0":
+        sch = build_standing_scheduler(memory, notify=lambda m: print(m, file=sys.stderr))
+        if start:
+            poll = float(os.getenv("HARK_SCHEDULER_POLL", "5"))
+            # takeover=False: only reclaim jobs whose lease expired, never steal a job a
+            # separate `hark.py --scheduler` process is running right now.
+            threading.Thread(target=sch.run_forever,
+                             kwargs={"poll_seconds": poll, "takeover": False},
+                             name="hark-scheduler", daemon=True).start()
+    return Backend(memory=memory, scheduler=sch)
+
+
+def serve_with_scheduler():
+    from agent.web import serve
+    backend = build_serve_backend(start=True)
+    try:
+        serve(backend=backend)
+    finally:
+        if backend.scheduler is not None:
+            backend.scheduler.stop()
 
 
 def handle_line(agent, bridge, project, line, out=print):
