@@ -12,3 +12,5 @@ Done:
 Blocked:
 - Credential rotation (owner action). Push requires GitHub access for the owner account.
 Next task: rotate keys, then S2 admin key fix and CORS allowlist.
+
+2026-12-21/22 session (branch feat/knowledge-audit): commits 579ad2a..a93a803 plus docs. Pushed to tobishtradingco-design/B33ko master only after verification (see CHANGELOG). Owner repo komusbanekayla-afk/b33ko: push pending (connector has read access only).

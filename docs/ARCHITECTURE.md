@@ -1,9 +1,31 @@
-# Architecture (b33ko-ops-20261218-01)
-Dashboard (Vite+React+TS+Tailwind, no secrets) -> Vercel serverless api/*.js
-(CORS, rate limit 120/min/IP, Supabase JWT role or APP_API_KEY bootstrap, validation,
-audit+activity, default deny) -> Supabase Postgres (15 tables, no credentials stored).
-Worker: POST /api/worker tick (cron/button/API) fires due schedules, claims jobs with
-5-min leases, executes note / web_fetch (SSRF-guarded) / llm (live provider only) /
-telegram_notify (token + allow-list + approval gate). Lifecycle: draft->queued->running
-->done|failed|cancelled, needs_approval->done requires approved approval. Provider
-order ollama->openrouter->groq->gemini; mode=live only via passing probe.
+# B33KO Architecture
+Written 2026-12-22 from local verification on branch feat/knowledge-audit. Status labels: VERIFIED LOCAL (offline tests), VERIFIED MOCK, NOT VERIFIED LIVE, BLOCKED, NOT IMPLEMENTED, NOT PORTED.
+
+## Layers
+1. Dashboard (Vite + React + TS + Tailwind), served by Vercel. No secrets in the browser.
+   Code-split routes; Catalog skill sheet can send a skill to the Telegram bot.
+2. Vercel serverless API (api/*.js): ADMIN_API_KEY (constant-time) or Supabase JWT role,
+   CORS allow-list (ALLOWED_ORIGINS), Upstash rate limit with in-memory fallback,
+   Telegram webhook with web_app_data verification and /start skill_<id> deep links,
+   /api/status with runtime limits (names and configured flags only).
+3. Supabase Postgres (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY on the client,
+   service key only server side). Project is currently PAUSED (owner action).
+4. hark-open (Python 3.12, stdlib first): the agent runtime.
+   - core.py agent loop; approvals minted only by core after a human yes.
+   - providers / llm_chain: Ollama, OpenRouter, Groq, Gemini, Cloudflare, mock (labelled).
+   - tools/registry.py: 94 tools in 14 families with risk, approval, env and status metadata;
+     policy, rate limit, audit and metrics through registry.call().
+   - toolkit/: files, docs (PDF/DOCX/XLSX/CSV), memory, embeddings/TTS, read-only SQL,
+     event bus, signed webhooks, secret scanner, agent control, health/logs/metrics.
+   - integrations/: Stripe, Google OAuth/Gmail/Calendar, Slack, Twilio, Telegram WebApp,
+     S3/R2, image generation, media understanding. All approval-gated, deny by default.
+   - mcp/: stdio and Streamable HTTP MCP client, allow-list, gated tools, no config = no tools.
+   - skillpacks/: loads skills/catalog.json v2 (273 skills) and runs a skill with only its tools.
+   - agents_roster/definitions: 20 agent definitions (runtime not yet built).
+   - publish/: static site build, local preview, Vercel and Cloudflare Pages publish behind approval.
+   - web.py: dashboard API plus /webhooks/stripe, /webhooks/slack, /oauth/google/callback,
+     /api/webapp-data, /api/telegram/update (gateway HMAC).
+   - standing scheduler (SQLite) attached to --serve unless HARK_SERVE_SCHEDULER=0.
+5. Cloudflare Worker gateway: Telegram webhook secret check, HMAC-signed forward to hark-open.
+6. Deployment: hark-open/Dockerfile (non-root), docker-compose.yml (profiles, loopback ports,
+   read-only fs), systemd units. See docs/DEPLOYMENT.md.
