@@ -42,8 +42,11 @@ Tests: hark-open/tests/test_intelligence.py, 27 tests, all offline.
   evolution cycles (Phase 6+).
 - Versioned API beyond the status route; dashboard pages for the intelligence modules.
 - Exit criterion for Phase 1 ("multiple external and internal models through one controlled
-  interface") is met in code and tests; it is NOT VERIFIED LIVE until provider keys are set and a
-  real call is logged in resource_usage.
+  interface") is met in code and tests. LIVE CHECK 2026-12-31 04:31 EAT: one Groq call through
+  IntelligenceCore.run_task (model openai/gpt-oss-20b) returned the expected text in 242 ms and
+  was logged in resource_usage. Gemini, OpenRouter, Cloudflare and local Ollama are still NOT
+  VERIFIED LIVE. The same check showed Groq no longer serves llama-3.1-8b-instant, so the
+  default GROQ_MODEL is now openai/gpt-oss-20b (hark-open providers and api/worker.js).
 
 ## Turning it on
 B33KO_INTELLIGENCE=1, optional INTELLIGENCE_DB path, provider keys as already documented

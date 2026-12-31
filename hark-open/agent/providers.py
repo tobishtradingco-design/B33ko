@@ -235,7 +235,7 @@ def provider_configured(provider):
 
 DEFAULT_MODELS = {
     "ollama": lambda: os.getenv("LLM_MODEL", "llama3.1"),
-    "groq": lambda: os.getenv("GROQ_MODEL", "llama-3.1-8b-instant"),
+    "groq": lambda: os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
     "gemini": lambda: os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
     "cloudflare": lambda: os.getenv("CLOUDFLARE_AI_MODEL", "@cf/meta/llama-3.1-8b-instruct"),
     "mock": lambda: "mock-1",

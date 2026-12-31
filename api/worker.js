@@ -99,7 +99,7 @@ async function executeJob(job) {
       if (groq) {
         const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 45000);
         try {
-          const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + groq }, body: JSON.stringify({ model: payload.model || 'llama-3.1-8b-instant', messages: [{ role: 'user', content: prompt }], max_tokens: 800 }) });
+          const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + groq }, body: JSON.stringify({ model: payload.model || process.env.GROQ_MODEL || 'openai/gpt-oss-20b', messages: [{ role: 'user', content: prompt }], max_tokens: 800 }) });
           const j = await r.json().catch(() => ({}));
           if (!r.ok) return { ok: false, error: 'groq http ' + r.status + ': ' + JSON.stringify(j).slice(0, 400) };
           const text = j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : '';
