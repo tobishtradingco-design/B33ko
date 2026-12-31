@@ -37,5 +37,10 @@
       "path": "/api/worker",
       "schedule": "0 6 * * *"
     }
-  ]
+  ],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60
+    }
+  }
 }

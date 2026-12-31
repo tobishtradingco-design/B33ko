@@ -18,6 +18,10 @@ export default function Assistant() {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  const [roles, setRoles] = useState<{ id: number; name: string }[]>([]);
+  const [who, setWho] = useState('direct');
+
+  useEffect(() => { api<{ roles: { id: number; name: string }[] }>('/api/agent').then((r) => setRoles(r.roles || [])).catch(() => setRoles([])); }, []);
 
   useEffect(() => { sessionStorage.setItem(KEY, JSON.stringify(msgs.slice(-40))); end.current?.scrollIntoView({ behavior: 'smooth' }); }, [msgs, busy]);
 
@@ -27,10 +31,10 @@ export default function Assistant() {
     const next: Msg[] = [...msgs, { role: 'user', content: c }];
     setMsgs(next); setText(''); setBusy(true);
     try {
-      const r = await api<{ text: string; provider: string; model: string }>('/api/agent', {
-        method: 'POST', body: { messages: next.filter((m) => !m.error).map(({ role, content }) => ({ role, content })) },
+      const r = await api<{ text: string; provider: string; model: string; roles?: string[] }>('/api/agent', {
+        method: 'POST', body: { mode: who === 'team' ? 'team' : 'direct', agent_id: /^\d+$/.test(who) ? Number(who) : undefined, messages: next.filter((m) => !m.error).map(({ role, content }) => ({ role, content })) },
       });
-      setMsgs([...next, { role: 'assistant', content: r.text, meta: `${r.provider} · ${r.model}` }]);
+      setMsgs([...next, { role: 'assistant', content: r.text, meta: `${r.roles && r.roles.length ? r.roles.join(', ') + ' · ' : ''}${r.provider} · ${r.model}` }]);
     } catch (e) {
       setMsgs([...next, { role: 'assistant', content: errMsg(e), error: true }]);
     } finally { setBusy(false); }
@@ -43,11 +47,19 @@ export default function Assistant() {
           <h1 className="page-title flex items-center gap-2"><Sparkles size={22} aria-hidden className="text-[#E0A800]" /> Agent</h1>
           <p className="page-sub">Live AI, answered by Groq with Gemini and OpenRouter as backups. Same agent as @Be3ko_bot.</p>
         </div>
+        <div className="flex items-center gap-2">
+        <label htmlFor="agent-who" className="sr-only">Who answers</label>
+        <select id="agent-who" value={who} onChange={(e) => setWho(e.target.value)} className="rounded-xl border border-black/15 bg-white px-3 py-2 text-sm font-semibold">
+          <option value="direct">B33KO agent</option>
+          <option value="team">Team (auto-picks roles)</option>
+          {roles.map((r) => <option key={r.id} value={String(r.id)}>{r.name}</option>)}
+        </select>
         {msgs.length > 0 && (
           <button type="button" onClick={() => setMsgs([])} className="flex items-center gap-1 rounded-xl border border-black/10 px-3 py-2 text-sm font-semibold hover:bg-black/5" aria-label="Clear conversation">
             <Trash2 size={16} aria-hidden /> Clear
           </button>
         )}
+        </div>
       </header>
 
       <section className="flex-1 space-y-3 overflow-y-auto rounded-2xl border border-black/10 bg-white p-4" aria-live="polite">

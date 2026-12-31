@@ -36,3 +36,31 @@ export async function chat(messages, { env = process.env, fetchImpl = fetch, tim
   }
   return { ok: false, error: 'all_providers_failed', detail: errors.join(',') };
 }
+
+// Multi-agent team: a coordinator picks up to 3 specialist roles (rows of the agents table),
+// each answers from its own responsibility, then the coordinator consolidates. Roles cannot act:
+// they only advise, so no permissions are expanded.
+export function rolePrompt(role) {
+  const c = role.config || {};
+  return 'You are acting as the B33KO ' + role.name + '. Responsibility: ' + (c.responsibility || 'specialist') +
+    '. Answer only from that perspective, briefly, with concrete next steps. Flag anything needing owner approval.';
+}
+
+export async function askRole(role, question, opts = {}) {
+  return chat([{ role: 'user', content: rolePrompt(role) + '\n\nRequest: ' + question }], opts);
+}
+
+export async function runTeam(objective, roles, opts = {}) {
+  if (!roles.length) return { ok: false, error: 'no_roles' };
+  const menu = roles.map((r) => r.name + ' - ' + String((r.config || {}).responsibility || '').slice(0, 90)).join('\n');
+  const pick = await chat([{ role: 'user', content: 'You are the B33KO coordinator. Pick the 1 to 3 roles best suited to this objective. Reply with ONLY a JSON array of exact role names.\nObjective: ' + objective + '\nRoles:\n' + menu }], { ...opts, maxTokens: 200 });
+  if (!pick.ok) return pick;
+  let names = [];
+  try { names = JSON.parse((pick.text.match(/\[[\s\S]*\]/) || ['[]'])[0]); } catch { names = []; }
+  let chosen = roles.filter((r) => names.includes(r.name)).slice(0, 3);
+  if (!chosen.length) chosen = roles.slice(0, 1);
+  const parts = await Promise.all(chosen.map((r) => askRole(r, objective, { ...opts, maxTokens: 450 })));
+  const answered = chosen.map((r, i) => ({ role: r.name, ok: parts[i].ok, text: parts[i].ok ? parts[i].text : '(unavailable)' }));
+  const merged = await chat([{ role: 'user', content: 'As the B33KO coordinator, consolidate these specialist answers into one plan for: ' + objective + '\n\n' + answered.map((a) => '## ' + a.role + '\n' + a.text).join('\n\n') + '\n\nGive a short numbered plan, owners by role, and what needs owner approval.' }], { ...opts, maxTokens: 700 });
+  return { ok: merged.ok, text: merged.ok ? merged.text : answered.map((a) => a.role + ': ' + a.text).join('\n\n'), roles: answered.map((a) => a.role), provider: merged.provider, model: merged.model };
+}

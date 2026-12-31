@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import supabase from './db-client.js';
 import { BUILD_ID, safeEqual, cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody, v, audit, activity } from './_lib.js';
 import { enqueueTask } from './tasks.js';
-import { chat } from './_llm.js';
+import { chat, askRole, runTeam } from './_llm.js';
 import { loadIndex, search as searchKnowledge } from './knowledge.js';
 
 const DEEPLINKS = {
@@ -128,6 +128,7 @@ const HELP_TEXT = [
   'Projects and dev: /project <name>, /build <objective>, /test, /audit, /sources <id>',
   'Knowledge: /learn <information>',
   'Automation: /automations, /schedule every <N> <min|h|d> <instruction>, /monitor <url>, /tick, /history',
+  'Team: /roles, /ask <role> <question>, /team <objective>',
   'Or just type a message to talk to the B33KO agent.',
   '', 'Bot: @Be3ko_bot',
 ].join('\n');
@@ -149,7 +150,7 @@ export function parseCommand(text) {
   const arg = rest.join(' ').slice(0, 2000);
   const known = ['start', 'help', 'status', 'tasks', 'task', 'approvals', 'yes', 'no', 'approve', 'reject', 'cancel', 'priority', 'report',
     'capabilities', 'tools', 'integrations', 'research', 'knowledge', 'automations', 'history',
-    'sources', 'project', 'build', 'test', 'audit', 'learn', 'schedule', 'monitor', 'tick'];
+    'sources', 'project', 'build', 'test', 'audit', 'learn', 'schedule', 'monitor', 'tick', 'team', 'ask', 'roles'];
   if (!known.includes(cmd)) return { command: 'unknown', arg: cmd };
   return { command: cmd, arg };
 }
@@ -387,6 +388,27 @@ export async function handleUpdate(msg, deps = {}) {
       const j = await r.json().catch(() => ({}));
       await send(r.ok ? 'Worker tick: schedules ' + (j.schedules_run ?? 0) + ', jobs done ' + (j.jobs_done ?? 0) + ', failed ' + (j.jobs_failed ?? 0) + ', held ' + (j.jobs_held ?? 0) + '.' : 'Worker tick failed (' + r.status + ').');
     } catch { await send('Worker tick failed.'); }
+    return { handled: true };
+  }
+  if (command === 'roles' || command === 'team' || command === 'ask') {
+    const rows = await supabase.from('agents').select('id,name,config').eq('kind', 'role').order('id');
+    const roles = rows.data || [];
+    if (command === 'roles') { await send(roles.length ? roles.map((r) => r.name).join('\n') + '\n\n/ask <role> <question>, /team <objective>' : 'No roles found.'); return { handled: true }; }
+    if (command === 'team') {
+      if (!arg) { await send('Usage: /team <objective>'); return { handled: true }; }
+      const r = await runTeam(arg, roles);
+      if (!r.ok && !r.text) { await send('The team is unavailable right now (' + r.error + ').'); return { handled: true }; }
+      await send('Team: ' + (r.roles || []).join(', ') + '\n\n' + r.text);
+      await activity('telegram:' + chatId, 'agent.team', 'telegram', String(chatId), { roles: r.roles });
+      return { handled: true };
+    }
+    const lower = arg.toLowerCase();
+    const role = roles.slice().sort((a, b) => b.name.length - a.name.length).find((x) => lower.startsWith(x.name.toLowerCase()));
+    if (!role) { await send('Usage: /ask <role name> <question>. See /roles.'); return { handled: true }; }
+    const q = arg.slice(role.name.length).trim();
+    if (!q) { await send('Add a question after the role name.'); return { handled: true }; }
+    const r = await askRole(role, q);
+    await send(r.ok ? role.name + ':\n' + r.text : 'Unavailable right now (' + r.error + ').');
     return { handled: true };
   }
   if (command === 'message') {
