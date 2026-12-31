@@ -44,3 +44,10 @@ Written 2026-12-22 from local verification on branch feat/knowledge-audit. Statu
 | 12 Database entities and /api/v1 | Subset built in SQLite (models, model_lineage, evaluations, agent_runs, approval_requests, audit_events, resource_usage, knowledge_records); /api/v1/intelligence/status only |
 | 13 Intelligence dashboard | NOT IMPLEMENTED |
 | 15 Acceptance: unauthorized promotion blocked; failed candidates cannot reach production | VERIFIED LOCAL (test_intelligence) |
+
+## Autonomous AI Agent spec v2.0 (knowledge/sources/agent-spec-v2-2026-12-31), reconciled 2026-12-31
+- Sec 15 command interface on Telegram: BUILT /help /status /status <id> /capabilities /tools /integrations /task /tasks /report /cancel /priority /approvals /approve /reject /research /knowledge /automations /history. NOT BUILT: /sources /project /build /test /audit /learn /schedule /monitor.
+- /research is an LLM brief from model knowledge (labelled, not live web). /capabilities reports only what it checks.
+- Sec 19 master directive folded into the agent system prompt (api/_routes/_llm.js).
+- Task states: existing set (draft, queued, running, needs_approval, done, failed, cancelled) kept; spec states not migrated (would change live data).
+- Sec 6 multi-agent orchestration, Sec 16 autonomy levels at runtime: NOT BUILT in the web stack (governance levels exist in hark-open/agent/intelligence).

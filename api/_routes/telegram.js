@@ -4,6 +4,7 @@ import supabase from './db-client.js';
 import { BUILD_ID, safeEqual, cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody, v, audit, activity } from './_lib.js';
 import { enqueueTask } from './tasks.js';
 import { chat } from './_llm.js';
+import { loadIndex, search as searchKnowledge } from './knowledge.js';
 
 const DEEPLINKS = {
   godmode: "Hi! I'm b33ko, busy as a bee. Tell me a task.",
@@ -119,13 +120,33 @@ async function tg(method, params) {
   return r.json().catch(() => ({}));
 }
 
+const HELP_TEXT = [
+  'General: /status, /capabilities, /tools, /integrations',
+  'Tasks: /task <title>, /tasks, /status <id>, /report <id>, /cancel <id>, /priority <id> <critical|high|normal|low>',
+  'Approvals: /approvals, /approve <id>, /reject <id> (/yes, /no act on the oldest)',
+  'Research and knowledge: /research <topic>, /knowledge <query>',
+  'Automation: /automations, /history',
+  'Or just type a message to talk to the B33KO agent.',
+  '', 'Bot: @Be3ko_bot',
+].join('\n');
+
+async function taskReport(id, send) {
+  const r = await supabase.from('tasks').select('id,title,status,priority,result,created_at,updated_at').eq('id', Number(id)).maybeSingle();
+  if (!r.data) { await send('Task #' + id + ' not found.'); return { handled: true }; }
+  const t = r.data;
+  const res = t.result ? JSON.stringify(t.result).slice(0, 800) : 'none yet';
+  await send('Task #' + t.id + ': ' + t.title + '\nStatus: ' + t.status + '\nPriority: ' + String(t.priority || 'normal').toUpperCase() + '\nCreated: ' + String(t.created_at).slice(0, 16) + '\nUpdated: ' + String(t.updated_at).slice(0, 16) + '\nResult: ' + res);
+  return { handled: true };
+}
+
 // Pure command parser (also used by parse_test; no network).
 export function parseCommand(text) {
   const t = (text || '').trim();
   if (!t.startsWith('/')) return { command: 'message', arg: t.slice(0, 2000) };
   const [cmd, ...rest] = t.slice(1).split(/\s+/);
   const arg = rest.join(' ').slice(0, 2000);
-  const known = ['start', 'help', 'status', 'tasks', 'task', 'approvals', 'yes', 'no'];
+  const known = ['start', 'help', 'status', 'tasks', 'task', 'approvals', 'yes', 'no', 'approve', 'reject', 'cancel', 'priority', 'report',
+    'capabilities', 'tools', 'integrations', 'research', 'knowledge', 'automations', 'history'];
   if (!known.includes(cmd)) return { command: 'unknown', arg: cmd };
   return { command: cmd, arg };
 }
@@ -152,9 +173,11 @@ export async function handleUpdate(msg, deps = {}) {
     return { handled: true, deeplink: skillReply ? 'skill' : payload };
   }
   if (command === 'help') {
-    await send('/status - system counts\n/tasks - open tasks\n/task <title> - submit a task\n/approvals - pending approvals\n/yes - approve latest (requester: someone else)\n/no - deny latest\n\nBot: @Be3ko_bot');
+    await send(HELP_TEXT);
     return { handled: true };
   }
+  if (command === 'status' && /^\d+$/.test(arg)) return taskReport(arg, send);
+  if (command === 'report') { if (!/^\d+$/.test(arg)) { await send('Usage: /report <task_id>'); return { handled: true }; } return taskReport(arg, send); }
   if (command === 'status') {
     const tc = await supabase.from('tasks').select('id', { count: 'exact', head: true }).in('status', ['draft', 'queued', 'running', 'needs_approval']);
     const jc = await supabase.from('queue_jobs').select('id', { count: 'exact', head: true }).eq('status', 'pending');
@@ -183,10 +206,16 @@ export async function handleUpdate(msg, deps = {}) {
     await send(lines.length ? 'Pending:\n' + lines.join('\n') + '\n\n/yes approves the oldest, /no denies it.' : 'No pending approvals.');
     return { handled: true };
   }
-  if (command === 'yes' || command === 'no') {
-    const r = await supabase.from('approvals').select('*').eq('status', 'pending').order('id').limit(1).maybeSingle();
+  if (command === 'approve' || command === 'reject') {
+    if (!/^\d+$/.test(arg)) { await send('Usage: /' + command + ' <approval_id>'); return { handled: true }; }
+  }
+  if (command === 'yes' || command === 'no' || command === 'approve' || command === 'reject') {
+    const yes = command === 'yes' || command === 'approve';
+    let q = supabase.from('approvals').select('*').eq('status', 'pending');
+    if (/^\d+$/.test(arg)) q = q.eq('id', Number(arg));
+    const r = await q.order('id').limit(1).maybeSingle();
     if (!r.data) { await send('No pending approvals.'); return { handled: true }; }
-    const { data, error } = await supabase.from('approvals').update({ status: command === 'yes' ? 'approved' : 'denied', decided_by: 'telegram:' + chatId, decided_at: new Date().toISOString() }).eq('id', r.data.id).select().single();
+    const { data, error } = await supabase.from('approvals').update({ status: yes ? 'approved' : 'denied', decided_by: 'telegram:' + chatId, decided_at: new Date().toISOString() }).eq('id', r.data.id).select().single();
     if (error) { await send('Failed to record decision.'); return { handled: true }; }
     await audit('telegram:' + chatId, 'approvals.decide', 'approvals:' + r.data.id, true, { decision: data.status });
     await activity('telegram:' + chatId, 'approval.' + data.status, 'approval', r.data.id, {});
@@ -195,6 +224,72 @@ export async function handleUpdate(msg, deps = {}) {
       await supabase.from('tasks').update({ status: 'failed', result: { approval_id: r.data.id, error: 'denied via telegram' }, updated_at: new Date().toISOString() }).eq('id', taskId).eq('status', 'needs_approval');
     }
     await send('Approval #' + r.data.id + ' ' + data.status + '.');
+    return { handled: true };
+  }
+  if (command === 'cancel') {
+    if (!/^\d+$/.test(arg)) { await send('Usage: /cancel <task_id>'); return { handled: true }; }
+    const t = await supabase.from('tasks').select('id,status').eq('id', Number(arg)).maybeSingle();
+    if (!t.data) { await send('Task #' + arg + ' not found.'); return { handled: true }; }
+    if (['done', 'cancelled'].includes(t.data.status)) { await send('Task #' + arg + ' is already ' + t.data.status + '.'); return { handled: true }; }
+    const u = await supabase.from('tasks').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('id', t.data.id).select().single();
+    if (u.error) { await send('Failed to cancel.'); return { handled: true }; }
+    await activity('telegram:' + chatId, 'task.cancelled', 'task', t.data.id, {});
+    await send('Task #' + arg + ' cancelled (was ' + t.data.status + ').');
+    return { handled: true };
+  }
+  if (command === 'priority') {
+    const m = arg.match(/^(\d+)\s+(critical|high|normal|low)$/i);
+    if (!m) { await send('Usage: /priority <task_id> <critical|high|normal|low>'); return { handled: true }; }
+    const u = await supabase.from('tasks').update({ priority: m[2].toLowerCase(), updated_at: new Date().toISOString() }).eq('id', Number(m[1])).select('id,priority').maybeSingle();
+    if (u.error || !u.data) { await send('Task #' + m[1] + ' not found.'); return { handled: true }; }
+    await activity('telegram:' + chatId, 'task.priority', 'task', u.data.id, { priority: u.data.priority });
+    await send('Task #' + u.data.id + ' priority is now ' + u.data.priority.toUpperCase() + '.');
+    return { handled: true };
+  }
+  if (command === 'capabilities' || command === 'tools') {
+    const env = process.env;
+    const prov = [['Groq', env.GROQ_API_KEY], ['Gemini', env.GEMINI_API_KEY], ['OpenRouter', env.OPENROUTER_API_KEY], ['Cloudflare AI', env.CLOUDFLARE_API_TOKEN], ['Ollama', env.OLLAMA_BASE_URL]];
+    const db = await supabase.from('app_settings').select('id', { count: 'exact', head: true });
+    const lines = ['Capabilities (checked now):', 'Database: ' + (db.error ? 'unavailable' : 'available'),
+      'AI providers: ' + prov.map(([n, k]) => n + (k ? ' configured' : ' not configured')).join(', '),
+      'Telegram: available (you are using it)', 'Web search: not available in the bot yet',
+      'Hugging Face MCP: configured for the Python agent, not in this bot',
+      'Commands: /help'];
+    await send(lines.join('\n'));
+    return { handled: true };
+  }
+  if (command === 'integrations') {
+    const r = await supabase.from('integrations').select('name,mode,last_check_at').order('id').limit(20);
+    const lines = (r.data || []).map((i) => i.name + ': ' + i.mode + (i.last_check_at ? '' : ' (not checked yet)'));
+    await send(lines.length ? lines.join('\n') : 'No integrations recorded.');
+    return { handled: true };
+  }
+  if (command === 'automations') {
+    const r = await supabase.from('schedules').select('id,name,interval_minutes,enabled,last_run_at').order('id').limit(20);
+    const lines = (r.data || []).map((x) => '#' + x.id + ' ' + x.name + ' every ' + x.interval_minutes + ' min, ' + (x.enabled ? 'on' : 'off') + ', last run: ' + (x.last_run_at || 'never'));
+    await send(lines.length ? lines.join('\n') : 'No automations.');
+    return { handled: true };
+  }
+  if (command === 'history') {
+    const r = await supabase.from('activity_logs').select('actor,action,entity_type,entity_id,created_at').order('id', { ascending: false }).limit(10);
+    const lines = (r.data || []).map((a) => String(a.created_at).slice(0, 16).replace('T', ' ') + ' ' + a.action + ' ' + (a.entity_type || '') + (a.entity_id ? ' ' + a.entity_id : ''));
+    await send(lines.length ? lines.join('\n') : 'No history yet.');
+    return { handled: true };
+  }
+  if (command === 'knowledge') {
+    if (!arg) { await send('Usage: /knowledge <query>'); return { handled: true }; }
+    let hits = [];
+    try { const idx = loadIndex(); for (const type of ['directives', 'agents', 'repos', 'sources']) hits = hits.concat(searchKnowledge(idx, { type, q: arg, limit: 3 }).map((h) => type + ': ' + (h.name || h.title || h.id || '').toString().slice(0, 80))); } catch { await send('Knowledge index unavailable.'); return { handled: true }; }
+    await send(hits.length ? hits.slice(0, 8).join('\n') : 'Nothing in the knowledge base matches "' + arg.slice(0, 60) + '".');
+    return { handled: true };
+  }
+  if (command === 'research') {
+    if (!arg) { await send('Usage: /research <topic>'); return { handled: true }; }
+    const llm = deps.chat || chat;
+    const r = await llm([{ role: 'user', content: 'Research brief on: ' + arg + '\nGive: key points, what is uncertain or may be outdated, and what to verify. Do not invent sources or links.' }], { maxTokens: 900 });
+    if (!r.ok) { await send('The AI is unavailable right now (' + r.error + ').'); return { handled: true }; }
+    await send('AI research brief (model knowledge, not live web, verify before acting):\n\n' + r.text);
+    await activity('telegram:' + chatId, 'agent.research', 'telegram', String(chatId), { provider: r.provider });
     return { handled: true };
   }
   if (command === 'message') {
