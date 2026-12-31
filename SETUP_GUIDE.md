@@ -41,7 +41,7 @@ npx vercel --token=$VERCEL_TOKEN --cwd=/home/suts/b33ko-hark --prod --confirm
 curl -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook?url=$APP_URL/api/telegram"
 
 # 5. Run database migration (copy SQL to Supabase dashboard)
-cat supabase/migrations/001_initial_schema.sql
+cat migrations/001_init.sql   # the schema the API uses (supabase/migrations/001_initial_schema.sql is legacy)
 ```
 
 ### 📊 Components Built
@@ -52,7 +52,7 @@ cat supabase/migrations/001_initial_schema.sql
 | Mobile App | ✅ Built | `web-engineering/b33ko-mobile-skill/dist/` |
 | 23 API Endpoints | ✅ Ready | `api/` |
 | GitHub Actions | ✅ Config | `.github/workflows/deploy.yml` |
-| Database Schema | ✅ SQL | `supabase/migrations/001_initial_schema.sql` |
+| Database Schema | ✅ SQL | `migrations/001_init.sql` (API schema; supabase/migrations/001_initial_schema.sql is legacy) |
 | OM Agent | ✅ Python | `om_agent.py` |
 | Skills Catalog | ✅ 103 skills | Various locations |
 

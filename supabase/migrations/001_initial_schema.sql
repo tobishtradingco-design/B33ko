@@ -1,3 +1,6 @@
+-- LEGACY (2026-12-31): not the schema the API uses. Apply migrations/001_init.sql instead.
+-- It lacks app_settings, queue_jobs, app_users, audit_logs and other tables api/ reads.
+-- Kept for history; tests/schema-coverage.test.mjs checks the real schema.
 -- B33KO Database Schema Migration
 -- Run in Supabase SQL Editor
 
