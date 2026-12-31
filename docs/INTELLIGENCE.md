@@ -44,8 +44,9 @@ Tests: hark-open/tests/test_intelligence.py, 27 tests, all offline.
 - Exit criterion for Phase 1 ("multiple external and internal models through one controlled
   interface") is met in code and tests. LIVE CHECK 2026-12-31 04:31 EAT: one Groq call through
   IntelligenceCore.run_task (model openai/gpt-oss-20b) returned the expected text in 242 ms and
-  was logged in resource_usage. Gemini, OpenRouter, Cloudflare and local Ollama are still NOT
-  VERIFIED LIVE. The same check showed Groq no longer serves llama-3.1-8b-instant, so the
+  was logged in resource_usage. A second live call through Cloudflare Workers AI
+  (@cf/meta/llama-3.1-8b-instruct) returned the expected text in 320 ms. Gemini, OpenRouter and
+  local Ollama are still NOT VERIFIED LIVE. The same check showed Groq no longer serves llama-3.1-8b-instant, so the
   default GROQ_MODEL is now openai/gpt-oss-20b (hark-open providers and api/worker.js).
 
 ## Turning it on
