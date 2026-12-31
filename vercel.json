@@ -5,14 +5,27 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/((?!api/|api$|assets/|brand/|downloads/).*)", "destination": "/index.html" }
+    {
+      "source": "/api/:route*",
+      "destination": "/api?__route=:route*"
+    },
+    {
+      "source": "/((?!api/|api$|assets/|brand/|downloads/).*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Cache-Control", "value": "no-store" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
       ]
     }
   ],

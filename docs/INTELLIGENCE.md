@@ -52,7 +52,7 @@ Tests: hark-open/tests/test_intelligence.py, 27 tests, all offline.
   (gemini-flash-lite-latest) returned the expected text in 0.58 s. Google retired gemini-2.5-flash
   for new keys and gemini-flash-latest timed out (504), so the default GEMINI_MODEL is now
   gemini-flash-lite-latest. Local Ollama is still NOT VERIFIED LIVE. The same check showed Groq no longer serves llama-3.1-8b-instant, so the
-  default GROQ_MODEL is now openai/gpt-oss-20b (hark-open providers and api/worker.js).
+  default GROQ_MODEL is now openai/gpt-oss-20b (hark-open providers and api/_routes/worker.js).
 
 ## Turning it on
 B33KO_INTELLIGENCE=1, optional INTELLIGENCE_DB path, provider keys as already documented

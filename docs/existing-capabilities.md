@@ -7,9 +7,9 @@ FINAL_SYSTEM_AUDIT.md.
 |---|---|---|---|
 | Ops dashboard (React, code-split, skill sheet) | src/ | tsc -p tsconfig.app.json, vite build | VERIFIED LOCAL |
 | Vercel API, 23 functions, role checks, audit | api/ | tests/production-security.test.js (38) | VERIFIED LOCAL |
-| Knowledge index and search | api/knowledge.js, knowledge/ | tests/knowledge.test.mjs (5) | VERIFIED LOCAL |
+| Knowledge index and search | api/_routes/knowledge.js, knowledge/ | tests/knowledge.test.mjs (5) | VERIFIED LOCAL |
 | Database schema used by the API | migrations/001_init.sql | tests/schema-coverage.test.mjs (2) | VERIFIED LOCAL (static) |
-| Telegram webhook and Mini App data | api/telegram.js, hark-open/agent/integrations | python tests | VERIFIED LOCAL; NOT VERIFIED LIVE |
+| Telegram webhook and Mini App data | api/_routes/telegram.js, hark-open/agent/integrations | python tests | VERIFIED LOCAL; NOT VERIFIED LIVE |
 | Cloudflare worker gateway (HMAC) | cloudflare-worker-gateway/ | worker tests (11) | VERIFIED LOCAL |
 | hark-open agent loop, memory, vector memory | hark-open/agent | python unittest | VERIFIED LOCAL |
 | Model providers with fallback | hark-open/agent/providers.py, llm_chain.py | test_providers_fallback | VERIFIED MOCK |

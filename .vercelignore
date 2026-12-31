@@ -1,0 +1,12 @@
+hark-open/
+cloudflare-worker-gateway/
+web-engineering/
+dist/
+dist-test/
+**/node_modules/
+*.zip
+*.sqlite
+workspace/
+knowledge/sources/
+.env
+.env.*

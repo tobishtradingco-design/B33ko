@@ -90,7 +90,7 @@ let SKILLS = null;
 export function loadSkills() {
   if (!SKILLS) {
     try {
-      const raw = JSON.parse(readFileSync(new URL('../skills/catalog.json', import.meta.url), 'utf8'));
+      const raw = JSON.parse(readFileSync(new URL('../../skills/catalog.json', import.meta.url), 'utf8'));
       SKILLS = Array.isArray(raw) ? raw : (raw.skills || []);
     } catch { SKILLS = []; }
   }

@@ -4,7 +4,8 @@ Written 2026-12-22 from local verification on branch feat/knowledge-audit. Statu
 ## Layers
 1. Dashboard (Vite + React + TS + Tailwind), served by Vercel. No secrets in the browser.
    Code-split routes; Catalog skill sheet can send a skill to the Telegram bot.
-2. Vercel serverless API (api/*.js): ADMIN_API_KEY (constant-time) or Supabase JWT role,
+2. Vercel serverless API: one function, api/index.js, dispatching to 21 handlers in api/_routes/
+   (fits the Vercel Hobby 12-function limit; URLs unchanged via a vercel.json rewrite). ADMIN_API_KEY (constant-time) or Supabase JWT role,
    CORS allow-list (ALLOWED_ORIGINS), Upstash rate limit with in-memory fallback,
    Telegram webhook with web_app_data verification and /start skill_<id> deep links,
    /api/status with runtime limits (names and configured flags only).

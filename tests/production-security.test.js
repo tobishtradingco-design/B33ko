@@ -23,15 +23,15 @@ const WEBHOOK_SECRET = 'whk-' + crypto.randomBytes(16).toString('hex');
 process.env.SUPABASE_SERVICE_ROLE_KEY = SERVICE_KEY; // set, but no URL -> DB stays unconfigured
 process.env.TELEGRAM_WEBHOOK_SECRET = WEBHOOK_SECRET;
 
-const lib = await import('../api/_lib.js');
-const users = (await import('../api/users.js')).default;
-const catalog = (await import('../api/catalog.js')).default;
-const telegram = (await import('../api/telegram.js')).default;
-const healthMod = await import('../api/health.js');
+const lib = await import('../api/_routes/_lib.js');
+const users = (await import('../api/_routes/users.js')).default;
+const catalog = (await import('../api/_routes/catalog.js')).default;
+const telegram = (await import('../api/_routes/telegram.js')).default;
+const healthMod = await import('../api/_routes/health.js');
 const health = healthMod.default;
-const statusMod = await import('../api/status.js');
+const statusMod = await import('../api/_routes/status.js');
 const status = statusMod.default;
-const telegramMod = await import('../api/telegram.js');
+const telegramMod = await import('../api/_routes/telegram.js');
 
 let ipCounter = 0;
 function mockReq({ method = 'GET', headers = {}, query = {}, body } = {}) {
@@ -56,15 +56,16 @@ async function call(handler, opts) {
 }
 
 describe('api modules', () => {
-  it('every api/*.js module imports without error', async () => {
-    const files = readdirSync(new URL('../api/', import.meta.url)).filter((f) => f.endsWith('.js'));
-    for (const f of files) await import(`../api/${f}`);
+  it('every api handler module imports without error', async () => {
+    const files = readdirSync(new URL('../api/_routes/', import.meta.url)).filter((f) => f.endsWith('.js'));
+    for (const f of files) await import(`../api/_routes/${f}`);
+    await import('../api/index.js');
     assert.ok(files.length >= 20);
   });
   it('no handler compares X-API-Key with SUPABASE_SERVICE_ROLE_KEY', () => {
-    const files = readdirSync(new URL('../api/', import.meta.url)).filter((f) => f.endsWith('.js'));
+    const files = readdirSync(new URL('../api/_routes/', import.meta.url)).filter((f) => f.endsWith('.js'));
     for (const f of files) {
-      const src = readFileSync(new URL(`../api/${f}`, import.meta.url), 'utf8');
+      const src = readFileSync(new URL(`../api/_routes/${f}`, import.meta.url), 'utf8');
       assert.ok(!/===\s*process\.env\.SUPABASE_SERVICE_ROLE_KEY/.test(src), `${f} still compares against the service role key`);
     }
   });

@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 const sql = readFileSync(new URL('../migrations/001_init.sql', import.meta.url), 'utf8');
 const created = new Set([...sql.matchAll(/CREATE TABLE IF NOT EXISTS\s+([a-z_]+)/gi)].map(m => m[1].toLowerCase()));
 
-const apiDir = new URL('../api/', import.meta.url);
+const apiDir = new URL('../api/_routes/', import.meta.url);
 const used = new Map();
 for (const f of readdirSync(apiDir).filter(f => f.endsWith('.js'))) {
   const src = readFileSync(new URL(f, apiDir), 'utf8');

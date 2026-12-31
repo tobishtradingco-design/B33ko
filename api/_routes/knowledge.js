@@ -5,7 +5,7 @@ import { cors, ok, fail, rateLimit } from './_lib.js';
 // Read-only, public metadata only (no secrets, no personal data). Built by scripts/build-knowledge.py.
 let INDEX = null;
 export function loadIndex() {
-  if (!INDEX) INDEX = JSON.parse(readFileSync(new URL('../knowledge/index.json', import.meta.url), 'utf8'));
+  if (!INDEX) INDEX = JSON.parse(readFileSync(new URL('../../knowledge/index.json', import.meta.url), 'utf8'));
   return INDEX;
 }
 

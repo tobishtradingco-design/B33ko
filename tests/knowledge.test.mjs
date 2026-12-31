@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import handler, { loadIndex, search } from '../api/knowledge.js';
+import handler, { loadIndex, search } from '../api/_routes/knowledge.js';
 
 function mockRes() {
   const r = { code: 200, body: null, headers: {} };
