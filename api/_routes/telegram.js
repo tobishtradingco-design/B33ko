@@ -125,7 +125,9 @@ const HELP_TEXT = [
   'Tasks: /task <title>, /tasks, /status <id>, /report <id>, /cancel <id>, /priority <id> <critical|high|normal|low>',
   'Approvals: /approvals, /approve <id>, /reject <id> (/yes, /no act on the oldest)',
   'Research and knowledge: /research <topic>, /knowledge <query>',
-  'Automation: /automations, /history',
+  'Projects and dev: /project <name>, /build <objective>, /test, /audit, /sources <id>',
+  'Knowledge: /learn <information>',
+  'Automation: /automations, /schedule every <N> <min|h|d> <instruction>, /monitor <url>, /tick, /history',
   'Or just type a message to talk to the B33KO agent.',
   '', 'Bot: @Be3ko_bot',
 ].join('\n');
@@ -146,7 +148,8 @@ export function parseCommand(text) {
   const [cmd, ...rest] = t.slice(1).split(/\s+/);
   const arg = rest.join(' ').slice(0, 2000);
   const known = ['start', 'help', 'status', 'tasks', 'task', 'approvals', 'yes', 'no', 'approve', 'reject', 'cancel', 'priority', 'report',
-    'capabilities', 'tools', 'integrations', 'research', 'knowledge', 'automations', 'history'];
+    'capabilities', 'tools', 'integrations', 'research', 'knowledge', 'automations', 'history',
+    'sources', 'project', 'build', 'test', 'audit', 'learn', 'schedule', 'monitor', 'tick'];
   if (!known.includes(cmd)) return { command: 'unknown', arg: cmd };
   return { command: cmd, arg };
 }
@@ -238,9 +241,9 @@ export async function handleUpdate(msg, deps = {}) {
     return { handled: true };
   }
   if (command === 'priority') {
-    const m = arg.match(/^(\d+)\s+(critical|high|normal|low)$/i);
+    const m = arg.match(/^(\d+)\s+(critical|urgent|high|normal|low)$/i);
     if (!m) { await send('Usage: /priority <task_id> <critical|high|normal|low>'); return { handled: true }; }
-    const u = await supabase.from('tasks').update({ priority: m[2].toLowerCase(), updated_at: new Date().toISOString() }).eq('id', Number(m[1])).select('id,priority').maybeSingle();
+    const u = await supabase.from('tasks').update({ priority: ({ critical: 'urgent' })[m[2].toLowerCase()] || m[2].toLowerCase(), updated_at: new Date().toISOString() }).eq('id', Number(m[1])).select('id,priority').maybeSingle();
     if (u.error || !u.data) { await send('Task #' + m[1] + ' not found.'); return { handled: true }; }
     await activity('telegram:' + chatId, 'task.priority', 'task', u.data.id, { priority: u.data.priority });
     await send('Task #' + u.data.id + ' priority is now ' + u.data.priority.toUpperCase() + '.');
@@ -290,6 +293,100 @@ export async function handleUpdate(msg, deps = {}) {
     if (!r.ok) { await send('The AI is unavailable right now (' + r.error + ').'); return { handled: true }; }
     await send('AI research brief (model knowledge, not live web, verify before acting):\n\n' + r.text);
     await activity('telegram:' + chatId, 'agent.research', 'telegram', String(chatId), { provider: r.provider });
+    return { handled: true };
+  }
+  if (command === 'sources') {
+    if (!/^\d+$/.test(arg)) { await send('Usage: /sources <task_id>'); return { handled: true }; }
+    const t = await supabase.from('tasks').select('id,result,payload').eq('id', Number(arg)).maybeSingle();
+    if (!t.data) { await send('Task #' + arg + ' not found.'); return { handled: true }; }
+    const src = [].concat((t.data.result && t.data.result.sources) || [], t.data.payload && t.data.payload.url ? [t.data.payload.url] : [], t.data.result && t.data.result.url ? [t.data.result.url] : []);
+    await send(src.length ? 'Sources for #' + arg + ':\n' + [...new Set(src)].slice(0, 10).join('\n') : 'No sources recorded for task #' + arg + '. AI briefs from /research use model knowledge only.');
+    return { handled: true };
+  }
+  if (command === 'project') {
+    const name = arg.trim().slice(0, 60);
+    if (!name) {
+      const cur = await supabase.from('app_settings').select('value').eq('key', 'telegram.current_project').maybeSingle();
+      const all = await supabase.from('app_settings').select('key').like('key', 'project.%').limit(20);
+      await send('Current project: ' + (cur.data ? cur.data.value : 'none') + '\nProjects: ' + ((all.data || []).map((x) => x.key.slice(8)).join(', ') || 'none') + '\nUsage: /project <name>');
+      return { handled: true };
+    }
+    const slug = name.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'project';
+    const ex = await supabase.from('app_settings').select('id').eq('key', 'project.' + slug).maybeSingle();
+    if (!ex.data) await supabase.from('app_settings').insert({ key: 'project.' + slug, value: { name, created_by: 'telegram:' + chatId, created_at: new Date().toISOString() } });
+    const cur = await supabase.from('app_settings').select('id').eq('key', 'telegram.current_project').maybeSingle();
+    if (cur.data) await supabase.from('app_settings').update({ value: slug, updated_at: new Date().toISOString() }).eq('id', cur.data.id);
+    else await supabase.from('app_settings').insert({ key: 'telegram.current_project', value: slug });
+    await activity('telegram:' + chatId, ex.data ? 'project.selected' : 'project.created', 'project', slug, {});
+    await send((ex.data ? 'Selected' : 'Created and selected') + ' project "' + slug + '".');
+    return { handled: true };
+  }
+  if (command === 'build') {
+    if (!arg) { await send('Usage: /build <objective>'); return { handled: true }; }
+    const cur = await supabase.from('app_settings').select('value').eq('key', 'telegram.current_project').maybeSingle();
+    const project = cur.data ? cur.data.value : null;
+    const prompt = 'Engineering workflow plan for B33KO' + (project ? ' project ' + project : '') + '. Objective: ' + arg + '\nFollow: understand existing system, risks, incremental steps, tests, security checks, verification, rollback. Numbered, concise.';
+    try {
+      const r = await (deps.enqueue || enqueueTask)(supabase, { title: ('Build: ' + arg).slice(0, 200), description: arg, payload: { prompt, project, workflow: 'build' }, created_by: 'telegram:' + chatId, kind: 'llm' });
+      await activity('telegram:' + chatId, 'build.queued', 'task', r.task.id, { project });
+      await send('Build workflow queued as task #' + r.task.id + '. The worker writes the plan into the task; check with /report ' + r.task.id + '. Code changes still go through review and approval.');
+    } catch { await send('Failed to queue the build.'); }
+    return { handled: true };
+  }
+  if (command === 'test') {
+    try {
+      const r = await fetch('https://api.github.com/repos/tobishtradingco-design/B33ko/actions/runs?per_page=3', { headers: { accept: 'application/vnd.github+json', 'user-agent': 'b33ko' } });
+      const j = await r.json();
+      const runs = (j.workflow_runs || []).map((x) => x.name + ' on ' + x.head_branch + ': ' + (x.conclusion || x.status) + ' (' + String(x.created_at).slice(0, 16) + ')');
+      await send(runs.length ? 'Latest CI test runs (GitHub Actions):\n' + runs.join('\n') + '\nTests cannot run inside the bot; CI runs them on each push.' : 'No CI runs found.');
+    } catch { await send('Could not reach GitHub Actions.'); }
+    return { handled: true };
+  }
+  if (command === 'audit') {
+    const q = (t, f) => f(supabase.from(t).select('id', { count: 'exact', head: true }));
+    const [db, failed, blocked, appr, jobs] = await Promise.all([
+      q('app_settings', (x) => x), q('tasks', (x) => x.eq('status', 'failed')), q('tasks', (x) => x.eq('status', 'needs_approval')),
+      q('approvals', (x) => x.eq('status', 'pending')), q('queue_jobs', (x) => x.eq('status', 'pending'))]);
+    const env = process.env; const miss = ['GROQ_API_KEY', 'GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'ADMIN_API_KEY', 'TELEGRAM_WEBHOOK_SECRET', 'CRON_SECRET'].filter((k) => !env[k]);
+    await send(['Audit (checked now):', 'Database: ' + (db.error ? 'FAIL' : 'ok'), 'Failed tasks: ' + (failed.count ?? '?'), 'Awaiting approval: ' + (blocked.count ?? '?'),
+      'Pending approvals: ' + (appr.count ?? '?'), 'Pending jobs: ' + (jobs.count ?? '?'), 'Missing env: ' + (miss.join(', ') || 'none'), 'Rate limit store: ' + (env.UPSTASH_REDIS_REST_URL ? 'Upstash' : 'memory (resets per instance)')].join('\n'));
+    return { handled: true };
+  }
+  if (command === 'learn') {
+    if (!arg) { await send('Usage: /learn <information>'); return { handled: true }; }
+    const ins = await supabase.from('approvals').insert({ title: ('Knowledge: ' + arg).slice(0, 200), action_type: 'knowledge.capture', payload: { text: arg.slice(0, 2000), source: 'telegram:' + chatId, date: new Date().toISOString() }, requested_by: 'telegram:' + chatId, status: 'pending' }).select().single();
+    if (ins.error) { await send('Failed to record the proposal.'); return { handled: true }; }
+    await send('Proposed as knowledge item, approval #' + ins.data.id + '. It is stored once approved (/approve ' + ins.data.id + ').');
+    return { handled: true };
+  }
+  if (command === 'schedule' || command === 'monitor') {
+    let m, interval, name, tpl;
+    if (command === 'monitor') {
+      m = arg.match(/^(https?:\/\/\S+)(?:\s+every\s+(\d+)\s*(m|min|h|hour|hours|d|day|days))?$/i);
+      if (!m) { await send('Usage: /monitor <url> [every 30 min|2 h|1 d]'); return { handled: true }; }
+      interval = m[2] ? Number(m[2]) * ({ m: 1, min: 1, h: 60, hour: 60, hours: 60, d: 1440, day: 1440, days: 1440 })[m[3].toLowerCase()] : 60;
+      name = ('Monitor ' + m[1]).slice(0, 120); tpl = { title: name, job_kind: 'web_fetch', payload: { url: m[1] } };
+    } else {
+      m = arg.match(/^every\s+(\d+)\s*(m|min|h|hour|hours|d|day|days)\s+(.+)$/i);
+      if (!m) { await send('Usage: /schedule every <N> <min|h|d> <instruction>'); return { handled: true }; }
+      interval = Number(m[1]) * ({ m: 1, min: 1, h: 60, hour: 60, hours: 60, d: 1440, day: 1440, days: 1440 })[m[2].toLowerCase()];
+      name = m[3].slice(0, 120); tpl = { title: name, job_kind: 'llm', payload: { prompt: m[3].slice(0, 2000) } };
+    }
+    interval = Math.max(5, Math.min(43200, interval));
+    const ins = await supabase.from('schedules').insert({ name, interval_minutes: interval, task_template: tpl, enabled: true, next_run_at: new Date(Date.now() + interval * 60000).toISOString() }).select().single();
+    if (ins.error) { await send('Failed to create the schedule.'); return { handled: true }; }
+    await activity('telegram:' + chatId, 'schedule.created', 'schedule', ins.data.id, { interval });
+    await send('Schedule #' + ins.data.id + ' created: every ' + interval + ' min. It runs when the worker ticks (daily automatic, or /tick now).');
+    return { handled: true };
+  }
+  if (command === 'tick') {
+    const base = 'https://' + String(process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || '');
+    if (!process.env.CRON_SECRET || base === 'https://') { await send('Worker tick unavailable (CRON_SECRET not set).'); return { handled: true }; }
+    try {
+      const r = await fetch(base + '/api/worker', { headers: { authorization: 'Bearer ' + process.env.CRON_SECRET } });
+      const j = await r.json().catch(() => ({}));
+      await send(r.ok ? 'Worker tick: schedules ' + (j.schedules_run ?? 0) + ', jobs done ' + (j.jobs_done ?? 0) + ', failed ' + (j.jobs_failed ?? 0) + ', held ' + (j.jobs_held ?? 0) + '.' : 'Worker tick failed (' + r.status + ').');
+    } catch { await send('Worker tick failed.'); }
     return { handled: true };
   }
   if (command === 'message') {

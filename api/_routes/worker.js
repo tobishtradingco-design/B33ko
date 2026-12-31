@@ -1,6 +1,6 @@
 import supabase from './db-client.js';
 import dns from 'dns';
-import { cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody, v, audit, activity } from './_lib.js';
+import { safeEqual, cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody, v, audit, activity } from './_lib.js';
 
 // Worker tick: runs due schedules, claims due jobs, executes them honestly.
 // No background daemon exists on serverless: invoke via Vercel Cron, the
@@ -145,11 +145,17 @@ export default async function handler(req, res) {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (!(await rateLimitDurable(req, res))) return;
-  const ctx = await authContext(req);
-  if (ctx.error || !ctx.role) return deny(res, ctx, 'worker.tick', 'queue_jobs');
-  if (!hasRole(ctx, 'admin', 'operator')) return deny(res, ctx, 'worker.tick', 'queue_jobs');
-  if (req.method !== 'POST') return fail(res, 405, 'method_not_allowed', 'Method not allowed');
-  const body = readBody(req);
+  // Vercel Cron calls GET with Authorization: Bearer <CRON_SECRET>. Fails closed when unset.
+  const cronSecret = process.env.CRON_SECRET || '';
+  const isCron = req.method === 'GET' && !!cronSecret && safeEqual(String(req.headers.authorization || ''), 'Bearer ' + cronSecret);
+  let ctx = { email: 'cron', role: 'system' };
+  if (!isCron) {
+    ctx = await authContext(req);
+    if (ctx.error || !ctx.role) return deny(res, ctx, 'worker.tick', 'queue_jobs');
+    if (!hasRole(ctx, 'admin', 'operator')) return deny(res, ctx, 'worker.tick', 'queue_jobs');
+    if (req.method !== 'POST') return fail(res, 405, 'method_not_allowed', 'Method not allowed');
+  }
+  const body = isCron ? { action: 'tick' } : readBody(req);
   if ((body.action || 'tick') !== 'tick') return fail(res, 400, 'validation', 'Unknown action.');
   const summary = { schedules_run: 0, jobs_claimed: 0, jobs_done: 0, jobs_failed: 0, jobs_held: 0, leases_released: 0, errors: [] };
   try {

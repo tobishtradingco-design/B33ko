@@ -51,3 +51,4 @@ Written 2026-12-22 from local verification on branch feat/knowledge-audit. Statu
 - Sec 19 master directive folded into the agent system prompt (api/_routes/_llm.js).
 - Task states: existing set (draft, queued, running, needs_approval, done, failed, cancelled) kept; spec states not migrated (would change live data).
 - Sec 6 multi-agent orchestration, Sec 16 autonomy levels at runtime: NOT BUILT in the web stack (governance levels exist in hark-open/agent/intelligence).
+- 2026-12-31 later: BUILT /sources /project /build (queues an LLM planning job) /test (latest GitHub Actions runs) /audit (live checks) /learn (approval-gated knowledge proposal) /schedule /monitor (schedules) /tick. Worker now runs from Vercel Cron daily 06:00 UTC (Hobby limit) via CRON_SECRET, and on demand with /tick.

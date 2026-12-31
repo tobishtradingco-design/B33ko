@@ -31,5 +31,11 @@
   ],
   "env": {
     "TELEGRAM_ALLOWED_IDS": "6149515803"
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/worker",
+      "schedule": "0 6 * * *"
+    }
+  ]
 }
