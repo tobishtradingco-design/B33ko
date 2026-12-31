@@ -48,7 +48,10 @@ Tests: hark-open/tests/test_intelligence.py, 27 tests, all offline.
   (@cf/meta/llama-3.1-8b-instruct) returned the expected text in 320 ms. A third live call through
   OpenRouter (free tier, nvidia/nemotron-3.5-lightning:free) returned the expected text in
   2890 ms. OpenRouter dropped the free gpt-oss-20b slug, so OpenRouter is seeded only when
-  OPENROUTER_MODEL names a model. Gemini and local Ollama are still NOT VERIFIED LIVE. The same check showed Groq no longer serves llama-3.1-8b-instant, so the
+  OPENROUTER_MODEL names a model. A fourth live call through Gemini
+  (gemini-flash-lite-latest) returned the expected text in 0.58 s. Google retired gemini-2.5-flash
+  for new keys and gemini-flash-latest timed out (504), so the default GEMINI_MODEL is now
+  gemini-flash-lite-latest. Local Ollama is still NOT VERIFIED LIVE. The same check showed Groq no longer serves llama-3.1-8b-instant, so the
   default GROQ_MODEL is now openai/gpt-oss-20b (hark-open providers and api/worker.js).
 
 ## Turning it on

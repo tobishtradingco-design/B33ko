@@ -139,7 +139,7 @@ class GeminiLLM:
     provider = "gemini"
 
     def __init__(self, model=None, api_key=None, base_url=None, timeout=None):
-        self.model = model or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+        self.model = model or os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest")
         self.api_key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
         self.base_url = (base_url or os.getenv(
             "GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")).rstrip("/")
@@ -236,7 +236,7 @@ def provider_configured(provider):
 DEFAULT_MODELS = {
     "ollama": lambda: os.getenv("LLM_MODEL", "llama3.1"),
     "groq": lambda: os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
-    "gemini": lambda: os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+    "gemini": lambda: os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest"),
     "cloudflare": lambda: os.getenv("CLOUDFLARE_AI_MODEL", "@cf/meta/llama-3.1-8b-instruct"),
     "mock": lambda: "mock-1",
 }

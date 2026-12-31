@@ -197,7 +197,7 @@ G18  | Provider fallback chain (Ollama, then Groq / Gemini / Cloudflare)
      | server/bad_request/network/unknown, backoff only after retryable errors, circuit
      | breaker kept. Tests: tests/test_providers_fallback.py (15) with a local fake server,
      | plus the older test_delta / test_extensions fallback tests. Model defaults
-     | (gemini-2.5-flash, @cf/meta/llama-3.1-8b-instruct) are unverified against the live APIs.
+     | (now gemini-flash-lite-latest, @cf/meta/llama-3.1-8b-instruct) were checked live on 2026-12-31.
 
 G19  | Cloudflare Worker (TypeScript) gateway
      | Claimed: Built (Scaffold / Not Live-Deployed)
