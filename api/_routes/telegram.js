@@ -262,6 +262,31 @@ export default async function handler(req, res) {
       await activity(ctx.email, 'telegram.sent', 'telegram', chat_id, { message_id: j.result && j.result.message_id });
       return ok(res, { ok: true, message_id: j.result && j.result.message_id });
     }
+    // Admin only: read or point the bot's webhook at THIS deployment. The bot token and the
+    // webhook secret stay server-side; the caller never sees either.
+    if (req.method === 'POST' && (body.action === 'webhook_info' || body.action === 'set_webhook')) {
+      if (!hasRole(ctx, 'admin')) return deny(res, ctx, 'telegram.webhook.admin', 'telegram');
+      if (!(process.env.TELEGRAM_BOT_TOKEN || '')) return fail(res, 503, 'unavailable', 'TELEGRAM_BOT_TOKEN not configured.');
+      if (body.action === 'webhook_info') {
+        const j = await tg('getWebhookInfo', {});
+        if (!j.ok) return fail(res, 502, 'telegram_error', 'Telegram rejected getWebhookInfo: ' + String(j.description || '').slice(0, 200));
+        const r = j.result || {};
+        let host = '';
+        try { host = r.url ? new URL(r.url).host : ''; } catch { host = 'unparseable'; }
+        return ok(res, { webhook_host: host, pending_update_count: r.pending_update_count || 0, last_error_message: r.last_error_message || null });
+      }
+      const secret = process.env.TELEGRAM_WEBHOOK_SECRET || '';
+      if (!secret) return fail(res, 503, 'unavailable', 'TELEGRAM_WEBHOOK_SECRET not configured.');
+      const host = String(req.headers['x-forwarded-host'] || req.headers.host || '');
+      if (!/^[a-z0-9.-]+\.vercel\.app$/i.test(host) && !(process.env.TELEGRAM_WEBHOOK_HOST || '')) {
+        return fail(res, 400, 'validation', 'Refusing to set a webhook for host ' + host.slice(0, 80) + '; set TELEGRAM_WEBHOOK_HOST.');
+      }
+      const target = 'https://' + (process.env.TELEGRAM_WEBHOOK_HOST || host) + '/api/telegram?webhook=1';
+      const j = await tg('setWebhook', { url: target, secret_token: secret, allowed_updates: ['message'] });
+      await audit(ctx.email, 'telegram.set_webhook', 'telegram', !!j.ok, { host: new URL(target).host });
+      if (!j.ok) return fail(res, 502, 'telegram_error', 'Telegram rejected setWebhook: ' + String(j.description || '').slice(0, 200));
+      return ok(res, { ok: true, webhook_host: new URL(target).host });
+    }
     return fail(res, 405, 'method_not_allowed', 'Method not allowed');
   } catch (err) { console.error('telegram error:', err); return fail(res, 500, 'telegram_failed', err.message); }
 }
