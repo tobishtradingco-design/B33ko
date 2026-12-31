@@ -96,12 +96,12 @@ export default function SkillSheet({ skill, onClose, notify }: { skill: SheetSki
             </button>
           ) : (
             <a href={skillDeepLink(skill.id)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#141414] px-4 py-2 text-sm font-bold text-[#FFC800] hover:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC800] focus-visible:ring-offset-2">
-              <Send size={16} aria-hidden /> Open in Telegram <ExternalLink size={14} aria-hidden /><span className="sr-only">(opens t.me/b33ko_bot in a new tab)</span>
+              <Send size={16} aria-hidden /> Open in Telegram <ExternalLink size={14} aria-hidden /><span className="sr-only">(opens t.me/Be3ko_bot in a new tab)</span>
             </a>
           )}
         </div>
         <p className="mt-2 text-xs text-[#57534e]">
-          {inTelegram ? 'Sends the payload above to the bot and closes this Mini App.' : 'Outside Telegram: the link opens t.me/b33ko_bot with this skill as the start parameter.'}
+          {inTelegram ? 'Sends the payload above to the bot and closes this Mini App.' : 'Outside Telegram: the link opens t.me/Be3ko_bot with this skill as the start parameter.'}
         </p>
         <span className="sr-only" aria-live="polite">{copied ? 'Copied to clipboard' : ''}</span>
       </div>

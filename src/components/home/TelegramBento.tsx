@@ -4,7 +4,7 @@ import { LogoMark } from './BrandLogo';
 import { Panel } from './shared';
 import { skillsIn } from './catalogStats';
 
-export const TELEGRAM_URL = 'https://t.me/b33ko_bot';
+export const TELEGRAM_URL = 'https://t.me/Be3ko_bot';
 
 interface Tile { title: string; sub: string; category: string; icon: LucideIcon; bg: string }
 

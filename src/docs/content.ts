@@ -48,7 +48,7 @@ transferred or verified.
 ## Missing inputs (reported, not claimed)
 - b33ko-hark-suite.zip and b33ko-agent-os-v1.zip (no transferable source).
 - Preview dashboard source (separate creation, not transferable).
-- TELEGRAM_BOT_TOKEN for @b33ko_bot + TELEGRAM_ALLOWED_IDS.
+- TELEGRAM_BOT_TOKEN for @Be3ko_bot + TELEGRAM_ALLOWED_IDS.
 - OPENROUTER_API_KEY, GROQ_API_KEY, GEMINI_API_KEY, OLLAMA_BASE_URL.
 - CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID.
 - ADMIN_API_KEY bootstrap secret (operator must set) and production
@@ -282,7 +282,7 @@ export const VERIFICATION_ROWS: VerifyRow[] = [
   { area: 'Jobs', check: 'Scheduler fires due schedules', result: 'NOT TESTED', evidence: 'enable a schedule, run ticks, check created tasks' },
   { area: 'Jobs', check: 'Approval enforcement blocks unapproved completion', result: 'NOT TESTED', evidence: 'needs_approval -> done without approval must 409' },
   { area: 'Telegram', check: 'Command parser', result: 'MOCKED', evidence: 'parse_test endpoint; pure local function, no network' },
-  { area: 'Telegram', check: 'Live bot (@b33ko_bot) send/webhook', result: 'BLOCKED', evidence: 'TELEGRAM_BOT_TOKEN + TELEGRAM_ALLOWED_IDS missing' },
+  { area: 'Telegram', check: 'Live bot (@Be3ko_bot) send/webhook', result: 'BLOCKED', evidence: 'TELEGRAM_BOT_TOKEN + TELEGRAM_ALLOWED_IDS missing' },
   { area: 'Providers', check: 'OpenRouter / Groq / Gemini / Ollama live', result: 'BLOCKED', evidence: 'provider credentials missing; probes report unavailable' },
   { area: 'Providers', check: 'Cloudflare live', result: 'BLOCKED', evidence: 'CLOUDFLARE_API_TOKEN / ZONE_ID missing' },
   { area: 'Frontend', check: 'Browser interactions + responsive', result: 'NOT TESTED', evidence: 'manual pass required post-deploy' },

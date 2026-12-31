@@ -1,7 +1,7 @@
 // G28: Telegram Mini App bridge. Feature-detected: outside Telegram nothing is loaded
 // and callers fall back to a t.me deep link.
 
-export const TELEGRAM_BOT = 'b33ko_bot';
+export const TELEGRAM_BOT = 'Be3ko_bot';
 export const TELEGRAM_BOT_URL = `https://t.me/${TELEGRAM_BOT}`;
 
 interface TelegramWebApp {

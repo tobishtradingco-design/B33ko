@@ -151,7 +151,7 @@ export async function handleUpdate(msg, deps = {}) {
     return { handled: true, deeplink: skillReply ? 'skill' : payload };
   }
   if (command === 'help') {
-    await send('/status - system counts\n/tasks - open tasks\n/task <title> - submit a task\n/approvals - pending approvals\n/yes - approve latest (requester: someone else)\n/no - deny latest\n\nBot: @b33ko_bot');
+    await send('/status - system counts\n/tasks - open tasks\n/task <title> - submit a task\n/approvals - pending approvals\n/yes - approve latest (requester: someone else)\n/no - deny latest\n\nBot: @Be3ko_bot');
     return { handled: true };
   }
   if (command === 'status') {
@@ -239,7 +239,7 @@ export default async function handler(req, res) {
         const j = await tg('getMe', {});
         if (j.ok) bot = { username: j.result.username, id: j.result.id };
       }
-      return ok(res, { bot_username: '@b33ko_bot', token_configured: tokenSet, allowlist_count: allowed.length, mode: tokenSet && allowed.length ? 'ready' : 'unavailable', live: bot, deeplinks: Object.keys(DEEPLINKS) });
+      return ok(res, { bot_username: '@Be3ko_bot', token_configured: tokenSet, allowlist_count: allowed.length, mode: tokenSet && allowed.length ? 'ready' : 'unavailable', live: bot, deeplinks: Object.keys(DEEPLINKS) });
     }
     const body = readBody(req);
     if (req.method === 'POST' && body.action === 'parse_test') {

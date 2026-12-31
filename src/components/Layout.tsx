@@ -77,7 +77,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         )}
       </div>
       <div className="border-t border-white/10 p-4">
-        <a href="https://t.me/b33ko_bot" target="_blank" rel="noopener noreferrer" className="mb-3 flex items-center gap-2 rounded-xl bg-[#FFC800] px-3 py-2 text-sm font-bold text-[#141414]">
+        <a href="https://t.me/Be3ko_bot" target="_blank" rel="noopener noreferrer" className="mb-3 flex items-center gap-2 rounded-xl bg-[#FFC800] px-3 py-2 text-sm font-bold text-[#141414]">
           <Send size={16} aria-hidden /> Open Telegram
         </a>
         <PlainTextToggle dark className="mb-3" />
