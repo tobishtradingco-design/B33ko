@@ -19,12 +19,12 @@ See RESULTS block appended below by the verification run.
 Intelligence Core model calls, Telegram, Stripe, Slack, Google, Twilio, Ollama, OpenRouter, Groq, Gemini, Cloudflare, S3/R2,
 Vercel deploy, MCP servers, Docker image build.
 
-## RESULTS (2026-12-22)
+## RESULTS (2026-12-31)
 ```
-python: Ran 374 tests in 35.317s  OK (skipped=1) 
-npm test: # pass 5 # fail 0 # pass 38 # fail 0 
+python: Ran 401 tests in 34.747s  OK (skipped=1)
+npm test: # pass 7 # fail 0 # pass 38 # fail 0
 tsc: clean
-vite: built in 34.95s
-worker: # pass 11 # fail 0 
+vite: built in 7.66s
+worker: # pass 11 # fail 0
 secret hits in changed files: 0
 ```
