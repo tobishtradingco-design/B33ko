@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import supabase from './db-client.js';
 import { BUILD_ID, safeEqual, cors, ok, fail, rateLimitDurable, authContext, deny, hasRole, readBody, v, audit, activity } from './_lib.js';
 import { enqueueTask } from './tasks.js';
+import { chat } from './_llm.js';
 
 const DEEPLINKS = {
   godmode: "Hi! I'm b33ko, busy as a bee. Tell me a task.",
@@ -197,8 +198,13 @@ export async function handleUpdate(msg, deps = {}) {
     return { handled: true };
   }
   if (command === 'message') {
-    await send('Noted. Use /task <title> to file this as a task, or /help for commands.');
-    return { handled: true };
+    // Plain text: answer with the live LLM agent (allowlisted chats only reach this point).
+    const llm = deps.chat || chat;
+    const r = await llm([{ role: 'user', content: arg }]);
+    if (!r.ok) { await send('The AI is unavailable right now (' + r.error + '). Commands still work: /help'); return { handled: true, llm: false }; }
+    await send(r.text);
+    await activity('telegram:' + fromId, 'agent.reply', 'telegram', String(chatId), { provider: r.provider, model: r.model });
+    return { handled: true, llm: true, provider: r.provider };
   }
   await send('Unknown command. Try /help.');
   return { handled: true };
