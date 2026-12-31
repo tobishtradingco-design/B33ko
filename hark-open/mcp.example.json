@@ -1,0 +1,25 @@
+{
+  "audit_log": "data/mcp_audit.jsonl",
+  "servers": {
+    "huggingface": {
+      "transport": "http",
+      "url": "https://huggingface.co/mcp",
+      "auth_env": "HF_TOKEN",
+      "description": "Hugging Face Hub (live tools/list 2026-12-31): read-only repo details, natural-language Hub search, whoami. Write tools (create_repo, hf_jobs, hf_sandbox*) deliberately not allowed.",
+      "template": "huggingface",
+      "allow_tools": [
+        "hf_whoami",
+        "hub_repo_details",
+        "hfnlweb"
+      ],
+      "read_only_tools": [
+        "hf_whoami",
+        "hub_repo_details",
+        "hfnlweb"
+      ],
+      "timeout": 30,
+      "max_retries": 2,
+      "enabled": true
+    }
+  }
+}

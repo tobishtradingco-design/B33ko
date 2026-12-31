@@ -1,316 +1,325 @@
 [
- {
-  "id": "hermes",
-  "name": "Hermes Agent",
-  "type": "mcp",
-  "endpoint_env": "HERMES_URL",
-  "enabled": false,
-  "tools": []
- },
- {
-  "id": "openclaw",
-  "name": "OpenClaw Agent",
-  "type": "mcp",
-  "endpoint_env": "OPENCLAW_URL",
-  "enabled": false,
-  "tools": []
- },
- {
-  "id": "openhands",
-  "name": "OpenHands Sandbox",
-  "type": "mcp",
-  "endpoint_env": "OPENHANDS_URL",
-  "enabled": false,
-  "tools": []
- },
- {
-  "id": "agentzero",
-  "name": "Agent Zero",
-  "type": "mcp",
-  "endpoint_env": "AGENTZERO_URL",
-  "enabled": false,
-  "tools": []
- },
- {
-  "id": "cline",
-  "name": "Cline / Roo Code",
-  "type": "mcp",
-  "endpoint_env": "CLINE_URL",
-  "enabled": false,
-  "tools": []
- },
- {
-  "id": "playwright",
-  "name": "Playwright MCP",
-  "type": "mcp",
-  "endpoint_env": "PLAYWRIGHT_URL",
-  "enabled": false,
-  "tools": []
- },
- {
-  "id": "githubmcp",
-  "name": "GitHub MCP",
-  "type": "mcp",
-  "endpoint_env": "GITHUB_MCP_URL",
-  "auth_env": "GITHUB_MCP_KEY",
-  "enabled": false,
-  "tools": []
- },
- {
-  "id": "filesystem",
-  "name": "Filesystem MCP",
-  "type": "mcp",
-  "endpoint_env": "FILESYSTEM_MCP_URL",
-  "enabled": false,
-  "tools": []
- },
- {
-  "id": "memorymcp",
-  "name": "Memory MCP",
-  "type": "mcp",
-  "endpoint_env": "MEMORY_MCP_URL",
-  "enabled": false,
-  "tools": []
- },
- {
-  "id": "schedulermcp",
-  "name": "Cron + Queue MCP",
-  "type": "mcp",
-  "endpoint_env": "SCHEDULER_MCP_URL",
-  "enabled": false,
-  "tools": []
- },
- {
-  "id": "autogen",
-  "name": "AutoGen",
-  "type": "http",
-  "endpoint_env": "AUTOGEN_URL",
-  "auth_env": "AUTOGEN_KEY",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "run",
-    "description": "Delegate a multi-agent job.",
-    "params": [
-     "task"
-    ],
-    "needs_approval": true
-   }
-  ]
- },
- {
-  "id": "crewai",
-  "name": "CrewAI",
-  "type": "http",
-  "endpoint_env": "CREWAI_URL",
-  "auth_env": "CREWAI_KEY",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "run_crew",
-    "description": "Delegate a crew job.",
-    "params": [
-     "task"
-    ],
-    "needs_approval": true
-   }
-  ]
- },
- {
-  "id": "langchain",
-  "name": "LangChain",
-  "type": "http",
-  "endpoint_env": "LANGCHAIN_URL",
-  "auth_env": "LANGCHAIN_KEY",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "run_chain",
-    "description": "Run a chain.",
-    "params": [
-     "task"
-    ],
-    "needs_approval": true
-   }
-  ]
- },
- {
-  "id": "llamaindex",
-  "name": "LlamaIndex",
-  "type": "http",
-  "endpoint_env": "LLAMAINDEX_URL",
-  "auth_env": "LLAMAINDEX_KEY",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "query_index",
-    "description": "Query an index.",
-    "params": [
-     "query"
-    ],
-    "needs_approval": true
-   }
-  ]
- },
- {
-  "id": "haystack",
-  "name": "Haystack",
-  "type": "http",
-  "endpoint_env": "HAYSTACK_URL",
-  "auth_env": "HAYSTACK_KEY",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "ask",
-    "description": "Ask a pipeline.",
-    "params": [
-     "query"
-    ],
-    "needs_approval": true
-   }
-  ]
- },
- {
-  "id": "semantic",
-  "name": "Semantic Kernel",
-  "type": "http",
-  "endpoint_env": "SEMANTIC_URL",
-  "auth_env": "SEMANTIC_KEY",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "run_plan",
-    "description": "Run a plan.",
-    "params": [
-     "task"
-    ],
-    "needs_approval": true
-   }
-  ]
- },
- {
-  "id": "skydive",
-  "name": "Skydive Analyzer",
-  "type": "http",
-  "endpoint_env": "SKYDIVE_URL",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "inspect",
-    "description": "Inspect a topology target.",
-    "params": [
-     "target"
-    ],
-    "needs_approval": true
-   }
-  ]
- },
- {
-  "id": "n8n",
-  "name": "n8n",
-  "type": "http",
-  "endpoint_env": "N8N_URL",
-  "auth_env": "N8N_KEY",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "trigger",
-    "description": "Trigger a workflow.",
-    "params": [
-     "task"
-    ],
-    "needs_approval": true
-   }
-  ]
- },
- {
-  "id": "zapier",
-  "name": "Zapier",
-  "type": "http",
-  "endpoint_env": "ZAPIER_URL",
-  "auth_env": "ZAPIER_KEY",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "trigger",
-    "description": "Trigger a zap.",
-    "params": [
-     "task"
-    ],
-    "needs_approval": true
-   }
-  ]
- },
- {
-  "id": "ifttt",
-  "name": "IFTTT",
-  "type": "http",
-  "endpoint_env": "IFTTT_URL",
-  "auth_env": "IFTTT_KEY",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "trigger",
-    "description": "Trigger an applet.",
-    "params": [
-     "event"
-    ],
-    "needs_approval": true
-   }
-  ]
- },
- {
-  "id": "langgraph",
-  "name": "LangGraph",
-  "type": "http",
-  "endpoint_env": "LANGGRAPH_URL",
-  "auth_env": "LANGGRAPH_KEY",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "run_graph",
-    "description": "Run a LangGraph graph.",
-    "params": [
-     "task"
-    ],
-    "needs_approval": true
-   }
-  ]
- },
- {
-  "id": "githubhttp",
-  "name": "GitHub HTTP",
-  "type": "http",
-  "endpoint_env": "GITHUB_HTTP_URL",
-  "auth_env": "GITHUB_HTTP_KEY",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "repo_read",
-    "description": "Read repo files via HTTP adapter.",
-    "params": [
-     "repo",
-     "path"
-    ],
-    "needs_approval": true
-   }
-  ]
- },
- {
-  "id": "schedulerhttp",
-  "name": "Scheduler HTTP",
-  "type": "http",
-  "endpoint_env": "SCHEDULER_HTTP_URL",
-  "enabled": false,
-  "tools": [
-   {
-    "name": "cron_add_remote",
-    "description": "Add a remote cron job.",
-    "params": [
-     "task"
-    ],
-    "needs_approval": true
-   }
-  ]
- }
+  {
+    "id": "hermes",
+    "name": "Hermes Agent",
+    "type": "mcp",
+    "endpoint_env": "HERMES_URL",
+    "enabled": false,
+    "tools": []
+  },
+  {
+    "id": "openclaw",
+    "name": "OpenClaw Agent",
+    "type": "mcp",
+    "endpoint_env": "OPENCLAW_URL",
+    "enabled": false,
+    "tools": []
+  },
+  {
+    "id": "openhands",
+    "name": "OpenHands Sandbox",
+    "type": "mcp",
+    "endpoint_env": "OPENHANDS_URL",
+    "enabled": false,
+    "tools": []
+  },
+  {
+    "id": "agentzero",
+    "name": "Agent Zero",
+    "type": "mcp",
+    "endpoint_env": "AGENTZERO_URL",
+    "enabled": false,
+    "tools": []
+  },
+  {
+    "id": "cline",
+    "name": "Cline / Roo Code",
+    "type": "mcp",
+    "endpoint_env": "CLINE_URL",
+    "enabled": false,
+    "tools": []
+  },
+  {
+    "id": "playwright",
+    "name": "Playwright MCP",
+    "type": "mcp",
+    "endpoint_env": "PLAYWRIGHT_URL",
+    "enabled": false,
+    "tools": []
+  },
+  {
+    "id": "githubmcp",
+    "name": "GitHub MCP",
+    "type": "mcp",
+    "endpoint_env": "GITHUB_MCP_URL",
+    "auth_env": "GITHUB_MCP_KEY",
+    "enabled": false,
+    "tools": []
+  },
+  {
+    "id": "filesystem",
+    "name": "Filesystem MCP",
+    "type": "mcp",
+    "endpoint_env": "FILESYSTEM_MCP_URL",
+    "enabled": false,
+    "tools": []
+  },
+  {
+    "id": "memorymcp",
+    "name": "Memory MCP",
+    "type": "mcp",
+    "endpoint_env": "MEMORY_MCP_URL",
+    "enabled": false,
+    "tools": []
+  },
+  {
+    "id": "schedulermcp",
+    "name": "Cron + Queue MCP",
+    "type": "mcp",
+    "endpoint_env": "SCHEDULER_MCP_URL",
+    "enabled": false,
+    "tools": []
+  },
+  {
+    "id": "huggingface",
+    "name": "Hugging Face MCP",
+    "type": "mcp",
+    "endpoint_env": "HF_MCP_URL",
+    "auth_env": "HF_TOKEN",
+    "enabled": false,
+    "tools": []
+  },
+  {
+    "id": "autogen",
+    "name": "AutoGen",
+    "type": "http",
+    "endpoint_env": "AUTOGEN_URL",
+    "auth_env": "AUTOGEN_KEY",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "run",
+        "description": "Delegate a multi-agent job.",
+        "params": [
+          "task"
+        ],
+        "needs_approval": true
+      }
+    ]
+  },
+  {
+    "id": "crewai",
+    "name": "CrewAI",
+    "type": "http",
+    "endpoint_env": "CREWAI_URL",
+    "auth_env": "CREWAI_KEY",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "run_crew",
+        "description": "Delegate a crew job.",
+        "params": [
+          "task"
+        ],
+        "needs_approval": true
+      }
+    ]
+  },
+  {
+    "id": "langchain",
+    "name": "LangChain",
+    "type": "http",
+    "endpoint_env": "LANGCHAIN_URL",
+    "auth_env": "LANGCHAIN_KEY",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "run_chain",
+        "description": "Run a chain.",
+        "params": [
+          "task"
+        ],
+        "needs_approval": true
+      }
+    ]
+  },
+  {
+    "id": "llamaindex",
+    "name": "LlamaIndex",
+    "type": "http",
+    "endpoint_env": "LLAMAINDEX_URL",
+    "auth_env": "LLAMAINDEX_KEY",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "query_index",
+        "description": "Query an index.",
+        "params": [
+          "query"
+        ],
+        "needs_approval": true
+      }
+    ]
+  },
+  {
+    "id": "haystack",
+    "name": "Haystack",
+    "type": "http",
+    "endpoint_env": "HAYSTACK_URL",
+    "auth_env": "HAYSTACK_KEY",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "ask",
+        "description": "Ask a pipeline.",
+        "params": [
+          "query"
+        ],
+        "needs_approval": true
+      }
+    ]
+  },
+  {
+    "id": "semantic",
+    "name": "Semantic Kernel",
+    "type": "http",
+    "endpoint_env": "SEMANTIC_URL",
+    "auth_env": "SEMANTIC_KEY",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "run_plan",
+        "description": "Run a plan.",
+        "params": [
+          "task"
+        ],
+        "needs_approval": true
+      }
+    ]
+  },
+  {
+    "id": "skydive",
+    "name": "Skydive Analyzer",
+    "type": "http",
+    "endpoint_env": "SKYDIVE_URL",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "inspect",
+        "description": "Inspect a topology target.",
+        "params": [
+          "target"
+        ],
+        "needs_approval": true
+      }
+    ]
+  },
+  {
+    "id": "n8n",
+    "name": "n8n",
+    "type": "http",
+    "endpoint_env": "N8N_URL",
+    "auth_env": "N8N_KEY",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "trigger",
+        "description": "Trigger a workflow.",
+        "params": [
+          "task"
+        ],
+        "needs_approval": true
+      }
+    ]
+  },
+  {
+    "id": "zapier",
+    "name": "Zapier",
+    "type": "http",
+    "endpoint_env": "ZAPIER_URL",
+    "auth_env": "ZAPIER_KEY",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "trigger",
+        "description": "Trigger a zap.",
+        "params": [
+          "task"
+        ],
+        "needs_approval": true
+      }
+    ]
+  },
+  {
+    "id": "ifttt",
+    "name": "IFTTT",
+    "type": "http",
+    "endpoint_env": "IFTTT_URL",
+    "auth_env": "IFTTT_KEY",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "trigger",
+        "description": "Trigger an applet.",
+        "params": [
+          "event"
+        ],
+        "needs_approval": true
+      }
+    ]
+  },
+  {
+    "id": "langgraph",
+    "name": "LangGraph",
+    "type": "http",
+    "endpoint_env": "LANGGRAPH_URL",
+    "auth_env": "LANGGRAPH_KEY",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "run_graph",
+        "description": "Run a LangGraph graph.",
+        "params": [
+          "task"
+        ],
+        "needs_approval": true
+      }
+    ]
+  },
+  {
+    "id": "githubhttp",
+    "name": "GitHub HTTP",
+    "type": "http",
+    "endpoint_env": "GITHUB_HTTP_URL",
+    "auth_env": "GITHUB_HTTP_KEY",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "repo_read",
+        "description": "Read repo files via HTTP adapter.",
+        "params": [
+          "repo",
+          "path"
+        ],
+        "needs_approval": true
+      }
+    ]
+  },
+  {
+    "id": "schedulerhttp",
+    "name": "Scheduler HTTP",
+    "type": "http",
+    "endpoint_env": "SCHEDULER_HTTP_URL",
+    "enabled": false,
+    "tools": [
+      {
+        "name": "cron_add_remote",
+        "description": "Add a remote cron job.",
+        "params": [
+          "task"
+        ],
+        "needs_approval": true
+      }
+    ]
+  }
 ]

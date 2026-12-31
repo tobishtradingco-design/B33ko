@@ -100,7 +100,8 @@ class TemplateTest(unittest.TestCase):
     def test_mcp_templates_mapped_never_connected(self):
         conf = mcfg.templates_to_config(TEMPLATES, {})
         names = sorted(conf["servers"])
-        self.assertEqual(len(names), 10)
+        self.assertEqual(len(names), 11)
+        self.assertIn("huggingface", names)
         self.assertIn("githubmcp", names)
         self.assertNotIn("autogen", names)  # http plugin templates are not MCP
         for raw in conf["servers"].values():
@@ -241,3 +242,15 @@ class RegistryToolsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HuggingFaceExampleTest(unittest.TestCase):
+    def test_example_config_parses_read_only_and_needs_token(self):
+        import json, os
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mcp.example.json")
+        conf = json.load(open(path, encoding="utf-8"))
+        hf = conf["servers"]["huggingface"]
+        self.assertEqual(hf["url"], "https://huggingface.co/mcp")
+        self.assertEqual(sorted(hf["allow_tools"]), sorted(hf["read_only_tools"]))
+        parsed = parse(conf, {})
+        self.assertNotEqual(parsed.servers["huggingface"].static_state(), "CONNECTED")
