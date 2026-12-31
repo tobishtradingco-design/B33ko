@@ -8,8 +8,8 @@ Written 2026-12-22 from local verification on branch feat/knowledge-audit. Statu
    CORS allow-list (ALLOWED_ORIGINS), Upstash rate limit with in-memory fallback,
    Telegram webhook with web_app_data verification and /start skill_<id> deep links,
    /api/status with runtime limits (names and configured flags only).
-3. Supabase Postgres (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY on the client,
-   service key only server side). Project is currently PAUSED (owner action).
+3. Supabase Postgres, schema migrations/001_init.sql (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY on the client,
+   service key only server side). Project was PAUSED; restore window passed 2026-12-24, so it may need recreating (owner action).
 4. hark-open (Python 3.12, stdlib first): the agent runtime.
    - core.py agent loop; approvals minted only by core after a human yes.
    - providers / llm_chain: Ollama, OpenRouter, Groq, Gemini, Cloudflare, mock (labelled).
@@ -25,6 +25,10 @@ Written 2026-12-22 from local verification on branch feat/knowledge-audit. Statu
    - publish/: static site build, local preview, Vercel and Cloudflare Pages publish behind approval.
    - web.py: dashboard API plus /webhooks/stripe, /webhooks/slack, /oauth/google/callback,
      /api/webapp-data, /api/telegram/update (gateway HMAC).
+   - intelligence/: Intelligence Core (off unless B33KO_INTELLIGENCE=1): model registry and
+     capability routing, gateway with failover and cost ledger, task contracts, four autonomy
+     levels, 21 role definitions, model lineage and promotion gate. Route
+     GET /api/v1/intelligence/status. See docs/INTELLIGENCE.md.
    - standing scheduler (SQLite) attached to --serve unless HARK_SERVE_SCHEDULER=0.
 5. Cloudflare Worker gateway: Telegram webhook secret check, HMAC-signed forward to hark-open.
 6. Deployment: hark-open/Dockerfile (non-root), docker-compose.yml (profiles, loopback ports,

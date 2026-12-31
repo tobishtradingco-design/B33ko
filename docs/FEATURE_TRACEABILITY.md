@@ -27,3 +27,20 @@ Written 2026-12-22 from local verification on branch feat/knowledge-audit. Statu
 | core.py, web.py, memory.py, telegram_bot.py, jobs.py, scheduler.py | NOT REPLACED: live versions are further along (more routes, approvals, tests). |
 | package_release.py | NOT PORTED yet; mascot 941959.png still not in the repo. |
 | Build package 2026-12-21 zip | archived at hark-open/recovered/build-package-2026-12-21 |
+
+## Intelligence blueprint 2026-12-31 (knowledge/sources/intelligence-blueprint-2026-12-31)
+| Blueprint item | Decision |
+|---|---|
+| Phase 0 existing-system audit | DONE: docs/INTELLIGENCE.md; app_settings finding fixed (schema pointer + schema-coverage test) |
+| 3 Model gateway (registry, capability routing, cost/latency, failover, privacy log, comparison) | BUILT: agent/intelligence/registry.py, gateway.py; VERIFIED LOCAL, NOT VERIFIED LIVE |
+| 4 Agent roles (21) and task contract | BUILT as definitions + durable contracts: roles.py, contracts.py; orchestrator NOT IMPLEMENTED |
+| 5 Model factory, provenance, manifest | Manifest validation, lineage and promotion gate BUILT (lineage.py); training NOT IMPLEMENTED |
+| 6 Data factory | NOT IMPLEMENTED |
+| 7 Evolution engine, evaluation dimensions, lineage | Dimensions and lineage BUILT; evolution cycles NOT IMPLEMENTED |
+| 8 Hybrid infrastructure, compute scheduler | NOT IMPLEMENTED (needs compute and budget) |
+| 9 Governance, four autonomy levels, forbidden self-actions | BUILT: governance.py; append-only audit in store.py |
+| 10 Knowledge stores, tool-call lessons | BUILT: knowledge.py (retrieval records, no weight updates) |
+| 11 Repository structure (separate services, FastAPI) | ADAPTED: stays inside hark-open (stdlib) behind a flag, to avoid a second backend before Phase 2; FastAPI not added |
+| 12 Database entities and /api/v1 | Subset built in SQLite (models, model_lineage, evaluations, agent_runs, approval_requests, audit_events, resource_usage, knowledge_records); /api/v1/intelligence/status only |
+| 13 Intelligence dashboard | NOT IMPLEMENTED |
+| 15 Acceptance: unauthorized promotion blocked; failed candidates cannot reach production | VERIFIED LOCAL (test_intelligence) |
