@@ -58,6 +58,17 @@ class Backend:
         self.webhook_events = []  # recent verified Stripe events: {id, type}
         self._seen_updates = {}
         self._lock = threading.Lock()
+        self.intelligence = None  # IntelligenceCore, created lazily when enabled
+
+    def get_intelligence(self):
+        """Opt-in Intelligence Core (B33KO_INTELLIGENCE=1). None when disabled."""
+        from .intelligence import enabled
+        if not enabled():
+            return None
+        if self.intelligence is None:
+            from .intelligence.core import IntelligenceCore
+            self.intelligence = IntelligenceCore()
+        return self.intelligence
 
     # -- integration plumbing --
     def enqueue_task(self, task, meta=None, idempotency_key=""):
@@ -294,6 +305,12 @@ def make_handler(backend):
                 return self._send(404, {"error": "not found"})
             if not self._auth():
                 return self._send(401, {"error": "missing or bad token"})
+            if parsed.path == "/api/v1/intelligence/status":
+                core = backend.get_intelligence()
+                if core is None:
+                    return self._send(404, {"error": "intelligence core disabled",
+                                            "enable": "set B33KO_INTELLIGENCE=1"})
+                return self._send(200, core.status())
             if parsed.path == "/api/status":
                 from .llm_chain import resolve_chain
                 _prov = os.getenv("LLM_PROVIDER", "ollama")

@@ -16,6 +16,7 @@ if not os.environ.get("HARK_TEST_ISOLATED"):
     os.environ["PROJECTS_DB"] = os.path.join(TMP, "projects.sqlite")
     os.environ["SCHEDULER_DB"] = os.path.join(TMP, "scheduler.sqlite")
     os.environ["HARK_WORKSPACE"] = os.path.join(TMP, "workspace")
+    os.environ["INTELLIGENCE_DB"] = os.path.join(TMP, "intelligence.sqlite")
     os.environ.pop("LLM_FALLBACK", None)
     atexit.register(shutil.rmtree, TMP, True)
 TMP = os.environ["HARK_TEST_ISOLATED"]
