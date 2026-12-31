@@ -1,0 +1,1422 @@
+Worked for 46s
+
+B33KO — Autonomous AI Research, Model Development & Recursive Intelligence Ecosystem
+
+(Architecture specification) (Hybrid intelligence) (Local + cloud)
+
+Project: B33KO (Busy as a Bee) System: B33KO Autonomous Intelligence Research & Development Ecosystem Architecture: Hybrid, distributed, multi-model, multi-agent Primary objective: Build an autonomous research and engineering ecosystem capable of developing its own specialist LLMs, training new models, researching new neural architectures, integrating multiple intelligences and progressively developing more capable generations of AI.
+
+This blueprint treats the intelligence laboratory as a new subsystem of B33KO, not a replacement for the existing application.
+
+The existing application, functionality, authentication, integrations and user workflows must remain intact. The new system must integrate through controlled interfaces.
+
+1. The vision and operating philosophy
+
+B33KO should eventually possess two complementary forms of intelligence:
+
+1. Operational intelligence: Existing and connected LLMs that power conversations, agents, research, coding, automation and tool execution.
+2. Developmental intelligence: An internal AI research laboratory that studies, creates, trains, evaluates, improves and manages AI models.
+
+The developmental intelligence should not be dependent on one provider or one model.
+
+It should be able to:
+
+- Select the best available model for a particular task.
+- Consult multiple models and reconcile their answers.
+- Develop specialized models for particular disciplines.
+- Fine-tune existing open-weight models.
+- Train smaller models using curated datasets and teacher-model outputs.
+- Research new model architectures.
+- Experiment with novel training techniques.
+- Benchmark new models against established alternatives.
+- Create subsequent generations from validated improvements.
+- Preserve its knowledge, research and engineering history.
+
+The ultimate ambition is technological independence, not immediate independence.
+
+B33KO should benefit from external AI while progressively building internal capabilities that reduce its dependence on external providers.
+
+2. Fundamental architecture
+
+The architecture consists of ten major subsystems.
+
+B33KO Intelligence Core
+
+Central orchestration, permissions, planning and intelligence coordination
+
+Infrastructure Fabric
+
+Local compute · Cloud GPU · Distributed training · Storage · Deployment
+
+Each subsystem must be independently deployable, observable, testable and replaceable.
+
+The architecture should avoid tightly coupling the research laboratory to the existing B33KO application.
+
+3. Technical stack and recommended technologies
+
+The following is the proposed default stack. Components can be replaced independently as the project matures.
+
+Layer	Recommended technology	Responsibility
+
+Existing application	Preserve existing stack	B33KO interface and operations
+AI service backend	Python + FastAPI	Research and model services
+Agent orchestration	LangGraph	Stateful agent workflows
+Workflow execution	Temporal	Durable long-running jobs
+Message transport	Redis initially	Queues and short-lived coordination
+Primary database	PostgreSQL	Metadata, jobs, permissions
+Knowledge retrieval	pgvector initially	Semantic knowledge retrieval
+Large artifact storage	MinIO / S3	Datasets, weights, checkpoints
+Model development	PyTorch	Neural network engineering
+Model ecosystem	Hugging Face Transformers	Model loading and development
+Fine-tuning	PEFT + TRL	Parameter-efficient adaptation and alignment
+Distributed training	PyTorch Distributed	Multi-GPU and multi-node training
+Advanced orchestration	Ray	Distributed experiment workloads
+Model serving	vLLM	Internal model inference
+Experiment tracking	MLflow	Experiment history and model lineage
+Containerization	Docker	Reproducible execution
+GPU scheduling	Kubernetes, when justified	Distributed compute management
+Source control	GitHub	Permanent engineering source of truth
+
+
+Why these choices?
+
+Model development: Hugging Face Transformers and PEFT allow B33KO to adapt existing models without initially paying the cost of retraining every parameter. PEFT supports adapter-based training, including distributed configurations.
+
+Training infrastructure: PyTorch Distributed and torchrun provide a route from single-machine training to multi-node execution.
+
+Inference: vLLM provides tensor and pipeline parallelism and supports distributed serving, including MoE deployment configurations.
+
+Model lifecycle: MLflow provides experiment tracking, model lineage, versioning, metadata and controlled model promotion.
+
+The key architectural decision is to avoid creating proprietary replacements for mature infrastructure before B33KO has a genuine reason to do so.
+
+4. The intelligence core
+
+The Intelligence Core is the central coordinator. It should not be another monolithic LLM.
+
+It should be a software layer that manages multiple models, agents, tools, memory systems and research workflows.
+
+4.1 Model gateway
+
+Every AI model must be accessible through a common gateway.
+
+It should support:
+
+- External commercial model APIs.
+- Open-weight models hosted locally.
+- Open-weight models hosted in the cloud.
+- Fine-tuned internal models.
+- Multimodal models.
+- Embedding models.
+- Reranking models.
+- Experimental models.
+
+The gateway should provide:
+
+1. Provider discovery.
+2. Model registration.
+3. Capability detection.
+4. Model selection.
+5. Context-window management.
+6. Token and cost tracking.
+7. Latency tracking.
+8. Failover.
+9. Request logging with privacy controls.
+10. Model performance comparisons.
+
+A model should not be selected just because it has the largest parameter count.
+
+The routing engine should consider task requirements, benchmark performance, latency, available hardware, privacy requirements and cost.
+
+Example:
+
+Request	Preferred intelligence
+
+Complex software engineering	Strong coding model
+Mathematical research	Mathematics/reasoning model
+Dataset cleaning	Data-specialist model
+Image understanding	Vision-language model
+Audio transcription	Speech model
+General research	Research-capable LLM
+Final verification	Independent evaluator
+
+
+The gateway should use an OpenAI-compatible interface where practical, while preserving provider-specific functionality behind adapters.
+
+4.2 Multi-agent architecture
+
+The agents should have separate responsibilities, instructions, permissions, tools and performance records.
+
+Here is the proposed internal workforce.
+
+A. Research and discovery division
+
+
+---
+
+B. Model engineering division
+
+
+---
+
+C. Quality and safety division
+
+
+---
+
+D. Evolution and coordination division
+
+These are logical roles, not necessarily 20 separate continuously running LLMs. Agents should be instantiated when needed, and multiple roles can initially share the same underlying models.
+
+4.3 Agent communication
+
+All agents communicate through structured task contracts rather than uncontrolled conversations.
+
+A task should contain:
+
+{
+  "task_id": "unique-task-id",
+  "project": "b33ko-ai-lab",
+  "agent_role": "architecture_researcher",
+  "objective": "Investigate a proposed hybrid model architecture",
+  "inputs": [],
+  "constraints": {
+    "budget_limit": 20,
+    "execution_environment": "local_or_cloud",
+    "requires_approval": true
+  },
+  "deliverables": [
+    "research_report",
+    "architecture_specification",
+    "experiment_proposal"
+  ],
+  "status": "pending"
+}
+
+Each result should include its evidence, model identity, execution history, confidence and any unresolved issues.
+
+Agents must not be allowed to promote their own work simply by agreeing with one another.
+
+5. The model factory
+
+This is the subsystem responsible for creating actual AI models.
+
+It should support five model-development pathways.
+
+(Path 1 · First priority)
+
+Existing-model adaptation
+
+Download eligible open-weight models, configure them, fine-tune them and create specialized versions.
+
+Output: B33KO specialist models.
+
+(Path 2 · First priority)
+
+Knowledge distillation
+
+Use a capable teacher model to produce high-quality training examples for a smaller student model.
+
+Output: Smaller models that can perform selected tasks more efficiently.
+
+(Path 3 · Intermediate)
+
+Continued pretraining
+
+Continue training an eligible base model on appropriately licensed domain-specific text.
+
+Output: A model with additional domain knowledge.
+
+(Path 4 · Advanced)
+
+Architecture modification
+
+Investigate new attention mechanisms, MoE, hybrid recurrent architectures and alternative model structures.
+
+Output: Experimental architectures requiring substantial engineering and training.
+
+(Path 5 · Long-term)
+
+Foundation model pretraining from scratch
+
+Build tokenizer, architecture, initialization, training corpus, distributed training pipeline and evaluation suite.
+
+Output: An independently pretrained foundational model.
+
+Important distinction
+
+Fine-tuning a model does not automatically create a fundamentally new foundational intelligence.
+
+B33KO must maintain separate records for:
+
+- Original base model.
+- Fine-tuned derivative.
+- Adapter.
+- Distilled model.
+- Continued-pretrained model.
+- Newly initialized architecture.
+- Independently pretrained model.
+
+Every derivative must preserve the original model's license and provenance.
+
+5.1 Model creation pipeline
+
+The pipeline should support checkpoint recovery, interruption, resumption, cancellation and resource-aware scheduling.
+
+6. The data factory
+
+Training data quality is one of the biggest determinants of model quality.
+
+B33KO needs an independent data engineering subsystem.
+
+Data acquisition sources
+
+- Publicly available research datasets.
+- Appropriately licensed open datasets.
+- User-authorized documents.
+- Curated technical documentation.
+- Public scientific literature.
+- Approved synthetic data.
+- Human-reviewed question-and-answer examples.
+- Agent-generated research examples with provenance.
+
+Data processing pipeline
+
+1. Acquire.
+2. Record source and license.
+3. Extract text or multimodal content.
+4. Detect duplicates.
+5. Detect personally identifiable information.
+6. Remove or appropriately protect sensitive information.
+7. Assess quality.
+8. Detect benchmark contamination.
+9. Classify by domain.
+10. Split into training, validation and test datasets.
+11. Version and publish to the dataset registry.
+
+Never let agents scrape arbitrary sources and immediately feed the results into production training.
+
+The data factory must enforce consent, copyright, licensing and retention requirements.
+
+Knowledge preservation
+
+The system must retain:
+
+- Research papers and summaries.
+- Training datasets and manifests.
+- Agent discoveries.
+- Experiment configurations.
+- Failed experiment explanations.
+- Model cards.
+- Architecture specifications.
+- Benchmark results.
+- Deployment histories.
+
+This should be a searchable knowledge system, not merely a vector database.
+
+Use PostgreSQL for structured records, pgvector for semantic retrieval, and object storage for large artifacts.
+
+
+---
+
+7. The autonomous research and evolution engine
+
+This is the most important and most ambitious part of the entire project.
+
+It allows B33KO to identify a limitation, investigate it, propose an improvement, implement an experiment, evaluate the results and recommend a subsequent generation.
+
+The evolution algorithm
+
+def development_cycle(research_goal):
+
+    baseline = load_current_validated_model()
+
+    findings = research_engine.investigate(
+        research_goal,
+        baseline
+    )
+
+    hypotheses = hypothesis_engine.generate(findings)
+
+    experiments = experiment_engine.design(
+        hypotheses,
+        resource_limits=True
+    )
+
+    results = []
+
+    for experiment in experiments:
+
+        candidate = model_factory.build(experiment)
+
+        training_result = training_engine.execute(
+            candidate,
+            checkpoints=True
+        )
+
+        evaluation = evaluation_engine.evaluate(
+            candidate,
+            baseline
+        )
+
+        security = security_engine.audit(candidate)
+
+        results.append({
+            "candidate": candidate,
+            "training": training_result,
+            "evaluation": evaluation,
+            "security": security
+        })
+
+    recommendation = independent_auditor.review(results)
+
+    if recommendation.approved:
+        model_registry.register_candidate(recommendation)
+
+    return recommendation
+
+This is illustrative orchestration pseudocode, not a complete executable training system.
+
+The evolution controller should track
+
+- Intelligence performance.
+- Reasoning accuracy.
+- Coding performance.
+- Mathematical accuracy.
+- Factual reliability.
+- Instruction following.
+- Context handling.
+- Inference speed.
+- Memory requirements.
+- Training expenditure.
+- Safety performance.
+- Robustness against adversarial inputs.
+
+A candidate should not be considered superior simply because it scores higher on one benchmark.
+
+Model generations
+
+Each model family should have a lineage.
+
+B33KO Foundation Model 001
+
+Parent or selected open-weight base
+
+002-Coder
+
+Software engineering specialist
+
+003-Research
+
+Scientific research specialist
+
+004-Reasoner
+
+Reasoning specialist
+
+005-Vision
+
+Multimodal specialist
+
+Validated integration
+
+B33KO Unified Intelligence 002
+
+Coordinated model system with specialist routing and independent verification.
+
+Next research and training cycle
+
+B33KO Intelligence Generation 003
+
+New candidate developed from validated findings
+
+A generation number must reflect an actual documented lineage and evaluation history, not an arbitrary branding label.
+
+8. Hybrid infrastructure: local and cloud
+
+The system should be designed around portable compute workers.
+
+The Intelligence Core decides what needs to happen. A scheduler decides where it can safely and economically happen.
+
+8.1 Local infrastructure
+
+Local machines should handle:
+
+- Development and testing.
+- Agent orchestration.
+- Lightweight model inference.
+- Small-scale fine-tuning where hardware permits.
+- Dataset preparation.
+- Research indexing.
+- Experiment management.
+- Local privacy-sensitive processing.
+
+Your current iMac13,1 with 8 GB RAM should initially function as a development and orchestration machine, not a foundation-model training server.
+
+A future local GPU workstation can be added without redesigning the system.
+
+8.2 Cloud infrastructure
+
+Cloud workers should handle:
+
+- GPU-intensive fine-tuning.
+- Larger model inference.
+- Distillation.
+- Continued pretraining.
+- Distributed training.
+- Architecture experiments.
+- Evaluation of larger candidates.
+
+8.3 Compute scheduler
+
+The scheduler should choose between local and cloud execution.
+
+Workload	Execution
+
+Simple research	Local
+Agent orchestration	Local
+Embedding generation	Local or cloud
+Small-model inference	Local
+Large-model inference	Cloud GPU
+Dataset cleaning	Local or cloud
+LoRA fine-tuning	Local GPU or cloud
+Foundation pretraining	Distributed cloud
+Heavy benchmarking	Cloud GPU
+
+
+Every job should declare:
+
+- Estimated memory.
+- GPU requirements.
+- CPU requirements.
+- Storage requirements.
+- Maximum execution time.
+- Maximum financial budget.
+- Data sensitivity.
+- Permitted execution locations.
+
+The scheduler must reject jobs that exceed approved resource limits.
+
+8.4 Infrastructure topology
+
+B33KO Control Plane
+
+Application · Agent orchestration · Scheduler · Database
+
+Local worker
+
+CPU, local storage, small models and preprocessing
+
+Cloud worker
+
+GPU instances, training and large inference
+
+Shared artifact and experiment services
+
+PostgreSQL · Object storage · MLflow · Model registry
+
+Important: model weights, datasets and training checkpoints should not be continuously copied between machines. Transfer only what each worker needs, using authenticated, encrypted transfers.
+
+9. Security, autonomy and governance
+
+A system capable of writing code, creating models, executing tools and changing its own development processes needs strong security boundaries.
+
+I would implement a separate security architecture.
+
+Security layers
+
+Layer	Protection
+
+Identity	Separate service identities
+Permissions	Role-based and scoped access
+Execution	Sandboxed containers
+Network	Restricted outbound access
+Secrets	Dedicated secret manager
+Data	Encryption and access controls
+Training	Dataset provenance and integrity
+Models	Artifact hashes and signed releases
+Deployment	Approval gates and rollback
+Monitoring	Immutable audit events
+
+
+The autonomy policy
+
+The system should have four operating levels.
+
+Level 1 — Observe (Automatic)
+
+Research, read, analyze, benchmark and generate proposals.
+
+
+---
+
+Level 2 — Experiment (Automatic within limits)
+
+Create sandbox experiments, run approved jobs and produce candidate artifacts.
+
+
+---
+
+Level 3 — Modify (Approval required)
+
+Modify shared infrastructure, production integrations, training policies and model deployment configurations.
+
+
+---
+
+Level 4 — Release (Human authorization)
+
+Promote models to production, change permissions, alter security controls or deploy changes affecting existing B33KO operations.
+
+The system must never be able to remove its own approval requirements, disable its monitoring, expand its permissions or conceal failed experiments.
+
+An AI-generated improvement must be treated as an untrusted candidate until independently validated.
+
+10. Knowledge and continuous learning architecture
+
+This is particularly important because B33KO is intended to retain what it learns from its work.
+
+I recommend five connected knowledge stores.
+
+Store	What it remembers
+
+Operational memory	Tool usage, tasks and agent experiences
+Research memory	Papers, discoveries and hypotheses
+Engineering memory	Code, designs and technical decisions
+Training memory	Datasets, configurations and experiments
+Model memory	Model lineages, evaluations and releases
+
+
+Every significant discovery should become a durable knowledge record.
+
+Learning from tool calls
+
+For example:
+
+An agent uses a training tool, encounters an error, identifies the cause, fixes it and validates the solution.
+
+B33KO should record:
+
+1. Tool and version.
+2. Task performed.
+3. Environment.
+4. Error encountered.
+5. Diagnosis.
+6. Corrective action.
+7. Verification result.
+8. Reusable lesson.
+9. Related documentation.
+10. Relevant source-code commit.
+
+This produces an increasingly useful engineering knowledge base.
+
+However, learning from experience does not mean automatically changing neural network weights after every conversation. Knowledge updates, retrieval improvements, adapter training and full model retraining are separate processes.
+
+11. Repository and codebase structure
+
+GitHub should remain the permanent source of truth.
+
+I recommend a modular monorepo initially, with independently deployable services.
+
+The following is the proposed target structure, subject to an audit of the existing B33KO repository.
+
+B33KO/
+│
+├── existing-app/
+│   ├── frontend/
+│   ├── backend/
+│   ├── existing-api/
+│   └── existing-integrations/
+│
+├── intelligence/
+│   ├── core/
+│   ├── model-gateway/
+│   ├── model-router/
+│   ├── memory/
+│   ├── agent-orchestrator/
+│   └── policy-engine/
+│
+├── agents/
+│   ├── research/
+│   ├── architecture/
+│   ├── engineering/
+│   ├── training/
+│   ├── datasets/
+│   ├── evaluation/
+│   ├── security/
+│   └── evolution/
+│
+├── research-lab/
+│   ├── paper-discovery/
+│   ├── knowledge-extraction/
+│   ├── hypothesis-generation/
+│   ├── architecture-search/
+│   └── research-reports/
+│
+├── model-factory/
+│   ├── model-catalog/
+│   ├── model-builder/
+│   ├── fine-tuning/
+│   ├── distillation/
+│   ├── pretraining/
+│   ├── architecture-lab/
+│   └── model-packaging/
+│
+├── data-factory/
+│   ├── acquisition/
+│   ├── ingestion/
+│   ├── cleaning/
+│   ├── deduplication/
+│   ├── privacy/
+│   ├── quality/
+│   └── dataset-registry/
+│
+├── training/
+│   ├── configurations/
+│   ├── local-workers/
+│   ├── cloud-workers/
+│   ├── distributed/
+│   ├── checkpoints/
+│   └── recovery/
+│
+├── evaluation/
+│   ├── benchmarks/
+│   ├── reasoning/
+│   ├── coding/
+│   ├── mathematics/
+│   ├── factuality/
+│   ├── safety/
+│   └── regression/
+│
+├── evolution/
+│   ├── generation-manager/
+│   ├── experiment-controller/
+│   ├── model-lineage/
+│   ├── candidate-selection/
+│   └── approval-workflows/
+│
+├── infrastructure/
+│   ├── docker/
+│   ├── local/
+│   ├── cloud/
+│   ├── gpu-workers/
+│   ├── storage/
+│   └── monitoring/
+│
+├── security/
+│   ├── identity/
+│   ├── permissions/
+│   ├── sandboxing/
+│   ├── secrets/
+│   ├── audit/
+│   └── incident-response/
+│
+├── knowledge/
+│   ├── research/
+│   ├── architecture/
+│   ├── decisions/
+│   ├── experiments/
+│   ├── lessons/
+│   └── model-cards/
+│
+├── api-contracts/
+├── migrations/
+├── tests/
+├── docs/
+├── scripts/
+├── docker-compose.yml
+├── README.md
+└── LICENSES.md
+
+This is a proposed architecture, not a claim that these directories or services already exist.
+
+Repository rules
+
+- Never overwrite the existing application to introduce the laboratory.
+- Every new service gets its own configuration and tests.
+- Keep secrets out of GitHub.
+- Record dependency versions.
+- Use migration-controlled database changes.
+- Every model experiment references a code commit.
+- Every release references its model and dataset versions.
+- Every significant discovery becomes searchable documentation.
+- Use feature flags to introduce new functionality gradually.
+
+GitHub workflow
+
+Use separate branches for development, integration and production.
+
+main
+  |
+  +-- develop
+        |
+        +-- feature/model-gateway
+        +-- feature/agent-factory
+        +-- feature/research-engine
+        +-- feature/data-factory
+        +-- feature/model-factory
+        +-- feature/evaluation
+        +-- feature/evolution
+
+Each merged feature must pass automated tests and a security review.
+
+12. Database architecture and internal APIs
+
+The system needs a durable record of everything it creates, tests and deploys.
+
+12.1 Core database entities
+
+I recommend these logical tables:
+
+Table	Purpose
+
+agents	Agent identities and configurations
+agent_runs	Agent execution history
+models	Model catalogue
+model_versions	Model generations and derivatives
+model_lineage	Parent-child model relationships
+datasets	Dataset metadata
+dataset_versions	Dataset snapshots and provenance
+experiments	Research experiments
+experiment_runs	Individual executions
+training_jobs	Training job configurations
+training_checkpoints	Training recovery points
+evaluations	Benchmark results
+research_documents	Research references and findings
+knowledge_records	Reusable discoveries
+compute_workers	Local and cloud workers
+resource_usage	GPU, CPU, storage and cost
+approval_requests	Human approval records
+audit_events	Security and operational history
+
+
+Use migrations and foreign-key constraints. Do not allow agents to make arbitrary schema changes.
+
+12.2 Internal API structure
+
+The Python backend should expose versioned endpoints.
+
+Endpoint	Function
+
+/api/v1/intelligence/status	Overall intelligence status
+/api/v1/models	List registered models
+/api/v1/models/{id}	Model details
+/api/v1/models/{id}/evaluate	Request evaluation
+/api/v1/agents	Agent management
+/api/v1/agents/tasks	Create agent tasks
+/api/v1/research/jobs	Research requests
+/api/v1/datasets	Dataset management
+/api/v1/training/jobs	Create training jobs
+/api/v1/experiments	Experiment management
+/api/v1/evaluations	Evaluation history
+/api/v1/evolution/cycles	Evolution workflows
+/api/v1/approvals	Approval management
+/api/v1/compute/workers	Compute worker management
+/api/v1/knowledge/search	Knowledge retrieval
+
+
+Use authentication, authorization, schema validation, rate limiting, audit logging and explicit ownership checks on every endpoint.
+
+12.3 Model manifest
+
+Every model must have a machine-readable manifest.
+
+model:
+  id: b33ko-reasoner
+  version: 0.1.0
+  family: specialist
+  status: experimental
+
+  origin:
+    type: fine_tuned
+    parent_model: external-base-model
+    base_revision: pinned-revision
+
+  training:
+    method: lora
+    dataset_versions:
+      - dataset-id@version
+    training_code_commit: commit-sha
+
+  evaluation:
+    benchmark_suite: b33ko-eval-v1
+    status: pending
+
+  deployment:
+    environment: sandbox
+    approval_required: true
+
+The manifest should also include actual license information, weight hashes, tokenizer information, hardware requirements, safety results and provenance.
+
+13. B33KO intelligence dashboard
+
+The research ecosystem should have its own dedicated section in the existing B33KO interface.
+
+It should not replace the current dashboard.
+
+I recommend these dashboard sections:
+
+B33KO Intelligence Laboratory
+
+Intelligence Core
+
+Model availability and routing
+
+Agent Workforce
+
+Agent activity and assignments
+
+Research Lab
+
+Papers, discoveries and hypotheses
+
+Model Factory
+
+Creation and model catalogue
+
+Data Factory
+
+Datasets and quality
+
+Training Centre
+
+Training jobs and GPU resources
+
+Evaluation Centre
+
+Benchmark comparisons
+
+Evolution Centre
+
+Generations and model lineage
+
+Infrastructure
+
+Local and cloud compute
+
+Governance
+
+Approvals, audits and safety
+
+Essential dashboard visualizations
+
+- Model generation tree.
+- Model capability comparison.
+- Training loss and evaluation curves.
+- Agent activity timeline.
+- Research discovery timeline.
+- Dataset lineage.
+- GPU utilization.
+- Cloud expenditure.
+- Experiment success and failure.
+- Pending approvals.
+- Model deployment history.
+
+The interface should show actual data from the backend. Never populate live operational dashboards with fabricated activity or placeholder success statistics.
+
+14. Implementation roadmap
+
+The build should proceed through eight phases with measurable completion criteria.
+
+Development programme
+
+1. Phase 0 — Existing-system audit
+
+   (First priority)
+
+   - Inspect the current B33KO repository.
+   - Map existing APIs, database and authentication.
+   - Document all integrations and existing functionality.
+   - Establish baseline tests.
+   - Identify deployment limitations.
+   - Define integration boundaries.
+
+   Exit: Verified architecture and a regression-safe integration plan.
+
+2. Phase 1 — Intelligence foundation
+
+   - Deploy Python intelligence services.
+   - Build the model gateway.
+   - Add provider adapters.
+   - Establish model catalogue.
+   - Implement identity and permissions.
+   - Integrate local model inference.
+
+   Exit: B33KO can use multiple external and internal models through one controlled interface.
+
+3. Phase 2 — Multi-agent research ecosystem
+
+   - Implement agent orchestration.
+   - Deploy research and engineering agents.
+   - Create structured task contracts.
+   - Add persistent knowledge.
+   - Implement workflow execution.
+
+   Exit: Agents can collaborate on real research and engineering tasks with traceable results.
+
+4. Phase 3 — Data and model factories
+
+   - Implement data ingestion and cleaning.
+   - Create dataset registry.
+   - Implement model adaptation pipelines.
+   - Build fine-tuning and distillation workflows.
+   - Add checkpoint management.
+
+   Exit: B33KO can produce and preserve reproducible specialist model candidates.
+
+5. Phase 4 — Evaluation laboratory
+
+   - Establish baseline benchmarks.
+   - Build automated evaluation.
+   - Implement independent verification.
+   - Introduce safety and regression testing.
+
+   Exit: Every candidate has measurable performance and safety evidence.
+
+6. Phase 5 — Hybrid infrastructure
+
+   - Add cloud GPU workers.
+   - Build compute scheduler.
+   - Implement job transfer and recovery.
+   - Introduce resource budgets.
+   - Add distributed training.
+
+   Exit: Approved workloads can run locally or in the cloud.
+
+7. Phase 6 — Recursive development
+
+   - Implement hypothesis generation.
+   - Introduce architecture experiments.
+   - Automate controlled model comparisons.
+   - Create generation and lineage management.
+   - Implement approval workflows.
+
+   Exit: B33KO can independently conduct bounded model-development cycles.
+
+8. Phase 7 — Advanced intelligence
+
+   - Experiment with MoE and hybrid architectures.
+   - Develop stronger specialist models.
+   - Investigate independent foundation-model pretraining.
+   - Improve cross-model coordination.
+   - Develop validated next-generation models.
+
+   Exit: Demonstrated, reproducible improvements across successive model generations.
+
+15. Testing and acceptance criteria
+
+These are required engineering gates, not aspirational marketing metrics.
+
+Area	Acceptance condition
+
+Existing application	No regressions in established functionality
+Model gateway	Multiple providers and internal models work
+Agent orchestration	Tasks are traceable and recoverable
+Memory	Discoveries survive service restarts
+Data factory	Dataset versions and provenance are preserved
+Model factory	At least one reproducible fine-tuning workflow
+Training	Interrupted jobs can recover from checkpoints
+Evaluation	Candidate and baseline are compared
+Model registry	Model versions and lineage are recorded
+Security	Unauthorized model promotion is blocked
+Compute	Local and cloud jobs are scheduled correctly
+Evolution	Failed candidates cannot become production models
+Documentation	New capabilities are documented in GitHub
+
+
+Required automated tests
+
+- Unit tests.
+- API integration tests.
+- Database migration tests.
+- Agent workflow tests.
+- Model loading tests.
+- Training pipeline tests.
+- Checkpoint recovery tests.
+- Dataset integrity tests.
+- Benchmark regression tests.
+- Security and permission tests.
+- Deployment smoke tests.
+- Existing-application end-to-end tests.
+
+A release must pass both the new laboratory tests and the existing B33KO regression suite.
+
+16. Resource and cost management
+
+One of the biggest mistakes would be building an elaborate AI laboratory that spends more money than it can justify.
+
+The Resource Manager should maintain budgets at three levels:
+
+1. Per experiment.
+2. Per agent or project.
+3. Global infrastructure.
+
+Every training request should include a resource estimate before execution.
+
+Track:
+
+- GPU hours.
+- GPU memory.
+- CPU hours.
+- Storage.
+- Network transfer.
+- Model API tokens.
+- External API expenditure.
+- Training duration.
+- Inference cost.
+
+Implement hard spending limits, job timeouts and automatic termination when approved budgets are exceeded.
+
+The first milestone should use existing open-weight models and lightweight fine-tuning. Full foundation-model pretraining should only be considered when infrastructure, data quality, financing and expected benefits justify it.
+
+17. Important technical risks and how to address them
+
+Risk	Required mitigation
+
+Hallucinated research	Require source verification and independent review
+Training data contamination	Dataset provenance and contamination testing
+Model degradation	Baseline comparisons and regression gates
+Catastrophic forgetting	Retention tests, replay data and checkpoint rollback
+Agent coordination failures	Structured workflows and bounded retries
+Runaway resource expenditure	Hard budgets and resource scheduling
+Security vulnerabilities	Sandboxing, isolation and red-team testing
+Provider dependence	Multiple provider adapters and internal alternatives
+Model licensing violations	License and provenance checks
+Self-reinforcing errors	Independent evaluators and external benchmarks
+
+
+There is another important issue: combining several models does not automatically create a better foundational model. Model merging, specialist routing, ensembles, distillation and joint training are different approaches. Each must be evaluated independently.
+
+18. What B33KO should eventually be capable of
+
+The following is the intended end-state capability catalogue.
+
+Target capability register (/ reviewed)
+
+Use this as a review checklist. Checking an item here does not indicate that the capability has been implemented.
+
+19. Technical references and implementation documentation
+
+These are the primary documentation resources I would use when implementing the architecture.
+
+Model development
+
+- Hugging Face Transformers (https://huggingface.co/docs/transformers)
+
+- PEFT and parameter-efficient fine-tuning (turn857345search6)
+
+- TRL training and alignment (https://huggingface.co/docs/trl)
+
+
+  ---
+
+  Training infrastructure
+
+- PyTorch Distributed Training (turn857345search4)
+
+- Ray Train (https://docs.ray.io/en/latest/train/train.html)
+
+- vLLM (https://docs.vllm.ai/)
+
+
+  ---
+
+  Model lifecycle
+
+- MLflow Experiment Tracking (turn857345search2)
+
+- MLflow Model Registry (turn857345search0)
+
+
+  ---
+
+  Infrastructure
+
+- Docker documentation (https://docs.docker.com/)
+
+- Kubernetes documentation (https://kubernetes.io/docs/home/)
+
+- Temporal documentation (https://docs.temporal.io/)
+
+
+---
+
+20. Final implementation directive
+
+This is the directive I would use when handing the architecture to B33KO's development agents or an engineering team.
+
+B33KO AUTONOMOUS INTELLIGENCE DEVELOPMENT DIRECTIVE
+
+PROJECT
+
+B33KO - Busy as a Bee
+
+SYSTEM NAME
+
+B33KO Autonomous AI Research, Model Development and Recursive Intelligence Ecosystem.
+
+PRIMARY MISSION
+
+Design and implement an integrated autonomous AI research and development ecosystem inside the existing B33KO application.
+
+The system must be capable of researching artificial intelligence, developing specialist language models, adapting open-weight models, training and evaluating new models, researching original neural architectures, combining multiple intelligent systems and progressively developing more capable generations.
+
+The long-term objective is to establish an independently controlled AI research and model-development capability.
+
+ARCHITECTURAL DECISIONS
+
+- Hybrid intelligence: external models and internally developed models.
+- Hybrid infrastructure: local and cloud execution.
+- All three strategic objectives:
+  1. Develop an independent foundational LLM.
+  2. Develop multiple specialist models.
+  3. Establish controlled recursive intelligence development.
+- Modular, distributed and independently deployable architecture.
+- Existing B33KO application remains operational and must not be replaced.
+
+IMPLEMENTATION REQUIREMENTS
+
+1. INTELLIGENCE CORE
+
+Implement:
+
+- Multi-provider model gateway.
+- Model discovery and registration.
+- Intelligent model routing.
+- Provider fallback.
+- Capability-based model selection.
+- Usage and cost tracking.
+- Shared knowledge retrieval.
+
+2. MULTI-AGENT SYSTEM
+
+Implement specialist agents for:
+
+- AI research.
+- Architecture research.
+- Software engineering.
+- Dataset engineering.
+- Model development.
+- Training.
+- Distillation.
+- Evaluation.
+- Cybersecurity.
+- Infrastructure.
+- Evolution management.
+- Documentation and knowledge preservation.
+
+Agents must have separate responsibilities, permissions, task histories and performance evaluations.
+
+3. RESEARCH LABORATORY
+
+Implement:
+
+- Research discovery.
+- Scientific paper analysis.
+- Technical documentation extraction.
+- Hypothesis generation.
+- Architecture research.
+- Experiment proposal generation.
+- Research provenance.
+- Searchable research memory.
+
+4. MODEL FACTORY
+
+Implement:
+
+- Open-weight model integration.
+- Model adaptation.
+- LoRA and QLoRA fine-tuning.
+- Knowledge distillation.
+- Continued pretraining.
+- New architecture experimentation.
+- Foundation-model training pipelines.
+- Model packaging and versioning.
+
+5. DATA FACTORY
+
+Implement:
+
+- Data ingestion.
+- Dataset cleaning.
+- Deduplication.
+- Privacy screening.
+- Licensing verification.
+- Data quality scoring.
+- Synthetic data generation.
+- Dataset versioning.
+- Training and evaluation splits.
+
+6. TRAINING INFRASTRUCTURE
+
+Implement:
+
+- Local compute workers.
+- Cloud GPU workers.
+- Resource-aware scheduling.
+- Distributed training.
+- Checkpoint recovery.
+- Experiment execution.
+- Compute and financial budgets.
+
+7. EVALUATION LABORATORY
+
+Implement:
+
+- Reasoning benchmarks.
+- Coding benchmarks.
+- Mathematical benchmarks.
+- Factuality evaluations.
+- Multimodal evaluations.
+- Security evaluations.
+- Regression tests.
+- Independent model comparisons.
+
+8. EVOLUTION ENGINE
+
+Implement:
+
+- Model generation management.
+- Research-driven improvement proposals.
+- Controlled architecture experiments.
+- Candidate model creation.
+- Independent evaluation.
+- Model lineage.
+- Human approval.
+- Rollback and recovery.
+
+9. KNOWLEDGE FABRIC
+
+Persist:
+
+- Agent experiences.
+- Tool usage and lessons.
+- Research discoveries.
+- Architecture specifications.
+- Experiment configurations.
+- Failed experiments.
+- Training histories.
+- Model manifests.
+- Evaluation results.
+- Engineering decisions.
+
+All significant discoveries must become durable, searchable and reusable knowledge.
+
+10. SECURITY AND GOVERNANCE
+
+Implement:
+
+- Role-based access control.
+- Sandboxed code execution.
+- Restricted network access.
+- Secrets management.
+- Immutable audit history.
+- Dataset provenance.
+- Signed model artifacts.
+- Training resource restrictions.
+- Model deployment approvals.
+- Emergency shutdown and rollback.
+
+No model or agent may independently remove its own safety controls or authorize its own production promotion.
+
+TECHNOLOGY DIRECTION
+
+Use:
+
+- Python and FastAPI.
+- PyTorch.
+- Hugging Face Transformers.
+- PEFT and TRL.
+- vLLM.
+- LangGraph.
+- Temporal.
+- PostgreSQL and pgvector.
+- Redis.
+- MinIO or S3-compatible storage.
+- MLflow.
+- Docker.
+- PyTorch Distributed.
+- Ray when distributed workloads justify it.
+- Kubernetes when operational scale requires it.
+
+Do not introduce every technology simultaneously. Select components according to actual implementation requirements.
+
+DEVELOPMENT ORDER
+
+Phase 0: Audit the existing B33KO application.
+
+Phase 1: Build the intelligence core and model gateway.
+
+Phase 2: Build the multi-agent research ecosystem.
+
+Phase 3: Build data and model factories.
+
+Phase 4: Build model evaluation and verification.
+
+Phase 5: Integrate local and cloud compute.
+
+Phase 6: Implement controlled recursive development.
+
+Phase 7: Research and develop advanced architectures and independent foundation models.
+
+NON-NEGOTIABLE EXISTING-SYSTEM PROTECTION
+
+- Do not replace the existing application.
+- Do not remove existing features.
+- Do not change established functionality without authorization.
+- Do not overwrite existing database schemas.
+- Audit existing authentication and integrations before extending them.
+- Use additive database migrations.
+- Introduce new functionality behind feature flags.
+- Preserve existing deployment and rollback capabilities.
+- Verify the entire application after each integration.
+
+ENGINEERING AND DOCUMENTATION REQUIREMENTS
+
+Before implementation:
+
+1. Inspect the entire existing repository.
+2. Produce an architecture audit.
+3. Map existing services and dependencies.
+4. Identify integration boundaries.
+5. Produce an implementation plan.
+6. Identify infrastructure requirements and costs.
+
+During implementation:
+
+1. Build modular services.
+2. Write automated tests.
+3. Maintain versioned documentation.
+4. Commit working changes to GitHub.
+5. Record all dependencies and configurations.
+6. Document discoveries and failed experiments.
+7. Never claim functionality exists without testing it.
+
+After each phase:
+
+1. Run unit and integration tests.
+2. Run existing application regression tests.
+3. Verify security and permissions.
+4. Document completed functionality.
+5. Record outstanding limitations.
+6. Provide evidence of successful execution.
+
+DEFINITION OF SUCCESS
+
+B33KO must eventually be capable of conducting its own structured AI research, creating and training specialist models, evaluating their capabilities, integrating validated models into a coordinated intelligence ecosystem and using verified research findings to develop subsequent model generations.
+
+The system must remain modular, auditable, recoverable, secure and progressively independent of external AI providers.
+
+Begin with the existing-system audit. Do not begin by rewriting the application or attempting expensive foundation-model training.
+
+21. The most important next step
+
+I would not start by coding all ten subsystems.
+
+I would first obtain the complete existing B33KO codebase and perform Phase 0. This is especially important because the earlier B33KO deployment investigation identified API/database initialization issues, including a missing app_settings table and mock database changes. Those must be reconciled against the actual current repository before adding another backend.
+
+The first implementation milestone should be a working intelligence core that can connect to several models, assign tasks to agents, record their work and preserve knowledge.
+
+Once that works, B33KO can start building its own models.
+
+The intended end state is not an AI that merely uses other AIs. It is an AI development ecosystem that can research, engineer, train, evaluate and progressively create its own increasingly capable intelligence systems.
