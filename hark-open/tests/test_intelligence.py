@@ -122,6 +122,9 @@ class TestRegistry(unittest.TestCase):
         self.assertTrue(added[0].startswith("ollama:"))
         with mock.patch.dict(os.environ, dict(env, GROQ_API_KEY="test-placeholder")):
             self.assertTrue(any(a.startswith("groq:") for a in seed_from_env(c.registry)))
+        with mock.patch.dict(os.environ, dict(env, OPENROUTER_API_KEY="test-placeholder",
+                                              OPENROUTER_MODEL="vendor/model:free")):
+            self.assertIn("openrouter:vendor/model:free", seed_from_env(c.registry))
 
 
 class TestGateway(unittest.TestCase):

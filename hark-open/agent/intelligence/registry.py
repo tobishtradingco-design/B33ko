@@ -4,6 +4,7 @@ Routing weighs capability match, evaluation score, health, locality (privacy), c
 window and cost. Parameter count is never a factor.
 """
 import json
+import os
 import time
 
 CAPABILITIES = ("chat", "coding", "reasoning", "math", "data", "vision", "speech",
@@ -122,4 +123,10 @@ def seed_from_env(registry, actor="system"):
             continue
         registry.register(mid, prov, DEFAULT_MODELS[prov](), caps, locality=loc, actor=actor)
         added.append(mid)
+    # OpenRouter free-model slugs change often, so it is seeded only when the host names one.
+    orm = os.getenv("OPENROUTER_MODEL", "").strip()
+    if orm and provider_configured("openrouter") and not registry.get(f"openrouter:{orm}"):
+        registry.register(f"openrouter:{orm}", "openrouter", orm,
+                          ("chat", "reasoning", "research"), actor=actor)
+        added.append(f"openrouter:{orm}")
     return added
