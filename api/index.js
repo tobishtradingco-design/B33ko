@@ -4,6 +4,7 @@
 // vercel.json rewrites /api/:route* to /api?__route=:route*. URLs seen by the app do not change.
 
 import activity from './_routes/activity.js';
+import agent from './_routes/agent.js';
 import agentMemory from './_routes/agent-memory.js';
 import agents from './_routes/agents.js';
 import approvals from './_routes/approvals.js';
@@ -27,6 +28,7 @@ import workflows from './_routes/workflows.js';
 
 export const ROUTES = {
   'activity': activity,
+  'agent': agent,
   'agent-memory': agentMemory,
   'agents': agents,
   'approvals': approvals,

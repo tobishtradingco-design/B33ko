@@ -10,6 +10,7 @@ import { PlainTextProvider } from './lib/plainText';
 const Login = lazy(() => import('./pages/Login'));
 const Overview = lazy(() => import('./pages/Overview'));
 const Agents = lazy(() => import('./pages/Agents'));
+const Assistant = lazy(() => import('./pages/Assistant'));
 const AgentDetail = lazy(() => import('./pages/AgentDetail'));
 const Tasks = lazy(() => import('./pages/Tasks'));
 const Queue = lazy(() => import('./pages/Queue'));
@@ -66,6 +67,7 @@ function Boot() {
     <Routes>
       <Route path="/login" element={<Suspense fallback={<div className="min-h-screen bg-[#FAF6F0]"><Spinner label="Loading" /></div>}><Login /></Suspense>} />
       <Route path="/" element={<Shell><Overview /></Shell>} />
+      <Route path="/agent" element={<Shell><Assistant /></Shell>} />
       <Route path="/agents" element={<Shell><Agents /></Shell>} />
       <Route path="/agents/:id" element={<Shell><AgentDetail /></Shell>} />
       <Route path="/tasks" element={<Shell><Tasks /></Shell>} />

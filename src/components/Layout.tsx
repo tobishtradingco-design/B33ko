@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Bot, ListChecks, Layers, CalendarClock, BookOpen, Workflow, ScrollText, Plug, Stamp, Stethoscope, Users, Settings as SettingsIcon, Database, FileText, ShieldCheck, LogOut, Menu, X, Send, House, LayoutGrid, Lock, CircleDot } from 'lucide-react';
+import { LayoutDashboard, Bot, ListChecks, Layers, CalendarClock, BookOpen, Workflow, ScrollText, Plug, Stamp, Stethoscope, Users, Settings as SettingsIcon, Database, FileText, ShieldCheck, LogOut, Menu, X, Send, House, LayoutGrid, Lock, CircleDot, Sparkles } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { BrandLockup } from './home/BrandLogo';
 import { honeycombDark } from './home/shared';
@@ -9,6 +9,7 @@ import { PlainTextToggle } from '../lib/plainText';
 const NAV = [
   { section: 'Operate' },
   { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/agent', label: 'Agent', icon: Sparkles },
   { to: '/agents', label: 'Agents', icon: Bot },
   { to: '/tasks', label: 'Tasks', icon: ListChecks },
   { to: '/queue', label: 'Queue', icon: Layers },
@@ -33,6 +34,7 @@ const NAV = [
 // Primary pill nav from the approved theme. Developer opens Diagnostics (and its siblings via the menu).
 const PILLS = [
   { to: '/', label: 'Home', icon: House, end: true },
+  { to: '/agent', label: 'Agent', icon: Sparkles, end: false },
   { to: '/catalog', label: 'Catalog', icon: LayoutGrid, end: false },
   { to: '/diagnostics', label: 'Developer', icon: Lock, end: false, match: ['/diagnostics', '/verification', '/docs'] },
 ];
